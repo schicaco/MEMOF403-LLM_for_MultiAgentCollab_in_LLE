@@ -8,7 +8,7 @@ import collections
 
 
 from ChatAgent import ChatAgent
-from configs import ACTION_MAP, ACTION_MAP_REVERSE, AGENT_NAME_MAP, COLOR_MAP, BACKGROUND_PROMPT, INITIAL_BELIEF, UPDATE_PROMPT
+from configs import ACTION_MAP, ACTION_MAP_REVERSE, AGENT_NAME_MAP, COLOR_MAP, BACKGROUND_PROMPT, INITIAL_BELIEF
 
 
 class Environment():
@@ -23,15 +23,14 @@ class Environment():
         self.history = [] # list of dict, each dict contains: agent_id, action, message
 
 
-    def  set_chat_agents(self, agents, zero_shot):
+    def  set_chat_agents(self, agents):
         messages = ["" for i in range(self.env.n_agents)]
 
         for i in range(self.env.n_agents):
-            chat_agent = ChatAgent(agents[i].num, zero_shot)
+            chat_agent = ChatAgent(agents[i].num)
             chat_agent.set_background_prompt(self.build_background_prompt(i,False))
             # chat_agent.set_background_prompt_first(self.build_background_prompt(i,True))
             chat_agent.set_initial_belief(self.build_initial_belief(i, 0, 0, "", messages, self.str_action(self.env.available_actions(), i)))
-            chat_agent.set_update_prompt(self.build_update_prompt(i, 0,"",messages))
             self.chat_agents.append(chat_agent)
 
 
@@ -150,28 +149,6 @@ class Environment():
         return initial_belief
 
 
-    def build_update_prompt(self,agent_id, current_round, own_message, team_messages): 
-
-        teammate_ids = [i for i in range(self.env.world.n_agents) if i != agent_id]
-
-      # Build team messages string: "from Alpha : 'message'"
-        if current_round == "0": 
-            team_messages_str = "no message sent yet (this is the first round)"
-            own_messages_str = "no message sent yet (this is the first round)"
-        else: 
-            team_messages_str = "; ".join(
-                f"from {AGENT_NAME_MAP[i]} : {team_messages[i]}"
-                for i in teammate_ids
-            )
-            own_messages_str = own_message
-
-        update_prompt = UPDATE_PROMPT.format(
-            own_messages = own_messages_str,
-            team_messages=team_messages_str
-        )
-
-        return update_prompt
-
 
     def str_action(self, actions, agent_id):
         """Convert the list of available actions for an agent into a string format to be included in the belief state."""
@@ -250,12 +227,12 @@ class Environment():
         cv2.destroyAllWindows()
 
 
-    def run_from_paused_experiment(self, parsed_history = "history.csv", prompt_history = "prompt_history.csv", zero_shot = False): 
+    def run_from_paused_experiment(self, parsed_history = "history.csv", prompt_history = "prompt_history.csv"): 
         # TODO : Make it cleaner, erase for last lines after 
         n_agents = self.env.n_agents
         actions = []
 
-        self.set_chat_agents(self.env.world.agents, zero_shot)
+        self.set_chat_agents(self.env.world.agents)
 
         with open(prompt_history, newline="") as f:
             last_prompt_history_n = list(csv.reader(f, delimiter=";"))[-n_agents:]
@@ -286,13 +263,13 @@ class Environment():
                     
 
 
-    def run_experiment(self, history_path, zero_shot=False, prompt_history = "prompt_history.csv", current_round = 0): 
+    def run_experiment(self, history_path = "history.csv", prompt_history = "prompt_history.csv", current_round = 0): 
       
         done = False
         team_score = None 
         new_belief = ''
 
-        self.set_chat_agents(self.env.world.agents, zero_shot)
+        self.set_chat_agents(self.env.world.agents)
 
         while not done:
             agents_positions = self.env.world.agents_positions
@@ -319,7 +296,6 @@ class Environment():
 
                     action = response["action"]
                     message = response["message"]
-                    belief = response["belief"]
 
                     actions.append(action)
                     messages.append(message)
@@ -352,14 +328,10 @@ class Environment():
             team_score = self.env.world.gems_collected
 
             for i in range(self.env.n_agents): 
-                if zero_shot: 
-                    # self.chat_agents[i].set_update_prompt(self.build_update_prompt(i, current_round, messages[i], messages))
-                    self.chat_agents[i].update_history(responses[i]["belief"], current_round)
-                else : 
-                    self.chat_agents[i].update_history(
-                        self.build_initial_belief(i, current_round, team_score, messages[i], messages, self.str_action(self.env.available_actions(), i)),
-                        current_round,
-                    )
+                self.chat_agents[i].update_history(
+                    self.build_initial_belief(i, current_round, team_score, messages[i], messages, self.str_action(self.env.available_actions(), i)),
+                    current_round,
+                )
 
             done = step.is_terminal 
 
@@ -373,8 +345,8 @@ class Environment():
 
 def main(): 
 
-    # world = LLE.from_file("maps/map_2A1G1L_reversed.txt").obs_type("layered").build()
-    world = LLE.from_file("maps/map_2A1G1L.txt").obs_type("layered").build()
+    world = LLE.from_file("maps/map_2A1G1L_reversed.txt").obs_type("layered").build()
+    # world = LLE.from_file("maps/map_2A1G1L.txt").obs_type("layered").build()
     # world = LLE.from_file("maps/map_3A1L.txt").obs_type("layered").build()
     # world = LLE.from_file("maps/map_3A1L1G.txt").obs_type("layered").build()
     # world = LLE.from_file("maps/map_3A2G2L.txt").obs_type("layered").build()
@@ -386,23 +358,16 @@ def main():
     mode_arg = sys.argv[2] if len(sys.argv) > 2 else None
 
     if arg == "run":
-        if mode_arg in ("-z", "--zero_shot"):
-            zero_shot = True
-        elif mode_arg in ("-f", "--few_shot") or mode_arg is None:
-            zero_shot = False
-        else:
-            print("Please provide a valid mode argument: '-z'/'--zero_shot' or '-f'/'--few_shot'.")
-            sys.exit(1)
 
-        # env.run_experiment("history/new_belief_handling/history_new_belief_handling.csv", zero_shot, "history/new_belief_handling/prompt_history_new_belief_handling.csv")
-        # env.run_experiment("history/2A1G1L/history_2A1G1L.csv", zero_shot, "history/2A1G1L/prompt_history_2A1G1L.csv")
-        # env.run_experiment("history/3A1L/history_3A1L.csv", zero_shot, "history/3A1L/prompt_history_3A1L.csv")
-        # env.run_experiment("history/3A1L1G/history_3A1L1G.csv", zero_shot, "history/3A1L1G/prompt_history_3A1L1G.csv")
-        # env.run_experiment("history/3A2G2L/history_3A2G2L.csv", zero_shot, "history/3A2G2L/prompt_history_3A2G2L.csv")
-        # env.run_experiment("history/2A1G1G_backPrpt_short/history_2A1G1L_short.csv", zero_shot, "history/2A1G1G_backPrpt_short/prompt_history_2A1G1L_short.csv")
-        # env.run_experiment("history/level6/history_level6.csv", zero_shot, "history/level6/prompt_history_level6.csv")
+        # env.run_experiment("history/new_belief_handling/history_new_belief_handling.csv", "history/new_belief_handling/prompt_history_new_belief_handling.csv")
+        # env.run_experiment("history/2A1G1L/history_2A1G1L.csv", "history/2A1G1L/prompt_history_2A1G1L.csv")
+        # env.run_experiment("history/3A1L/history_3A1L.csv", "history/3A1L/prompt_history_3A1L.csv")
+        # env.run_experiment("history/3A1L1G/history_3A1L1G.csv", "history/3A1L1G/prompt_history_3A1L1G.csv")
+        # env.run_experiment("history/3A2G2L/history_3A2G2L.csv", "history/3A2G2L/prompt_history_3A2G2L.csv")
+        # env.run_experiment("history/2A1G1G_backPrpt_short/history_2A1G1L_short.csv", "history/2A1G1G_backPrpt_short/prompt_history_2A1G1L_short.csv")
+        # env.run_experiment("history/level6/history_level6.csv", "history/level6/prompt_history_level6.csv")
 
-        env.run_experiment("history.csv", zero_shot, "prompt_history.csv")
+        env.run_experiment("history.csv", "prompt_history.csv")
         
 
 

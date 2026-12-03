@@ -6,14 +6,14 @@ import os
 import sys
 import collections
 
-from configs import AGENT_NAME_MAP, INTRO_BELIEF, ACTION_MAP, UPDATE_PROMPT, ACTION_MAP_REVERSE
+from configs import AGENT_NAME_MAP, INTRO_BELIEF, ACTION_MAP
 
 LLM_MODEL = 'gpt-oss:120b-cloud'
 
 
 class ChatAgent(): 
 
-    def __init__(self, agent_id, zero_shot):
+    def __init__(self, agent_id):
 
         self.agent_id = agent_id
 
@@ -23,22 +23,17 @@ class ChatAgent():
         self.background_prompt = ""
         self.background_prompt_first = ""
         self.last_belief = ""
-        self.update_prompt = ""
-        self.zero_shot = zero_shot
 
         # Initialize belief history to store last 3 rounds
         self.belief_history = []
         self.own_messages_history = []  # Track this agent's sent messages
-
+        self.team_messages = []
 
     def set_background_prompt(self, background_prompt):
         self.background_prompt = background_prompt
 
     def set_background_prompt_first(self, background_prompt_first): 
         self.background_prompt_first = background_prompt_first
-
-    def set_update_prompt(self, update_prompt):
-        self.update_prompt = update_prompt
 
     def set_initial_belief(self, initial_belief): 
         self.last_belief = initial_belief
@@ -49,6 +44,7 @@ class ChatAgent():
 
     def set_current_round(self, round): 
         self.current_round = round
+
 
     def parse_action(self, action_str): 
         """
@@ -67,21 +63,12 @@ class ChatAgent():
 
     def parse_agent_response(self, text):
         result = {"action": None, "message": None, "belief": None}
-        belief_match = None
-        if self.zero_shot:
-            belief_match = re.search(
-                r"Belief state: .*?(?=\n\s*Action selection:|\Z)",
-                text,
-                re.DOTALL
-            )
-            if not belief_match:
-                print("Error: Response format is incorrect. Expected a belief state "
-                    "starting with 'Belief state: '.")
-                sys.exit(1)
-            result["belief"] = belief_match.group(0).strip()
 
         action_match = re.search(r"Action selection:\s*(.+?)(?=\n\s*Message to Team:|\Z)", text, re.DOTALL)
         message_match = re.search(r"Message to Team:\s*(.+)", text, re.DOTALL)
+
+        # message_match = re.search(r"Message to Team:\s*(.+)(?=\n\s*Action selection:|\Z)", text, re.DOTALL)
+        # action_match = re.search(r"Action selection:\s*(.+)", text, re.DOTALL)
 
         if not (action_match and message_match):
             print("Error: Response format is incorrect. Expected format: "
@@ -102,7 +89,7 @@ class ChatAgent():
         file_exists = os.path.exists(data_path)
 
         with open(data_path, 'a', newline='') as csvfile: 
-            fieldnames = ['round', 'agent_name','agent_pos', 'last_belief', 'agent_raw_response']
+            fieldnames = ['round', 'agent_name','agent_pos',  'last_belief', 'agent_raw_response']
             writer = csv.DictWriter(csvfile, fieldnames=fieldnames, delimiter=";")
             
             if not file_exists:
@@ -123,15 +110,10 @@ class ChatAgent():
 
         background_prompt = self.background_prompt
 
-        if self.zero_shot: 
-            text =  self.last_belief + "\n" +  self.update_prompt
-        else: 
-            text = self.last_belief + "\n" 
-
         client = Client()
         messages = [
             {'role': 'system', 'content': background_prompt},
-            {'role': 'user','content': text},
+            {'role': 'user','content': self.last_belief},
         ]
         raw_message = ''
         for part in client.chat(LLM_MODEL, messages=messages, stream=True):
@@ -141,7 +123,6 @@ class ChatAgent():
         
         parsed_message = self.parse_agent_response(raw_message)
         
-
         # Testing: 
         # parsed_message = {"action": 1, "message": "test","belief": " belief " + str(current_round) }
         # self.save_prompt(prompt_history, current_round, agent_pos, self.last_belief, "raw message " + str(current_round))
@@ -149,7 +130,7 @@ class ChatAgent():
         return parsed_message 
     
 
-    def update_history(self, new_belief, round_number=None): 
+    def update_history(self, new_belief, round_number=None, n_hist_rounds = 5): 
         """
         Update parameters of chatAgent after each round, which will be included in the belief state for the next round.
         Keeps only the last 5 rounds of belief states and labels them with their actual round numbers.
@@ -158,25 +139,24 @@ class ChatAgent():
         if round_number is None:
             round_number = self.current_round
 
-        # print("\n NEW BELIEF (agent id :   " +  str(self.agent_id) + ") :  " + new_belief + "\n")
-
 
         # Store each belief with its real round number and keep only the last 5
         self.belief_history.append((round_number, new_belief))
-        if len(self.belief_history) > 5:
-            self.belief_history = self.belief_history[-5:]
+        if len(self.belief_history) > n_hist_rounds:
+            self.belief_history = self.belief_history[-n_hist_rounds:]
 
-        # print("\n belief history: ", self.belief_history)
 
         belief_string = ""
         # Build the new belief state with actual run numbers for historical entries
         for history_round, old_belief in self.belief_history[:-1]:
-            belief_string += f"\nRun {history_round}: {old_belief}"
+            if history_round == 0: 
+                belief_string += f"\n Initial belief state : {old_belief}"        
+            else: 
+                # we don't keep the example belief state
+                belief_string += f"\nRun {history_round}: {old_belief}"
         
 
         belief_string += "\n" + INTRO_BELIEF
-        
+
         belief_string += new_belief
-        # else: 
-        #     belief_string = new_belief
         self.last_belief = belief_string
