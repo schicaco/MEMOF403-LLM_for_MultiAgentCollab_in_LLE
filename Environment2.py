@@ -1,4 +1,5 @@
 from lle import LLE
+from lle.exceptions import InvalidActionError
 import time
 import cv2
 import sys
@@ -7,7 +8,7 @@ import csv
 import collections  
 
 
-from ChatAgent import ChatAgent
+from ChatAgent2 import ChatAgent, ResponseParseError
 from configs import ACTION_MAP, ACTION_MAP_REVERSE, AGENT_NAME_MAP, BACKGROUND_PROMPT_NON_COMM, COLOR_MAP, BACKGROUND_PROMPT, INITIAL_BELIEF,  BACKGROUND_PROMPT_WITH_CoT
 
 
@@ -301,6 +302,8 @@ class Environment():
         done = False
         team_score = None 
         new_belief = ''
+        parse_failure = False
+        invalid_action_taken = False
         limit_rounds = self.env.world.width * self.env.world.height // 2
 
         self.set_chat_agents(self.env.world.agents, self.env.model, self.env.communication, self.env.show_available_actions, self.env.chain_of_thoughts, self.env.seed, self.env.temperature)
@@ -324,7 +327,13 @@ class Environment():
 
                 if not self.env.world.get_state().agents_positions[i] in self.env.world.exit_pos: # if agent alive
 
-                    response = agent.makeApiCall(current_round, agents_positions[i], prompt_history, log_path)
+                    try:
+                        response = agent.makeApiCall(current_round, agents_positions[i], prompt_history, log_path)
+                    except ResponseParseError as exc:
+                        parse_failure = True
+                        done = True
+                        print(f"Parse failure: {exc}")
+                        break
                     responses.append(response)
 
                     action = response["action"]
@@ -356,7 +365,16 @@ class Environment():
                 # Save to CSV
                 self.save_history(history_path, record) # Save to CSV
 
-            step = self.env.step(actions)
+            if parse_failure:
+                break 
+
+            try:
+                step = self.env.step(actions)
+            except InvalidActionError as exc:
+                invalid_action_taken = True
+                done = True
+                print(exc)
+                break
             
             team_score = self.env.world.gems_collected
 
@@ -371,7 +389,7 @@ class Environment():
                     self.build_belief_state(i, current_round, team_score, own_message, team_messages, self.str_action(self.env.available_actions(), i)),
                     current_round, n_hist_rounds)
 
-            done = step.is_terminal 
+            done = step.is_terminal #TODO find a way to not use break in loop 
 
 
         if done == True:
@@ -382,9 +400,6 @@ class Environment():
         dead = sum(not alive for alive in state.agents_alive)
         success = exited == self.env.n_agents and dead == 0
         hit_round_limit = not done and current_round >= limit_rounds
-
-        
-
         result = {
             "round_limit": limit_rounds,
             "n_rounds": current_round,
@@ -393,10 +408,11 @@ class Environment():
             "gems_total": self.env.world.n_gems,
             "n_agents_exited": exited,
             "n_agents_dead": dead,
-            "success": success,
             "exit_rate": exited / self.env.n_agents if self.env.n_agents else 0.0,
             "score": team_score,
-            "n_parse_failures": self.n_parse_failures,
+            "success": success,
+            "parse_failure": parse_failure,
+            "invalid_action_taken": invalid_action_taken
         }
 
         print("Team's score :", team_score)

@@ -13,6 +13,14 @@ from configs import AGENT_NAME_MAP, INTRO_BELIEF, ACTION_MAP
 LLM_MODEL = 'gpt-oss:120b-cloud'
 
 
+class ResponseParseError(ValueError):
+    """Raised when an agent response cannot be parsed."""
+
+    def __init__(self, message, raw_response=""):
+        super().__init__(message)
+        self.raw_response = raw_response
+
+
 
 class ChatAgent(): 
 
@@ -63,23 +71,27 @@ class ChatAgent():
             if re.search(rf"\b{action}\b", action_str):
                 return ACTION_MAP[action]
 
-        # If no valid action is found, print an error message and exit
-        print(f"Error: Invalid action '{action}'. Valid actions are: {', '.join(ACTION_MAP.keys())}.")
-        sys.exit(1)  
+        raise ResponseParseError(
+            f"Invalid action {action_str!r}; expected one of {', '.join(ACTION_MAP)}.",
+            raw_response=action_str,
+        )
 
 
 
     def parse_agent_response(self, text, answer_order = 1):
-        result = {"reasoning": None, "action": None, "message": None, "belief": None}
+        result = {"reasoning": None, "action": None, "message": None, "belief": None, "reasoning": None}
 
         if self.chain_of_thought:
             reasoning_match = re.search(r"Reasoning:\s*(.+?)(?=\n\s*Action selection:|\Z)", text, re.DOTALL)
             if reasoning_match:
                 result["reasoning"] = reasoning_match.group(1).strip()
             else:
-                print("Error: Response format is incorrect. Expected format: "
-                    "Reasoning: 'Your reasoning', Action selection: 'Your action', Message to Team: 'Your Message'.")
-                sys.exit(1)
+                raise ResponseParseError(
+                    "Error: Response format is incorrect. Expected format: "
+                    "Reasoning: 'Your reasoning', Action selection: 'Your action', "
+                    "Message to Team: 'Your Message'.",
+                    raw_response=text,
+                )
 
         if answer_order == 1:
             action_match = re.search(r"Action selection:\s*(.+?)(?=\n\s*Message to Team:|\Z)", text, re.DOTALL)
@@ -88,17 +100,29 @@ class ChatAgent():
             message_match = re.search(r"Message to Team:\s*(.+)(?=\n\s*Action selection:|\Z)", text, re.DOTALL)
             action_match = re.search(r"Action selection:\s*(.+)", text, re.DOTALL)
 
-        if not (action_match and message_match and (not (self.chain_of_thought ^ reasoning_match)) ):
+        format_is_valid = action_match
+        if self.communication:
+            format_is_valid = format_is_valid and message_match
+        if self.chain_of_thought:
+            format_is_valid = format_is_valid and reasoning_match
+
+        if not format_is_valid:
             if self.chain_of_thought:
-                print("Error: Response format is incorrect. Expected format: "
-                    "Reasoning: 'Your reasoning', Action selection: 'Your action', Message to Team: 'Your Message'.")
+                message = (
+                    "Error: Response format is incorrect. Expected format: "
+                    "Reasoning: 'Your reasoning', Action selection: 'Your action', "
+                    "Message to Team: 'Your Message'."
+                )
             else:
-                print("Error: Response format is incorrect. Expected format: "
-                    "Action selection: 'Your action', Message to Team: 'Your Message'.")
-            sys.exit(1)
+                message = (
+                    "Error: Response format is incorrect. Expected format: "
+                    "Action selection: 'Your action', Message to Team: 'Your Message'."
+                )
+            raise ResponseParseError(message, raw_response=text)
 
         result["action"] = self.parse_action(action_match.group(1).strip())
-        result["message"] = message_match.group(1).strip()
+        if self.communication:
+            result["message"] = message_match.group(1).strip()
 
         return result
 
