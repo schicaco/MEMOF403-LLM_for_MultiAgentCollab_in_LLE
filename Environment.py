@@ -1,4 +1,5 @@
 from lle import LLE
+from lle.exceptions import InvalidActionError
 import time
 import cv2
 import sys
@@ -7,32 +8,49 @@ import csv
 import collections  
 
 
-from ChatAgent import ChatAgent
-from configs import ACTION_MAP, ACTION_MAP_REVERSE, AGENT_NAME_MAP, COLOR_MAP, BACKGROUND_PROMPT, INITIAL_BELIEF
+from ChatAgent import ChatAgent, ResponseParseError
+from configs import ACTION_MAP, ACTION_MAP_REVERSE, AGENT_NAME_MAP, BACKGROUND_PROMPT_NON_COMM, COLOR_MAP, BACKGROUND_PROMPT, INITIAL_BELIEF,  BACKGROUND_PROMPT_WITH_CoT
 
 
 class Environment():
 
-    def __init__(self, env):
+    def __init__(self, env, model, communication = True, show_available_actions = True, chain_of_thoughts = False, seed = None, temperature = None):
         """
         env = lle environment 
         """
+
         self.env = env 
+        self.model = model
+        self.communication = communication
+        self.show_available_actions = show_available_actions
+        self.chain_of_thoughts = chain_of_thoughts
+        self.seed = seed
+        self.temperature = temperature
+        
         self.chat_agents = []
         self.agents_pos = env.world.agents_positions 
         self.history = [] # list of dict, each dict contains: agent_id, action, message
+
+        self.step_trace = []
+        self.n_invalid_actions = 0
+        self.n_parse_failures = 0
+        self.prompt_tokens = 0
+        self.completion_tokens = 0
 
 
     def  set_chat_agents(self, agents):
         messages = ["" for i in range(self.env.n_agents)]
 
         for i in range(self.env.n_agents):
-            chat_agent = ChatAgent(agents[i].num)
+            chat_agent = ChatAgent(agents[i].num, self.model, self.communication, self.chain_of_thoughts, self.seed, self.temperature)
             chat_agent.set_background_prompt(self.build_background_prompt(i,False))
             # chat_agent.set_background_prompt_first(self.build_background_prompt(i,True))
-            chat_agent.set_initial_belief(self.build_initial_belief(i, 0, 0, "", messages, self.str_action(self.env.available_actions(), i)))
+            chat_agent.set_initial_belief(self.build_belief_state(i, 0, 0, "", messages, self.str_action(self.env.available_actions(), i)))
             self.chat_agents.append(chat_agent)
 
+    def get_real_position(self, position): 
+        """Update position to a grid value that begins from 1"""
+        return (position[0] + 1, position[1] + 1)  
 
     def build_background_prompt(self, agent_id, first = False):
         agent_name = AGENT_NAME_MAP[agent_id]
@@ -51,26 +69,27 @@ class Environment():
         width = self.env.world.width
         height = self.env.world.height
 
-    
-        background_prompt = BACKGROUND_PROMPT.format(
-            agent_name=agent_name,
-            agent_color=agent_color,
-            teammates_info=teammates_info,
-            width=width,
-            height=height,
-            width_minus_1 = width - 1,      
-            height_minus_1 = height -1,
-            first_background_prompt=first_background_prompt
-        )
+        if self.chain_of_thoughts:
+            prompt_template = BACKGROUND_PROMPT_WITH_CoT
+        elif not self.communication:
+            prompt_template = BACKGROUND_PROMPT_NON_COMM
+        else:
+            prompt_template = BACKGROUND_PROMPT
 
-        return background_prompt
+        prompt_values = {
+            "agent_name": agent_name,
+            "agent_color": agent_color,
+            "teammates_info": teammates_info,
+            "width": width,
+            "height": height,
+            "width_minus_1": width - 1,
+            "height_minus_1": height - 1,
+            "first_background_prompt": first_background_prompt,
+        }
+        return prompt_template.format(**prompt_values)
 
-    def get_real_position(self, position): 
-        """Update position to a grid value that begins from 1"""
-        return (position[0] + 1, position[1] + 1)  
 
-
-    def build_initial_belief(self, agent_id, current_round, team_score,own_messages, team_messages, available_actions):
+    def build_belief_state(self, agent_id, current_round, team_score, own_messages, team_messages, available_actions):
         
         agent_name = AGENT_NAME_MAP[agent_id]
         agent_color = COLOR_MAP[agent_id]
@@ -86,7 +105,7 @@ class Environment():
         )
 
         # Build team messages string: "from Alpha : 'message'"
-        if current_round == "0": 
+        if current_round == "0" and self.communication:
             team_messages_str = "no message sent yet (this is the first round)"
             own_messages_str = "no message sent yet (this is the first round)"
         else: 
@@ -133,18 +152,30 @@ class Environment():
             f"{laser_info}; {gems_info}; Exit tile at {exits_str}; Walls at {walls_info}"
         )
 
-        initial_belief = INITIAL_BELIEF.format(
-            agent_name=agent_name,
-            agent_color=agent_color,
-            agent_pos=agent_pos,
-            current_round=current_round, 
-            team_score= team_score, 
-            observation_str = observation_str, 
-            teammates_info = teammates_info, 
-            own_messages = own_messages_str, 
-            team_messages= team_messages_str, 
-            available_actions = available_actions
-        )
+        message_communication = ""
+        if self.communication:
+            message_communication = (
+                f" Your own message from last round: {own_messages_str}. "
+                f"Teammate messages received from last round: {team_messages_str}."
+            )
+        available_actions_line = ""
+        if self.show_available_actions:
+            available_actions_line = f" Available actions: {available_actions}."
+
+
+        if self.show_available_actions:
+            initial_belief = INITIAL_BELIEF.format(
+                agent_name=agent_name,
+                agent_color=agent_color,
+                agent_pos=agent_pos,
+                current_round=current_round, 
+                team_score= team_score, 
+                observation_str = observation_str, 
+                teammates_info = teammates_info, 
+                message_communication = message_communication,
+                available_actions_line = available_actions_line
+            )
+        
 
         return initial_belief
 
@@ -227,7 +258,10 @@ class Environment():
         cv2.destroyAllWindows()
 
 
-    def run_from_paused_experiment(self, parsed_history = "history.csv", prompt_history = "prompt_history.csv"): 
+    def run_from_paused_experiment(self, parsed_history, prompt_history):
+        """
+        Resume the experiment from a paused state using the provided parsed history (history.csv) and prompt history CSV files.
+        """ 
         # TODO : Make it cleaner, erase for last lines after 
         n_agents = self.env.n_agents
         actions = []
@@ -263,15 +297,19 @@ class Environment():
                     
 
 
-    def run_experiment(self, history_path = "history.csv", prompt_history = "prompt_history.csv", current_round = 0): 
+    def run_experiment(self, history_path, prompt_history, log_path, n_hist_rounds,  current_round = 0): 
       
         done = False
-        team_score = None 
+        team_score = 0
         new_belief = ''
+        parse_failure = False
+        invalid_action_taken = False
+        limit_rounds = (self.env.world.width * self.env.world.height )
 
         self.set_chat_agents(self.env.world.agents)
 
-        while not done:
+        while not done and current_round < limit_rounds:
+
             agents_positions = self.env.world.agents_positions
 
             actions = []
@@ -281,7 +319,6 @@ class Environment():
 
             action = ""
             message = ""
-            belief = ""
 
             responses = []
             for i in range(self.env.n_agents):
@@ -290,8 +327,12 @@ class Environment():
 
                 if not self.env.world.get_state().agents_positions[i] in self.env.world.exit_pos: # if agent alive
 
-                    response = agent.makeApiCall(current_round, agents_positions[i], prompt_history)
-
+                    try:
+                        response = agent.makeApiCall(current_round, agents_positions[i], prompt_history, log_path)
+                    except ResponseParseError as exc:
+                        parse_failure = True
+                        print(f"Parse failure: {exc}")
+                        break
                     responses.append(response)
 
                     action = response["action"]
@@ -323,58 +364,104 @@ class Environment():
                 # Save to CSV
                 self.save_history(history_path, record) # Save to CSV
 
-            step = self.env.step(actions)
+            exited = sum(position in self.env.world.exit_pos for position in self.env.world.get_state().agents_positions)
+            print("exited: ", exited, "agents_positions: ", self.env.world.agents_positions, "exit_pos: ", self.env.world.exit_pos)
+
+            if parse_failure:
+                continue
+
+            try:
+                step = self.env.step(actions)
+            except InvalidActionError as exc:
+                invalid_action_taken = True
+                print(exc)
+                continue
             
             team_score = self.env.world.gems_collected
 
-            for i in range(self.env.n_agents): 
+            for i in range(self.env.n_agents):
+                own_message = ""
+                team_messages = "" 
+                if self.communication:
+                    own_message = messages[i]
+                    team_messages = messages 
+
                 self.chat_agents[i].update_history(
-                    self.build_initial_belief(i, current_round, team_score, messages[i], messages, self.str_action(self.env.available_actions(), i)),
-                    current_round,
-                )
+                    self.build_belief_state(i, current_round, team_score, own_message, team_messages, self.str_action(self.env.available_actions(), i)),
+                    current_round, n_hist_rounds)
 
-            done = step.is_terminal 
+            if parse_failure or invalid_action_taken: 
+                done = True 
+            else: 
+                done = step.is_terminal
 
+  
 
-        if done == True:
-            team_score += 1
+        state = self.env.world.get_state()
+        exited = sum(position in self.env.world.exit_pos for position in state.agents_positions)
+        team_score += exited
 
-        print("Team's score :", team_score)
+        if exited == self.env.n_agents:
+            team_Score += 1
+        else: 
+            team_score -= 1
 
+        dead = sum(not alive for alive in state.agents_alive)
+        success = exited == self.env.n_agents and dead == 0
+
+        hit_round_limit = not done and current_round >= limit_rounds
+        result = {
+            "round_limit": limit_rounds,
+            "n_rounds": current_round,
+            "hit_round_limit": hit_round_limit,
+            "gems_collected": sum(state.gems_collected),
+            "gems_total": self.env.world.n_gems,
+            "n_agents_exited": exited,
+            "n_agents_dead": dead,
+            "exit_rate": exited / self.env.n_agents if self.env.n_agents else 0.0,
+            "score": team_score,
+            "success": success,
+            "parse_failure": parse_failure,
+            "invalid_action_taken": invalid_action_taken
+        }
+
+        print("Experiment finished. Results:")
+        for key, value in result.items():
+            print(f"  {key}: {value}")
+
+        return result
 
 
 def main(): 
 
-    world = LLE.from_file("maps/map_2A1G1L_reversed.txt").obs_type("layered").build()
-    # world = LLE.from_file("maps/map_2A1G1L.txt").obs_type("layered").build()
+    # world = LLE.from_file("maps/map_2A1G1L_reversed.txt").obs_type("layered").build()
+    world = LLE.level(6).obs_type("layered").build()
     # world = LLE.from_file("maps/map_3A1L.txt").obs_type("layered").build()
-    # world = LLE.from_file("maps/map_3A1L1G.txt").obs_type("layered").build()
-    # world = LLE.from_file("maps/map_3A2G2L.txt").obs_type("layered").build()
-    # world = LLE.level(6).obs_type("layered").build()
 
-    env = Environment(world)
-    
+    model = "gpt-oss:120b-cloud" 
+    communication = True 
+    show_available_actions = True
+    chain_of_thoughts = False
+    seed = None
+    temperature = None 
+
+    env = Environment(world, model, communication, show_available_actions, chain_of_thoughts, seed, temperature)
+
     arg = sys.argv[1] if len(sys.argv) > 1 else None
-    mode_arg = sys.argv[2] if len(sys.argv) > 2 else None
 
+    n_hist_rounds = 5
+    log_path = "chat_log.csv"
+    history_path = "history.csv"
+    prompt_history_path = "prompt_history.csv"
     if arg == "run":
-
-        # env.run_experiment("history/new_belief_handling/history_new_belief_handling.csv", "history/new_belief_handling/prompt_history_new_belief_handling.csv")
-        # env.run_experiment("history/2A1G1L/history_2A1G1L.csv", "history/2A1G1L/prompt_history_2A1G1L.csv")
-        # env.run_experiment("history/3A1L/history_3A1L.csv", "history/3A1L/prompt_history_3A1L.csv")
-        # env.run_experiment("history/3A1L1G/history_3A1L1G.csv", "history/3A1L1G/prompt_history_3A1L1G.csv")
-        # env.run_experiment("history/3A2G2L/history_3A2G2L.csv", "history/3A2G2L/prompt_history_3A2G2L.csv")
-        # env.run_experiment("history/2A1G1G_backPrpt_short/history_2A1G1L_short.csv", "history/2A1G1G_backPrpt_short/prompt_history_2A1G1L_short.csv")
-        # env.run_experiment("history/level6/history_level6.csv", "history/level6/prompt_history_level6.csv")
-
-        env.run_experiment("history.csv", "prompt_history.csv")
+        env.run_experiment(history_path, prompt_history_path, log_path, n_hist_rounds)
         
-
-
     elif arg == "play":
-
         env.play_history("play.csv")
-        # env.run_from_paused_experiment()
+        
+    elif arg == "resume":
+        env.run_from_paused_experiment(history_path, prompt_history_path)
+    
     else:
         print("Please provide a valid argument: 'run' or 'play'.")
         sys.exit(1)

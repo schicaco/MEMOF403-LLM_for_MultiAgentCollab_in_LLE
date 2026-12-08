@@ -193,7 +193,7 @@ According to the results in @fig:lle-vdn-baseline from the original LLE paper @M
 
 - *Observation:* The experimental setup is fully observable. All agents have a knowledge knowledge of the map' state.  
 - *Maps: * Six standard maps increase in coordination difficulty; Level 6 is the main experiment map and has four agents and three lasers
-- *Episode Limit:* $"width" times frac("height", 2)$ (ex. Level 6 is $12 × 13$ and which gives its limit as 12 × 13 / 2 = 78 steps.)
+- *Episode Limit:* $frac("width" times "height", 2)$ (ex. Level 6 is $12 × 13$ and which gives its limit as 12 × 13 / 2 = 78 steps.)
 - *Metrics used: * the score and exit rate. The maximum score is $n + g + 1$, where $n$ is the number of agents and $g$ is the number of gems.
 - *Repeated runs: * The paper’s main training plots average 20 seeds and show 95% confidence intervals 
 - *Agents actions:* simultanuous each round 

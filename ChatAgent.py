@@ -1,3 +1,5 @@
+from pydoc import text
+
 from ollama import Client 
 import re 
 import csv 
@@ -11,11 +13,25 @@ from configs import AGENT_NAME_MAP, INTRO_BELIEF, ACTION_MAP
 LLM_MODEL = 'gpt-oss:120b-cloud'
 
 
+class ResponseParseError(ValueError):
+    """Raised when an agent response cannot be parsed."""
+
+    def __init__(self, message, raw_response=""):
+        super().__init__(message)
+        self.raw_response = raw_response
+
+
+
 class ChatAgent(): 
 
-    def __init__(self, agent_id):
+    def __init__(self, agent_id, model, communication, chain_of_thought, seed = None, temperature= None):
 
         self.agent_id = agent_id
+        self.model = model
+        self.communication = communication
+        self.chain_of_thought = chain_of_thought
+        self.seed = seed
+        self.temperature = temperature
 
         self.current_round = 0
 
@@ -55,35 +71,65 @@ class ChatAgent():
             if re.search(rf"\b{action}\b", action_str):
                 return ACTION_MAP[action]
 
-        # If no valid action is found, print an error message and exit
-        print(f"Error: Invalid action '{action}'. Valid actions are: {', '.join(ACTION_MAP.keys())}.")
-        sys.exit(1)  
+        raise ResponseParseError(
+            f"Invalid action {action_str!r}; expected one of {', '.join(ACTION_MAP)}.",
+            raw_response=action_str,
+        )
 
 
 
-    def parse_agent_response(self, text):
-        result = {"action": None, "message": None, "belief": None}
+    def parse_agent_response(self, text, answer_order = 1):
+        result = {"reasoning": None, "action": None, "message": None, "belief": None, "reasoning": None}
 
-        action_match = re.search(r"Action selection:\s*(.+?)(?=\n\s*Message to Team:|\Z)", text, re.DOTALL)
-        message_match = re.search(r"Message to Team:\s*(.+)", text, re.DOTALL)
+        if self.chain_of_thought:
+            reasoning_match = re.search(r"Reasoning:\s*(.+?)(?=\n\s*Action selection:|\Z)", text, re.DOTALL)
+            if reasoning_match:
+                result["reasoning"] = reasoning_match.group(1).strip()
+            else:
+                raise ResponseParseError(
+                    "Error: Response format is incorrect. Expected format: "
+                    "Reasoning: 'Your reasoning', Action selection: 'Your action', "
+                    "Message to Team: 'Your Message'.",
+                    raw_response=text,
+                )
 
-        # message_match = re.search(r"Message to Team:\s*(.+)(?=\n\s*Action selection:|\Z)", text, re.DOTALL)
-        # action_match = re.search(r"Action selection:\s*(.+)", text, re.DOTALL)
+        if answer_order == 1:
+            action_match = re.search(r"Action selection:\s*(.+?)(?=\n\s*Message to Team:|\Z)", text, re.DOTALL)
+            message_match = re.search(r"Message to Team:\s*(.+)", text, re.DOTALL)
+        else:
+            message_match = re.search(r"Message to Team:\s*(.+)(?=\n\s*Action selection:|\Z)", text, re.DOTALL)
+            action_match = re.search(r"Action selection:\s*(.+)", text, re.DOTALL)
 
-        if not (action_match and message_match):
-            print("Error: Response format is incorrect. Expected format: "
-                "Action selection: 'Your action', Message to Team: 'Your Message'.")
-            sys.exit(1)
+        format_is_valid = action_match
+        if self.communication:
+            format_is_valid = format_is_valid and message_match
+        if self.chain_of_thought:
+            format_is_valid = format_is_valid and reasoning_match
+
+        if not format_is_valid:
+            if self.chain_of_thought:
+                message = (
+                    "Error: Response format is incorrect. Expected format: "
+                    "Reasoning: 'Your reasoning', Action selection: 'Your action', "
+                    "Message to Team: 'Your Message'."
+                )
+            else:
+                message = (
+                    "Error: Response format is incorrect. Expected format: "
+                    "Action selection: 'Your action', Message to Team: 'Your Message'."
+                )
+            raise ResponseParseError(message, raw_response=text)
 
         result["action"] = self.parse_action(action_match.group(1).strip())
-        result["message"] = message_match.group(1).strip()
+        if self.communication:
+            result["message"] = message_match.group(1).strip()
 
         return result
+
 
     def save_prompt(self, data_path, round_number, agent_pos, last_belief, agent_raw_response):
         """
         Debug function: Save the prompt that the agent gets and its raw response to a CSV file.
-
         """
 
         file_exists = os.path.exists(data_path)
@@ -103,32 +149,68 @@ class ChatAgent():
                  'agent_raw_response':  agent_raw_response 
             })
 
+    
+    def save_logs(self, response, round_number, log_path='chat_log.csv'): 
+        row = {
+            'round': round_number,
+            'model': response.model,
+            'created_at': response.created_at,
+            'total_duration': response.total_duration,
+            'load_duration': response.load_duration,
+            'prompt_eval_count': response.prompt_eval_count,
+            'prompt_eval_duration': response.prompt_eval_duration,
+            'eval_count': response.eval_count,
+            'eval_duration': response.eval_duration,
+        }
 
-    def makeApiCall(self, current_round, agent_pos, prompt_history):
+        csv_path = log_path
+        fieldnames = list(row.keys())
+
+        # write header only if the file doesn't exist yet (so you can log many calls)
+        with open(csv_path, 'a', newline='') as f:
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            if f.tell() == 0:
+                writer.writeheader()
+            writer.writerow(row)
+
+
+    def makeApiCall(self, current_round, agent_pos, prompt_history, log_path):
 
         self.current_round = current_round
 
+        
         background_prompt = self.background_prompt
+
 
         client = Client()
         messages = [
             {'role': 'system', 'content': background_prompt},
             {'role': 'user','content': self.last_belief},
         ]
+
+        options = {}
+        if self.seed is not None:
+            options["seed"] = self.seed
+        if self.temperature is not None:
+            options["temperature"] = self.temperature
+        call_args = {"messages": messages, "stream": True}
+        if options:
+            call_args["options"] = options
+
+
         raw_message = ''
-        for part in client.chat(LLM_MODEL, messages=messages, stream=True):
+        for part in client.chat(LLM_MODEL, **call_args):
              raw_message += part['message']['content']
 
+        last_part = part #getting metadata of the response
+        
+        self.save_logs(last_part, self.current_round, log_path)
         self.save_prompt(prompt_history, self.current_round, agent_pos, self.last_belief, raw_message)
         
         parsed_message = self.parse_agent_response(raw_message)
-        
-        # Testing: 
-        # parsed_message = {"action": 1, "message": "test","belief": " belief " + str(current_round) }
-        # self.save_prompt(prompt_history, current_round, agent_pos, self.last_belief, "raw message " + str(current_round))
+  
+        return parsed_message
 
-        return parsed_message 
-    
 
     def update_history(self, new_belief, round_number=None, n_hist_rounds = 5): 
         """
