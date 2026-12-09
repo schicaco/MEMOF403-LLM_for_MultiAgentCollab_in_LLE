@@ -42,6 +42,7 @@ N_RUNS = 10
 DEFAULT_MODEL = "gpt-oss:120b-cloud"
 MODEL_SELECTION = "default"
 DEFAULT_MAP = LLE.level(6).obs_type("layered").build()
+DEFAULT_MAP_NAME = "level6"
 HISTORY_ROUNDS = 5
 RUN_SEED: int | None = None
 RUN_TEMPERATURE: float | None = None
@@ -82,6 +83,17 @@ def _append_csv(
         writer.writerow(record)
 
 
+def _save_world(world, batch_dir: Path) -> Path:
+    """Reset and save the shared World configuration once for the test batch."""
+    lle_world = world.world if hasattr(world, "world") else world
+    lle_world.reset()
+
+    world_path = batch_dir / "world.txt"
+    lle_world.save(world_path)
+    return world_path
+
+
+
 def _read_api_metrics(log_path: Path) -> dict[str, object]:
     values: dict[str, list[float]] = {metric: [] for metric in _API_METRICS}
     api_call_count = 0
@@ -115,7 +127,7 @@ def _read_api_metrics(log_path: Path) -> dict[str, object]:
     return metrics
 
 
-def run_tests(world=DEFAULT_MAP,model_selection: str = MODEL_SELECTION,output_root: str | Path = RESULTS_ROOT,) -> list[dict[str, object]]:
+def run_tests(world=DEFAULT_MAP,model_selection: str = MODEL_SELECTION,output_root: str | Path = RESULTS_ROOT,map_name: str = DEFAULT_MAP_NAME,) -> list[dict[str, object]]:
     """Run every Boolean configuration, repeating each N_RUNS times per model.
 
     `world` must be an LLE environment, as returned by the documented
@@ -131,9 +143,11 @@ def run_tests(world=DEFAULT_MAP,model_selection: str = MODEL_SELECTION,output_ro
         )
 
     batch_id = datetime.now().strftime("%Y%m%dT%H%M%S.%f")
-    batch_dir = Path(output_root).expanduser().resolve() / batch_id
+    map_slug = _model_slug(map_name)
+    batch_dir = Path(output_root).expanduser().resolve() / map_slug / batch_id
     batch_dir.mkdir(parents=True, exist_ok=False)
 
+    _save_world(world, batch_dir)
     run_results_path = batch_dir / "run_results.csv"
     api_metrics_path = batch_dir / "api_metrics.csv"
     run_records: list[dict[str, object]] = []
@@ -206,7 +220,8 @@ def run_tests(world=DEFAULT_MAP,model_selection: str = MODEL_SELECTION,output_ro
         for model in models:
             for repetition in range(1, N_RUNS + 1):
                 run_id = (
-                    f"{_model_slug(model)}/{configuration_slug}/run-{repetition:02d}"
+                    f"{map_slug}/{_model_slug(model)}/{configuration_slug}/"
+                    f"run-{repetition:02d}"
                 )
                 run_dir = (
                     batch_dir
@@ -220,6 +235,7 @@ def run_tests(world=DEFAULT_MAP,model_selection: str = MODEL_SELECTION,output_ro
                 prompt_history_path = run_dir / "prompt_history.csv"
                 log_path = run_dir / "chat_log.csv"
                 metadata: dict[str, object] = {
+                    "map_name": map_name,
                     "configuration": configuration,
                     "repetition": repetition,
                     "model_selection": model_selection,
@@ -227,6 +243,7 @@ def run_tests(world=DEFAULT_MAP,model_selection: str = MODEL_SELECTION,output_ro
                     "seed": RUN_SEED,
                     "output_paths": {
                         "run_directory": str(run_dir),
+                        "world": str(batch_dir / "world.txt"),
                         "history": str(history_path),
                         "prompt_history": str(prompt_history_path),
                         "api_calls": str(log_path),
@@ -243,6 +260,7 @@ def run_tests(world=DEFAULT_MAP,model_selection: str = MODEL_SELECTION,output_ro
                 }
 
                 try:
+                    world.reset()
                     experiment = Environment(world,model,communication,show_available_actions,chain_of_thoughts,RUN_SEED,RUN_TEMPERATURE)
                    
                     result = experiment.run_experiment(
