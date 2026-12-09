@@ -15,7 +15,8 @@ Known test blockers left untouched because they are outside this runner:
   unverified.
 
 The original stub's HISTORY_ROUNDS loop is treated as n_hist_rounds, not as
-additional repetitions; N_RUNS is the number of repetitions per configuration.
+additional repetitions. N_RUNS is the total number of sequential experiments
+per selected model, distributed across the Boolean configurations.
 """
 
 import csv
@@ -38,15 +39,15 @@ MODELS: dict[str, list[str]] = {
     "large": ["glm-5.3-flash:cloud"],
 }
 
-N_RUNS = 10
+N_RUNS = 8
 DEFAULT_MODEL = "gpt-oss:120b-cloud"
 MODEL_SELECTION = "default"
-DEFAULT_MAP = LLE.level(6).obs_type("layered").build()
-DEFAULT_MAP_NAME = "level6"
+DEFAULT_MAP = LLE.from_file("maps/map_2A1G2L_interdependent.txt").obs_type("layered").build()
+DEFAULT_MAP_NAME = "2A1G2L_interdependent"
 HISTORY_ROUNDS = 5
-RUN_SEED: int | None = None
-RUN_TEMPERATURE: float | None = None
 RESULTS_ROOT = Path(__file__).resolve().parent / "results" / "test_runs"
+RUN_SEED = None 
+RUN_TEMPERATURE: float | None = None
 
 _API_METRICS = ("total_duration", "prompt_eval_count", "eval_count")
 
@@ -89,7 +90,7 @@ def _save_world(world, batch_dir: Path) -> Path:
     lle_world.reset()
 
     world_path = batch_dir / "world.txt"
-    lle_world.save(world_path)
+    lle_world.save(str(world_path))
     return world_path
 
 
@@ -128,7 +129,7 @@ def _read_api_metrics(log_path: Path) -> dict[str, object]:
 
 
 def run_tests(world=DEFAULT_MAP,model_selection: str = MODEL_SELECTION,output_root: str | Path = RESULTS_ROOT,map_name: str = DEFAULT_MAP_NAME,) -> list[dict[str, object]]:
-    """Run every Boolean configuration, repeating each N_RUNS times per model.
+    """Run N_RUNS experiments per model, distributed across configurations.
 
     `world` must be an LLE environment, as returned by the documented
     `LLE.level(...).obs_type(...).build()` workflow.
@@ -203,9 +204,14 @@ def run_tests(world=DEFAULT_MAP,model_selection: str = MODEL_SELECTION,output_ro
         "failure_message",
     ]
 
-    for show_available_actions, chain_of_thoughts, communication in product(
-        (False, True), repeat=3
-    ):
+    configurations = list(product((False, True), repeat=3))
+    runs_per_configuration, remaining_runs = divmod(N_RUNS, len(configurations))
+
+    for configuration_index, (
+        show_available_actions,
+        chain_of_thoughts,
+        communication,
+    ) in enumerate(configurations):
         configuration = {
             "show_available_actions": show_available_actions,
             "chain_of_thoughts": chain_of_thoughts,
@@ -216,9 +222,12 @@ def run_tests(world=DEFAULT_MAP,model_selection: str = MODEL_SELECTION,output_ro
             f"cot-{int(chain_of_thoughts)}_"
             f"communication-{int(communication)}"
         )
+        runs_for_configuration = runs_per_configuration + int(
+            configuration_index < remaining_runs
+        )
 
         for model in models:
-            for repetition in range(1, N_RUNS + 1):
+            for repetition in range(1, runs_for_configuration + 1):
                 run_id = (
                     f"{map_slug}/{_model_slug(model)}/{configuration_slug}/"
                     f"run-{repetition:02d}"
