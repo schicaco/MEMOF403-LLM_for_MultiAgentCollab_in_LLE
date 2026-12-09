@@ -1,4 +1,5 @@
 from lle import LLE
+import lle 
 from lle.exceptions import InvalidActionError
 import time
 import cv2
@@ -44,7 +45,7 @@ class Environment():
         for i in range(self.env.n_agents):
             chat_agent = ChatAgent(agents[i].num, self.model, self.communication, self.chain_of_thoughts, self.seed, self.temperature)
             chat_agent.set_background_prompt(self.build_background_prompt(i,False))
-            # chat_agent.set_background_prompt_first(self.build_background_prompt(i,True))
+            chat_agent.set_background_prompt_first(self.build_background_prompt(i,True))
             chat_agent.set_initial_belief(self.build_belief_state(i, 0, 0, "", messages, self.str_action(self.env.available_actions(), i)))
             self.chat_agents.append(chat_agent)
 
@@ -60,10 +61,11 @@ class Environment():
         teammates_info = ", ".join(
             f"{AGENT_NAME_MAP[i]}  as {COLOR_MAP[i]}" for i in teammate_ids
         )
-
+        
         first_background_prompt = ""
         if first: 
-            first_background_prompt = "Since this is the round 0, you must remain in your current position to ensure coordination with your other teammates."
+            first_background_prompt = "Since this is the first round, you must remain in your current position to ensure coordination with your other teammates. Choose STAY as your action for this round."
+
 
         # Build grid size dynamically (in case it's not always 5x5)
         width = self.env.world.width
@@ -162,20 +164,18 @@ class Environment():
         if self.show_available_actions:
             available_actions_line = f" Available actions: {available_actions}."
 
-
-        if self.show_available_actions:
-            initial_belief = INITIAL_BELIEF.format(
-                agent_name=agent_name,
-                agent_color=agent_color,
-                agent_pos=agent_pos,
-                current_round=current_round, 
-                team_score= team_score, 
-                observation_str = observation_str, 
-                teammates_info = teammates_info, 
-                message_communication = message_communication,
-                available_actions_line = available_actions_line
-            )
-        
+        initial_belief = INITIAL_BELIEF.format(
+            agent_name=agent_name,
+            agent_color=agent_color,
+            agent_pos=agent_pos,
+            current_round=current_round, 
+            team_score= team_score, 
+            observation_str = observation_str, 
+            teammates_info = teammates_info, 
+            message_communication = message_communication,
+            available_actions_line = available_actions_line
+        )
+    
 
         return initial_belief
 
@@ -301,11 +301,10 @@ class Environment():
       
         done = False
         team_score = 0
-        new_belief = ''
         parse_failure = False
         invalid_action_taken = False
-        limit_rounds = (self.env.world.width * self.env.world.height )
-
+        limit_rounds = len(lle.solve(self.env.world)) * 2 
+    
         self.set_chat_agents(self.env.world.agents)
 
         while not done and current_round < limit_rounds:
@@ -377,7 +376,6 @@ class Environment():
                 print(exc)
                 continue
             
-            team_score = self.env.world.gems_collected
 
             for i in range(self.env.n_agents):
                 own_message = ""
@@ -395,18 +393,23 @@ class Environment():
             else: 
                 done = step.is_terminal
 
-  
+
+        team_score = self.env.world.gems_collected
 
         state = self.env.world.get_state()
         exited = sum(position in self.env.world.exit_pos for position in state.agents_positions)
         team_score += exited
 
         if exited == self.env.n_agents:
-            team_Score += 1
+            team_score += 1
         else: 
             team_score -= 1
 
-        dead = sum(not alive for alive in state.agents_alive)
+        agents = self.env.world.agents
+        dead = sum(agent.is_dead for agent in agents)
+
+        team_score -= dead
+
         success = exited == self.env.n_agents and dead == 0
 
         hit_round_limit = not done and current_round >= limit_rounds
@@ -434,14 +437,14 @@ class Environment():
 
 def main(): 
 
-    # world = LLE.from_file("maps/map_2A1G1L_reversed.txt").obs_type("layered").build()
-    world = LLE.level(6).obs_type("layered").build()
+    world = LLE.from_file("maps/map_2A1G1L.txt").obs_type("layered").build()
+    # world = LLE.level(6).obs_type("layered").build()
     # world = LLE.from_file("maps/map_3A1L.txt").obs_type("layered").build()
 
     model = "gpt-oss:120b-cloud" 
     communication = True 
     show_available_actions = True
-    chain_of_thoughts = False
+    chain_of_thoughts = True
     seed = None
     temperature = None 
 
@@ -453,6 +456,7 @@ def main():
     log_path = "chat_log.csv"
     history_path = "history.csv"
     prompt_history_path = "prompt_history.csv"
+
     if arg == "run":
         env.run_experiment(history_path, prompt_history_path, log_path, n_hist_rounds)
         

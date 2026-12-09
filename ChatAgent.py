@@ -178,9 +178,10 @@ class ChatAgent():
 
         self.current_round = current_round
 
-        
-        background_prompt = self.background_prompt
-
+        if self.current_round == 1:
+            background_prompt = self.background_prompt_first
+        else:   
+            background_prompt = self.background_prompt
 
         client = Client()
         messages = [
