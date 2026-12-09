@@ -48,9 +48,6 @@ class ChatAgent():
     def set_background_prompt(self, background_prompt):
         self.background_prompt = background_prompt
 
-    def set_background_prompt_first(self, background_prompt_first): 
-        self.background_prompt_first = background_prompt_first
-
     def set_initial_belief(self, initial_belief): 
         self.last_belief = initial_belief
         self.update_history(self.last_belief, self.current_round)
@@ -176,12 +173,8 @@ class ChatAgent():
 
     def makeApiCall(self, current_round, agent_pos, prompt_history, log_path):
 
-        self.current_round = current_round
-
-        if self.current_round == 1:
-            background_prompt = self.background_prompt_first
-        else:   
-            background_prompt = self.background_prompt
+        self.current_round = current_round 
+        background_prompt = self.background_prompt
 
         client = Client()
         messages = [

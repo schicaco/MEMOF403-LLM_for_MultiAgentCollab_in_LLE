@@ -45,7 +45,6 @@ class Environment():
         for i in range(self.env.n_agents):
             chat_agent = ChatAgent(agents[i].num, self.model, self.communication, self.chain_of_thoughts, self.seed, self.temperature)
             chat_agent.set_background_prompt(self.build_background_prompt(i,False))
-            chat_agent.set_background_prompt_first(self.build_background_prompt(i,True))
             chat_agent.set_initial_belief(self.build_belief_state(i, 0, 0, "", messages, self.str_action(self.env.available_actions(), i)))
             self.chat_agents.append(chat_agent)
 
@@ -62,10 +61,6 @@ class Environment():
             f"{AGENT_NAME_MAP[i]}  as {COLOR_MAP[i]}" for i in teammate_ids
         )
         
-        first_background_prompt = ""
-        if first: 
-            first_background_prompt = "Since this is the first round, you must remain in your current position to ensure coordination with your other teammates. Choose STAY as your action for this round."
-
 
         # Build grid size dynamically (in case it's not always 5x5)
         width = self.env.world.width
@@ -86,7 +81,6 @@ class Environment():
             "height": height,
             "width_minus_1": width - 1,
             "height_minus_1": height - 1,
-            "first_background_prompt": first_background_prompt,
         }
         return prompt_template.format(**prompt_values)
 

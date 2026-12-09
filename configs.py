@@ -15,7 +15,7 @@ Rules:
 Each round you see: your position and tile, the round number, the team score, teammates' positions, the messages they sent last round and the available actions you have. You do not see their local tiles or actions unless they tell you.
 
 Reply with one action format: move NORTH, move SOUTH, move EAST, move WEST, or move STAY. You may also send a message to all teammates, delivered at the start of their next round. Use it for what you see, your plan, help you need, and safety warnings.
-Only state what you have observed or been told; if unsure, say so. Do not invent diamonds, exits, walls or lasers. {first_background_prompt}. 
+Only state what you have observed or been told; if unsure, say so. Do not invent diamonds, exits, walls or lasers. 
 
 Reply exactly in this format:
 Action selection: 'your action'
@@ -39,7 +39,7 @@ Rules:
 Each round you see: your position and tile, the round number, the team score, teammates' positions, the messages they sent last round and the available actions you have. You do not see their local tiles or actions unless they tell you.
 
 Reply with one action format: move NORTH, move SOUTH, move EAST, move WEST, or move STAY. You may also send a message to all teammates, delivered at the start of their next round. Use it for what you see, your plan, help you need, and safety warnings.
-Only state what you have observed or been told; if unsure, say so. Do not invent diamonds, exits, walls or lasers. {first_background_prompt}. 
+Only state what you have observed or been told; if unsure, say so. Do not invent diamonds, exits, walls or lasers. 
 
 Before the final action and message to team, briefly reason through the relevant observations and safety constraints."
 
@@ -65,7 +65,7 @@ Rules:
 
 Each round you see: your position and tile, the round number, the team score, teammates' positions, the messages they sent last round and the available actions you have. You do not see their local tiles or actions unless they tell you.
 
-Reply with one action format: move NORTH, move SOUTH, move EAST, move WEST, or move STAY. {first_background_prompt}. 
+Reply with one action format: move NORTH, move SOUTH, move EAST, move WEST, or move STAY. 
 
 Reply exactly in this format:
 Action selection: 'your action'
