@@ -100,17 +100,19 @@ class Environment():
             for i in teammate_ids
         )
 
+
         # Build team messages string: "from Alpha : 'message'"
         if current_round == "0" and self.communication:
             team_messages_str = "no message sent yet (this is the first round)"
             own_messages_str = "no message sent yet (this is the first round)"
-        else: 
+        elif current_round != "0" and self.communication: 
             team_messages_str = "; ".join(
                 f"from {AGENT_NAME_MAP[i]} : {team_messages[i]}"
                 for i in teammate_ids
             )
             own_messages_str = own_messages
-    
+
+
         # Build laser info string
         laser_lines = []
         for i in range(self.env.world.n_laser_colours):
@@ -297,7 +299,7 @@ class Environment():
         team_score = 0
         parse_failure = False
         invalid_action_taken = False
-        limit_rounds = len(lle.solve(self.env.world)) * 2 
+        limit_rounds = len(lle.solve(self.env.world)) + len(lle.solve(self.env.world)) // 2
     
         self.set_chat_agents(self.env.world.agents)
 
@@ -336,7 +338,8 @@ class Environment():
 
                 else: 
                     action = 4
-                    message = "I reach an exit cell, I cannot move anymore, waiting for you to arrive as well "
+                    if self.communication:
+                        message = "I reach an  exit cell, I cannot move anymore, waiting for you to arrive as well "
 
                     actions.append(action)
                     messages.append(message)
@@ -358,7 +361,6 @@ class Environment():
                 self.save_history(history_path, record) # Save to CSV
 
             exited = sum(position in self.env.world.exit_pos for position in self.env.world.get_state().agents_positions)
-            print("exited: ", exited, "agents_positions: ", self.env.world.agents_positions, "exit_pos: ", self.env.world.exit_pos)
 
             if parse_failure:
                 continue
@@ -388,7 +390,8 @@ class Environment():
                 done = step.is_terminal
 
 
-        team_score = self.env.world.gems_collected
+        team_score = 0
+        team_score += self.env.world.gems_collected
 
         state = self.env.world.get_state()
         exited = sum(position in self.env.world.exit_pos for position in state.agents_positions)
@@ -396,8 +399,6 @@ class Environment():
 
         if exited == self.env.n_agents:
             team_score += 1
-        else: 
-            team_score -= 1
 
         agents = self.env.world.agents
         dead = sum(agent.is_dead for agent in agents)
@@ -431,14 +432,14 @@ class Environment():
 
 def main(): 
 
-    world = LLE.from_file("maps/map_2A1G1L.txt").obs_type("layered").build()
+    world = LLE.from_file("maps/map_2A1G2L_interdependent.txt").obs_type("layered").build()
     # world = LLE.level(6).obs_type("layered").build()
     # world = LLE.from_file("maps/map_3A1L.txt").obs_type("layered").build()
 
     model = "gpt-oss:120b-cloud" 
-    communication = True 
+    communication = False
     show_available_actions = True
-    chain_of_thoughts = True
+    chain_of_thoughts = False
     seed = None
     temperature = None 
 
