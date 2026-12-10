@@ -37,7 +37,6 @@ class ChatAgent():
 
         self.own_messages = ""  # Track messages this agent has sent
         self.background_prompt = ""
-        self.background_prompt_first = ""
         self.last_belief = ""
 
         # Initialize belief history to store last 3 rounds
@@ -197,9 +196,14 @@ class ChatAgent():
              raw_message += part['message']['content']
 
         last_part = part #getting metadata of the response
+
+        if current_round == 1:
+            last_prompt_received = self.background_prompt + "\n" + self.last_belief
+        else: 
+            last_prompt_received = self.last_belief
         
         self.save_logs(last_part, self.current_round, log_path)
-        self.save_prompt(prompt_history, self.current_round, agent_pos, self.last_belief, raw_message)
+        self.save_prompt(prompt_history, self.current_round, agent_pos, last_prompt_received, raw_message)
         
         parsed_message = self.parse_agent_response(raw_message)
   
@@ -225,11 +229,7 @@ class ChatAgent():
         belief_string = ""
         # Build the new belief state with actual run numbers for historical entries
         for history_round, old_belief in self.belief_history[:-1]:
-            if history_round == 0: 
-                belief_string += f"\n Initial belief state : {old_belief}"        
-            else: 
-                # we don't keep the example belief state
-                belief_string += f"\nRun {history_round}: {old_belief}"
+            belief_string += f"\nRun {history_round}: {old_belief}"
         
 
         belief_string += "\n" + INTRO_BELIEF
