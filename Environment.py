@@ -10,7 +10,7 @@ import collections
 
 
 from ChatAgent import ChatAgent, ResponseParseError
-from configs import ACTION_MAP, ACTION_MAP_REVERSE, AGENT_NAME_MAP, BACKGROUND_PROMPT_NON_COMM, COLOR_MAP, BACKGROUND_PROMPT, INITIAL_BELIEF,  BACKGROUND_PROMPT_WITH_CoT
+from configs import ACTION_MAP, ACTION_MAP_REVERSE, AGENT_NAME_MAP, BACKGROUND_PROMPT_NON_COMM, COLOR_MAP, BACKGROUND_PROMPT, INITIAL_BELIEF,  BACKGROUND_PROMPT_WITH_CoT, BACKGROUND_PROMPT_WITH_CoT_COMM
 
 
 class Environment():
@@ -53,6 +53,13 @@ class Environment():
         return (position[0] + 1, position[1] + 1)  
 
     def build_background_prompt(self, agent_id, first = False):
+        safety = ""
+        back_available_actions = ""
+        back_comm_message = ""
+        comm_format = ""
+        back_reasoning = ""
+        reasoning_format = ""
+
         agent_name = AGENT_NAME_MAP[agent_id]
         agent_color = COLOR_MAP[agent_id]
 
@@ -66,14 +73,23 @@ class Environment():
         width = self.env.world.width
         height = self.env.world.height
 
-        if self.chain_of_thoughts:
-            prompt_template = BACKGROUND_PROMPT_WITH_CoT
-        elif not self.communication:
-            prompt_template = BACKGROUND_PROMPT_NON_COMM
-        else:
-            prompt_template = BACKGROUND_PROMPT
 
-        prompt_values = {
+        if self.chain_of_thoughts:
+            back_reasoning = "Before the final action and message to team, briefly reason through the relevant observations and safety constraints."
+            reasoning_format = "Reasoning: 'your reasoning'"
+            safety = "Only state what you have observed or been told; if unsure, say so. Do not invent diamonds, exits, walls or lasers."
+
+   
+        elif self.communication:
+            back_comm_message = "You may also send a message to all teammates, delivered at the start of their next round. Use it for what you see, your plan, help you need, and safety warnings."
+            comm_format = "Message to Team: 'your message to the team'"
+            safety = "Only state what you have observed or been told; if unsure, say so. Do not invent diamonds, exits, walls or lasers."
+
+
+        elif self.show_available_actions:
+            back_available_actions = ", the available actions you have"
+
+        background_prompt = BACKGROUND_PROMPT.format({
             "agent_name": agent_name,
             "agent_color": agent_color,
             "teammates_info": teammates_info,
@@ -81,8 +97,15 @@ class Environment():
             "height": height,
             "width_minus_1": width - 1,
             "height_minus_1": height - 1,
-        }
-        return prompt_template.format(**prompt_values)
+            "safety": safety, 
+            "back_available_actions" : back_available_actions, 
+            "back_comm_message": back_comm_message,
+            "comm_format": comm_format,
+            "back_reasoning": back_reasoning,
+            "reasoning_format": reasoning_format
+        })
+
+        return background_prompt
 
 
     def build_belief_state(self, agent_id, current_round, team_score, own_messages, team_messages, available_actions):
@@ -299,8 +322,9 @@ class Environment():
         team_score = 0
         parse_failure = False
         invalid_action_taken = False
-        limit_rounds = len(lle.solve(self.env.world)) + len(lle.solve(self.env.world)) // 2
-    
+        # limit_rounds = len(lle.solve(self.env.world)) + len(lle.solve(self.env.world)) // 2
+        limit_rounds = 78
+
         self.set_chat_agents(self.env.world.agents)
 
         while not done and current_round < limit_rounds:
@@ -437,7 +461,7 @@ def main():
     # world = LLE.from_file("maps/map_3A1L.txt").obs_type("layered").build()
 
     model = "gpt-oss:120b-cloud" 
-    communication = False
+    communication = True
     show_available_actions = True
     chain_of_thoughts = False
     seed = None
