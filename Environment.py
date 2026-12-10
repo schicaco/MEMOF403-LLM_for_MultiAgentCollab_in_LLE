@@ -10,7 +10,7 @@ import collections
 
 
 from ChatAgent import ChatAgent, ResponseParseError
-from configs import ACTION_MAP, ACTION_MAP_REVERSE, AGENT_NAME_MAP, BACKGROUND_PROMPT_NON_COMM, COLOR_MAP, BACKGROUND_PROMPT, INITIAL_BELIEF,  BACKGROUND_PROMPT_WITH_CoT, BACKGROUND_PROMPT_WITH_CoT_COMM
+from configs import ACTION_MAP, ACTION_MAP_REVERSE, AGENT_NAME_MAP, COLOR_MAP, BACKGROUND_PROMPT, INITIAL_BELIEF
 
 
 class Environment():
@@ -56,6 +56,7 @@ class Environment():
         safety = ""
         back_available_actions = ""
         back_comm_message = ""
+        back_comm_message2 = ""
         comm_format = ""
         back_reasoning = ""
         reasoning_format = ""
@@ -75,36 +76,38 @@ class Environment():
 
 
         if self.chain_of_thoughts:
-            back_reasoning = "Before the final action and message to team, briefly reason through the relevant observations and safety constraints."
-            reasoning_format = "Reasoning: 'your reasoning'"
+            back_reasoning = "\n \nBefore the final action and message to team, briefly reason through the relevant observations and safety constraints."
+            reasoning_format = "\nReasoning: 'your reasoning'"
             safety = "Only state what you have observed or been told; if unsure, say so. Do not invent diamonds, exits, walls or lasers."
+        
 
-   
-        elif self.communication:
-            back_comm_message = "You may also send a message to all teammates, delivered at the start of their next round. Use it for what you see, your plan, help you need, and safety warnings."
-            comm_format = "Message to Team: 'your message to the team'"
-            safety = "Only state what you have observed or been told; if unsure, say so. Do not invent diamonds, exits, walls or lasers."
+        if self.communication:
+            back_comm_message = ", the messages they sent last round"
+            back_comm_message2 = "You may also send a message to all teammates, delivered at the start of their next round. Use it for what you see, your plan, help you need, and safety warnings."
+            comm_format = "\nMessage to Team: 'your message to the team'"
+            safety = "\n \nOnly state what you have observed or been told; if unsure, say so. Do not invent diamonds, exits, walls, lasers or teammates positions."
 
 
-        elif self.show_available_actions:
+        if self.show_available_actions:
             back_available_actions = ", the available actions you have"
 
-        background_prompt = BACKGROUND_PROMPT.format({
-            "agent_name": agent_name,
-            "agent_color": agent_color,
-            "teammates_info": teammates_info,
-            "width": width,
-            "height": height,
-            "width_minus_1": width - 1,
-            "height_minus_1": height - 1,
-            "safety": safety, 
-            "back_available_actions" : back_available_actions, 
-            "back_comm_message": back_comm_message,
-            "comm_format": comm_format,
-            "back_reasoning": back_reasoning,
-            "reasoning_format": reasoning_format
-        })
-
+        background_prompt = BACKGROUND_PROMPT.format(
+            agent_name = agent_name,
+            agent_color = agent_color,
+            teammates_info = teammates_info,
+            width = width,
+            height = height,
+            width_minus_1 = width - 1,
+            height_minus_1 = height - 1,
+            safety = safety, 
+            back_comm_message = back_comm_message,
+            back_available_actions = back_available_actions, 
+            back_comm_message2 = back_comm_message2,
+            comm_format = comm_format,
+            back_reasoning = back_reasoning,
+            reasoning_format = reasoning_format
+        )
+    
         return background_prompt
 
 
@@ -195,7 +198,6 @@ class Environment():
             available_actions_line = available_actions_line
         )
     
-
         return initial_belief
 
 

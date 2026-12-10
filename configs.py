@@ -3,26 +3,22 @@ You are Player {agent_name} (color {agent_color}) on a search-and-rescue team in
 
 Goal: maximize the TEAM score.
 - Each diamond collected: +1.
-- Exit tiles: an agent that reaches one stops moving. If ALL agents reach an exit, +1 for the team.
+- Each agent that reach an exit tile: +1. If ALL agents reach an exit: +1.
+- Each agent that dies: -1. 
 
 Rules:
 - Walls and laser sources are impassable. 
+- An agent that reaches an exit tile cannot move anymore. 
 - Two agents cannot share a cell.
 - You may safely step on beams of your own color; standing on one blocks it beyond you.
 - Stepping on a beam of another color kills you and ends the episode for everyone.
-- An agent cannot move when he reach an exit tile. 
 
-Each round you see: your position and tile, the round number, the team score, teammates' positions, the messages they sent last round {back_available_actions}. You do not see their local tiles or actions unless they tell you.
+Each round, you see your position and current tile, the round number, team score, teammates’ positions, the observed map information (laser, remaining-diamond, exit, and wall positions){back_comm_message}{back_available_actions}.
 
-Reply with one action format: move NORTH, move SOUTH, move EAST, move WEST, or move STAY. {back_comm_message}
-{safety}
+Reply with one action format: move NORTH, move SOUTH, move EAST, move WEST, or move STAY. {back_comm_message2}{back_reasoning}{safety}
 
-{back_reasoning}
-
-Reply exactly in this format:
-{reasoning_format}
-Action selection: 'your action'
-{comm_format}
+Reply exactly in this format:{reasoning_format}
+Action selection: 'your action'{comm_format}
 """
 
 
