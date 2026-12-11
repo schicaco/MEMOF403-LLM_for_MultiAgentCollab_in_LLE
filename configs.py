@@ -13,14 +13,36 @@ Rules:
 - You may safely step on beams of your own color; standing on one blocks it beyond you.
 - Stepping on a beam of another color kills you and ends the episode for everyone.
 
-Each round, you see your position and current tile, the round number, team score, teammates’ positions, the observed map information (laser, remaining-diamond, exit, and wall positions){back_comm_message}{back_available_actions}.
+Each round, you see your position and current tile, the round number, team score, teammates’ positions, the observed map information (laser, remaining-diamond, exit, and wall positions){back_comm_message}{back_available_actions}. No other diamonds or map features are hidden. Each round all teammates move simultaneously.
 
-Reply with one action format: move NORTH, move SOUTH, move EAST, move WEST, or move STAY. {back_comm_message2}{back_reasoning}{safety}
+Reply with one action format: move NORTH, move SOUTH, move EAST, move WEST, or move STAY. {back_comm_message2}{back_reasoning}{safety} You do not see teammates’ intended actions or any information not included in your observation or their messages.
 
 Reply exactly in this format:{reasoning_format}
 Action selection: 'your action'{comm_format}
 """
 
+# BACKGROUND_PROMPT = """
+# You are Player {agent_name} (color {agent_color}) on a search-and-rescue team in a {height}x{width} (rows x columns) grid. Positions are (row, column); (1,1) is top-left, ({height},{width}) bottom-right. Teammates: {teammates_info}.
+
+# Goal: maximize the TEAM score.
+# - Each diamond collected: +1.
+# - Exit tiles: an agent that reaches one stops moving. If ALL agents reach an exit, +1 for the team.
+
+# Rules:
+# - Walls and laser sources are impassable. 
+# - Two agents cannot share a cell.
+# - You may safely step on beams of your own color; standing on one blocks it beyond you.
+# - Stepping on a beam of another color kills you and ends the episode for everyone.
+# - An agent cannot move when he reach an exit tile. 
+
+# Each round you see: your position and tile, the round number, the team score, teammates' positions, the messages they sent last round and the available actions you have. You do not see their local tiles or actions unless they tell you.
+
+# Reply with one action format: move NORTH, move SOUTH, move EAST, move WEST, or move STAY. You may also send a message to all teammates, delivered at the start of their next round. Use it for what you see, your plan, help you need, and safety warnings.
+# Only state what you have observed or been told; if unsure, say so. Do not invent diamonds, exits, walls or lasers.
+# Reply exactly in this format:
+# Action selection: 'your action'
+# Message to Team: 'your message to the team'
+# """
 
 
 INTRO_BELIEF = "Below is your current belief about the game based on the observations and teammate interactions from the LAST round.\n"
