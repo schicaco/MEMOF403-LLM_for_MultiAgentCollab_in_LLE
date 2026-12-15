@@ -318,14 +318,14 @@ class Environment():
                     
 
 
-    def run_experiment(self, history_path, prompt_history, log_path, n_hist_rounds,  current_round = 0): 
+    def run_experiment(self, history_path, prompt_history, log_path, n_hist_rounds, limit_rounds,  current_round = 0): 
       
         done = False
         team_score = 0
         parse_failure = False
         invalid_action_taken = False
         # limit_rounds = len(lle.solve(self.env.world)) + len(lle.solve(self.env.world)) // 2
-        limit_rounds = 78
+        # limit_rounds = 20
 
         self.set_chat_agents(self.env.world.agents)
 
@@ -437,6 +437,10 @@ class Environment():
         result = {
             "round_limit": limit_rounds,
             "n_rounds": current_round,
+            "n_agents": self.env.n_agents,
+            "n_gems": self.env.world.n_gems,
+            "n_lasers": self.env.world.n_laser_colours,
+            "max_score": self.env.world.n_gems + self.env.n_agents + 1,
             "hit_round_limit": hit_round_limit,
             "gems_collected": sum(state.gems_collected),
             "gems_total": self.env.world.n_gems,
@@ -458,8 +462,9 @@ class Environment():
 
 def main(): 
 
-    world = LLE.from_file("maps/map_2A1G2L_interdependent.txt").obs_type("layered").build()
-    # world = LLE.level(6).obs_type("layered").build()
+    # world = LLE.from_file("maps/map_2A1G2L_interdependent.txt").obs_type("layered").build()
+    # world = LLE.from_file("generated_maps/world4.txt").obs_type("layered").build()
+    world = LLE.level(6).obs_type("layered").build()
     # world = LLE.from_file("maps/map_3A1L.txt").obs_type("layered").build()
 
     model = "gpt-oss:120b-cloud" 
@@ -477,9 +482,10 @@ def main():
     log_path = "chat_log.csv"
     history_path = "history.csv"
     prompt_history_path = "prompt_history.csv"
+    limit_rounds = 20 
 
     if arg == "run":
-        env.run_experiment(history_path, prompt_history_path, log_path, n_hist_rounds)
+        env.run_experiment(history_path, prompt_history_path, log_path, n_hist_rounds, limit_rounds)  # You can adjust the limit_rounds as needed
         
     elif arg == "play":
         env.play_history("play.csv")
