@@ -15,10 +15,11 @@ Known test blockers left untouched because they are outside this runner:
   unverified.
 
 The original stub's HISTORY_ROUNDS loop is treated as n_hist_rounds, not as
-additional repetitions. N_RUNS is the total number of sequential experiments
-per selected model, distributed across the Boolean configurations.
+additional repetitions. N_RUNS is the number of sequential repetitions per
+Boolean configuration and selected model.
 """
 
+import argparse
 import csv
 import math
 import re
@@ -27,7 +28,6 @@ from itertools import product
 from pathlib import Path
 from statistics import fmean
 
-from ChatAgent import LLM_MODEL
 from lle import LLE
 
 from Environment import Environment
@@ -36,16 +36,20 @@ from Environment import Environment
 MODELS: dict[str, list[str]] = {
     "small": ["gpt-oss:20b-cloud"],
     "medium": ["gpt-oss:120b-cloud"],
-    "large": ["glm-5.3-flash:cloud"],
+    "large": ["deepseek-v4.1-flash:1214-cloud"],
 }
 
-N_RUNS = 8
+N_RUNS = 2
+LIMIT_ROUNDS = 20
 DEFAULT_MODEL = "gpt-oss:120b-cloud"
 MODEL_SELECTION = "default"
-DEFAULT_MAP = LLE.from_file("maps/map_2A1G2L_interdependent.txt").obs_type("layered").build()
+DEFAULT_MAP = LLE.level(6).obs_type("layered").build()
 DEFAULT_MAP_NAME = "2A1G2L_interdependent"
 HISTORY_ROUNDS = 5
 RESULTS_ROOT = Path(__file__).resolve().parent / "results" / "test_runs"
+GENERATED_MAPS_DIR = (
+    Path(__file__).resolve().parent / "generated_maps" / "2A1L_cooperative"
+)
 RUN_SEED = None 
 RUN_TEMPERATURE: float | None = None
 
@@ -128,24 +132,34 @@ def _read_api_metrics(log_path: Path) -> dict[str, object]:
     return metrics
 
 
-def run_tests(world=DEFAULT_MAP,model_selection: str = MODEL_SELECTION,output_root: str | Path = RESULTS_ROOT,map_name: str = DEFAULT_MAP_NAME,) -> list[dict[str, object]]:
-    """Run N_RUNS experiments per model, distributed across configurations.
+def run_tests(
+    world=DEFAULT_MAP,
+    model_selection: str = MODEL_SELECTION,
+    output_root: str | Path = RESULTS_ROOT,
+    map_name: str = DEFAULT_MAP_NAME,
+    maps_directory: str | Path = GENERATED_MAPS_DIR,
+    limit_rounds: int = LIMIT_ROUNDS,
+) -> list[dict[str, object]]:
+    """Run each Boolean configuration N_RUNS times per selected model.
 
     `world` must be an LLE environment, as returned by the documented
     `LLE.level(...).obs_type(...).build()` workflow.
+    The maps directory's name is used as the results folder name.
     """
     models = _resolve_models(model_selection)
-    unsupported_models = [model for model in models if model != LLM_MODEL]
-   
-    if unsupported_models:
+    if len(models) != 1:
         raise ValueError(
-            "ChatAgent.makeApiCall currently uses the hard-coded model "
-            f"{LLM_MODEL!r}; it cannot honor these selections: {unsupported_models}."
+            "Select one LLM model at a time; multiple-model selections are not supported."
         )
 
-    batch_id = datetime.now().strftime("%Y%m%dT%H%M%S.%f")
     map_slug = _model_slug(map_name)
-    batch_dir = Path(output_root).expanduser().resolve() / map_slug / batch_id
+    maps_dir = Path(maps_directory).expanduser().resolve().name
+    batch_dir = (
+        Path(output_root).expanduser().resolve()
+        / maps_dir
+        / map_slug
+        / _model_slug(models[0])
+    )
     batch_dir.mkdir(parents=True, exist_ok=False)
 
     _save_world(world, batch_dir)
@@ -168,6 +182,10 @@ def run_tests(world=DEFAULT_MAP,model_selection: str = MODEL_SELECTION,output_ro
         "api_calls",
         "run_results",
         "api_metrics",
+        "n_agents",
+        "n_gems",
+        "n_lasers",
+        "max_score",
         "round_limit",
         "n_rounds",
         "hit_round_limit",
@@ -204,14 +222,7 @@ def run_tests(world=DEFAULT_MAP,model_selection: str = MODEL_SELECTION,output_ro
         "failure_message",
     ]
 
-    configurations = list(product((False, True), repeat=3))
-    runs_per_configuration, remaining_runs = divmod(N_RUNS, len(configurations))
-
-    for configuration_index, (
-        show_available_actions,
-        chain_of_thoughts,
-        communication,
-    ) in enumerate(configurations):
+    for (show_available_actions,chain_of_thoughts,communication) in product((False, True), repeat=3):
         configuration = {
             "show_available_actions": show_available_actions,
             "chain_of_thoughts": chain_of_thoughts,
@@ -222,23 +233,18 @@ def run_tests(world=DEFAULT_MAP,model_selection: str = MODEL_SELECTION,output_ro
             f"cot-{int(chain_of_thoughts)}_"
             f"communication-{int(communication)}"
         )
-        runs_for_configuration = runs_per_configuration + int(
-            configuration_index < remaining_runs
-        )
-
         for model in models:
-            for repetition in range(1, runs_for_configuration + 1):
+            for repetition in range(1, N_RUNS + 1):
                 run_id = (
                     f"{map_slug}/{_model_slug(model)}/{configuration_slug}/"
                     f"run-{repetition:02d}"
                 )
                 run_dir = (
                     batch_dir
-                    / _model_slug(model)
                     / configuration_slug
                     / f"run-{repetition:02d}"
                 )
-                run_dir.mkdir(parents=True, exist_ok=False)
+                run_dir.mkdir(parents=True, exist_ok=True)
 
                 history_path = run_dir / "history.csv"
                 prompt_history_path = run_dir / "prompt_history.csv"
@@ -277,6 +283,7 @@ def run_tests(world=DEFAULT_MAP,model_selection: str = MODEL_SELECTION,output_ro
                         prompt_history=str(prompt_history_path),
                         log_path=str(log_path),
                         n_hist_rounds=HISTORY_ROUNDS,
+                        limit_rounds=limit_rounds,
                     )
                 except Exception as exc:
                     run_record["failure"] = {
@@ -374,4 +381,49 @@ def analysis():
 
 
 if __name__ == "__main__":
-    run_tests()
+    parser = argparse.ArgumentParser(
+        description="Run tests for each map file in the specified directory."
+    )
+    parser.add_argument(
+        "maps_directory",
+        nargs="?",
+        type=Path,
+        default=GENERATED_MAPS_DIR,
+        help=f"directory containing map .txt files (default: {GENERATED_MAPS_DIR})",
+    )
+    parser.add_argument(
+        "--limit-rounds",
+        type=int,
+        default=LIMIT_ROUNDS,
+        help=f"maximum rounds per experiment (default: {LIMIT_ROUNDS})",
+    )
+    available_models = sorted(
+        {model for model_group in MODELS.values() for model in model_group}
+    )
+    parser.add_argument(
+        "--model",
+        choices=available_models,
+        default=DEFAULT_MODEL,
+        help=f"LLM model to use (default: {DEFAULT_MODEL})",
+    )
+    args = parser.parse_args()
+    if args.limit_rounds < 1:
+        parser.error("--limit-rounds must be a positive integer")
+
+    maps_directory = args.maps_directory.expanduser().resolve()
+    if not maps_directory.is_dir():
+        raise NotADirectoryError(f"Map directory does not exist: {maps_directory}")
+
+    map_files = sorted(maps_directory.glob("*.txt"))
+    if not map_files:
+        raise FileNotFoundError(f"No map files found in {maps_directory}")
+
+    for map_path in map_files:
+        world = LLE.from_file(str(map_path)).obs_type("layered").build()
+        run_tests(
+            world=world,
+            map_name=map_path.stem,
+            model_selection=args.model,
+            maps_directory=maps_directory,
+            limit_rounds=args.limit_rounds,
+        )
