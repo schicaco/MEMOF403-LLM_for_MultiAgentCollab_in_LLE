@@ -1,0 +1,5 @@
+world,model,source_file,records,completed_runs,failed_runs,api_metrics_found
+unknown,deepseek-v4.1-flash:1214-cloud,level6/deepseek-v4.1-flash_1214-cloud/run_results.csv,16,15,1,True
+unknown,gpt-oss:120b-cloud,level6/gpt-oss_120b-cloud/history-rounds-verification-20261216T221502.828966/run_results.csv,48,48,0,True
+unknown,gpt-oss:120b-cloud,level6/gpt-oss_120b-cloud/run_results.csv,61,61,0,True
+unknown,kimi-k2.6:cloud,level6/kimi-k2.6_cloud/run_results.csv,5,5,0,True

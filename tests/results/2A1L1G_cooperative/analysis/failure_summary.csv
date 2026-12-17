@@ -1,0 +1,16 @@
+world,model,show_available_actions,chain_of_thoughts,communication,failure_type,method,failed_runs,total_runs,failure_rate
+world0,gpt-oss:120b-cloud,True,True,True,ResponseError,Actions=on | CoT=on | Communication=on,1,8,0.125
+world2,gpt-oss:20b-cloud,True,False,False,ResponseError,Actions=on | CoT=off | Communication=off,1,8,0.125
+world2,gpt-oss:20b-cloud,True,True,False,ResponseError,Actions=on | CoT=on | Communication=off,2,8,0.25
+world6,gpt-oss:120b-cloud,False,True,False,ResponseError,Actions=off | CoT=on | Communication=off,7,8,0.875
+world6,gpt-oss:120b-cloud,False,True,True,ResponseError,Actions=off | CoT=on | Communication=on,8,8,1.0
+world6,gpt-oss:120b-cloud,True,False,False,ResponseError,Actions=on | CoT=off | Communication=off,8,8,1.0
+world6,gpt-oss:120b-cloud,True,False,True,ResponseError,Actions=on | CoT=off | Communication=on,8,8,1.0
+world6,gpt-oss:120b-cloud,True,True,False,ResponseError,Actions=on | CoT=on | Communication=off,8,8,1.0
+world6,gpt-oss:120b-cloud,True,True,True,ResponseError,Actions=on | CoT=on | Communication=on,8,8,1.0
+world7,gpt-oss:120b-cloud,False,False,False,ResponseError,Actions=off | CoT=off | Communication=off,8,8,1.0
+world7,gpt-oss:120b-cloud,False,False,True,ResponseError,Actions=off | CoT=off | Communication=on,8,8,1.0
+world7,gpt-oss:120b-cloud,False,True,False,ResponseError,Actions=off | CoT=on | Communication=off,8,8,1.0
+world7,gpt-oss:120b-cloud,False,True,True,ResponseError,Actions=off | CoT=on | Communication=on,8,8,1.0
+world7,gpt-oss:120b-cloud,True,False,False,ResponseError,Actions=on | CoT=off | Communication=off,8,8,1.0
+world7,gpt-oss:120b-cloud,True,False,True,ResponseError,Actions=on | CoT=off | Communication=on,1,8,0.125

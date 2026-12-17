@@ -1,0 +1,9 @@
+model,show_available_actions,chain_of_thoughts,communication,method,total_attempts,round_limit_denominator,round_limit_hits,round_limit_not_hit,round_limit_percentage
+gpt-oss:120b-cloud,False,False,False,Actions=off | CoT=off | Communication=off,40,40,32,8,80.0
+gpt-oss:120b-cloud,False,False,True,Actions=off | CoT=off | Communication=on,40,40,16,24,40.0
+gpt-oss:120b-cloud,False,True,False,Actions=off | CoT=on | Communication=off,40,40,35,5,87.5
+gpt-oss:120b-cloud,False,True,True,Actions=off | CoT=on | Communication=on,40,39,20,19,51.282051282051285
+gpt-oss:120b-cloud,True,False,False,Actions=on | CoT=off | Communication=off,40,40,36,4,90.0
+gpt-oss:120b-cloud,True,False,True,Actions=on | CoT=off | Communication=on,40,40,19,21,47.5
+gpt-oss:120b-cloud,True,True,False,Actions=on | CoT=on | Communication=off,40,40,39,1,97.5
+gpt-oss:120b-cloud,True,True,True,Actions=on | CoT=on | Communication=on,40,40,23,17,57.5

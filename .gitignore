@@ -10,8 +10,10 @@ __pycache__
 # Scratch files 
 scratch.py 
 play.csv 
+chat_log.csv
+history.csv
+prompt_history.csv
 
-*.csv
 
 .vscode
 

@@ -1,0 +1,25 @@
+model,show_available_actions,chain_of_thoughts,communication,method,total_attempts,round_limit_denominator,round_limit_hits,round_limit_not_hit,round_limit_percentage
+deepseek-v4.1-flash:1214-cloud,False,False,False,Actions=off | CoT=off | Communication=off,20,20,4,16,20.0
+deepseek-v4.1-flash:1214-cloud,False,False,True,Actions=off | CoT=off | Communication=on,20,20,0,20,0.0
+deepseek-v4.1-flash:1214-cloud,False,True,False,Actions=off | CoT=on | Communication=off,20,20,5,15,25.0
+deepseek-v4.1-flash:1214-cloud,False,True,True,Actions=off | CoT=on | Communication=on,20,20,0,20,0.0
+deepseek-v4.1-flash:1214-cloud,True,False,False,Actions=on | CoT=off | Communication=off,20,20,4,16,20.0
+deepseek-v4.1-flash:1214-cloud,True,False,True,Actions=on | CoT=off | Communication=on,20,20,0,20,0.0
+deepseek-v4.1-flash:1214-cloud,True,True,False,Actions=on | CoT=on | Communication=off,20,20,3,17,15.0
+deepseek-v4.1-flash:1214-cloud,True,True,True,Actions=on | CoT=on | Communication=on,20,20,0,20,0.0
+gpt-oss:120b-cloud,False,False,False,Actions=off | CoT=off | Communication=off,20,20,15,5,75.0
+gpt-oss:120b-cloud,False,False,True,Actions=off | CoT=off | Communication=on,20,20,13,7,65.0
+gpt-oss:120b-cloud,False,True,False,Actions=off | CoT=on | Communication=off,20,20,14,6,70.0
+gpt-oss:120b-cloud,False,True,True,Actions=off | CoT=on | Communication=on,20,20,8,12,40.0
+gpt-oss:120b-cloud,True,False,False,Actions=on | CoT=off | Communication=off,20,20,14,6,70.0
+gpt-oss:120b-cloud,True,False,True,Actions=on | CoT=off | Communication=on,20,20,11,9,55.0
+gpt-oss:120b-cloud,True,True,False,Actions=on | CoT=on | Communication=off,20,20,19,1,95.0
+gpt-oss:120b-cloud,True,True,True,Actions=on | CoT=on | Communication=on,20,20,16,4,80.0
+gpt-oss:20b-cloud,False,False,False,Actions=off | CoT=off | Communication=off,20,20,14,6,70.0
+gpt-oss:20b-cloud,False,False,True,Actions=off | CoT=off | Communication=on,20,20,15,5,75.0
+gpt-oss:20b-cloud,False,True,False,Actions=off | CoT=on | Communication=off,20,20,17,3,85.0
+gpt-oss:20b-cloud,False,True,True,Actions=off | CoT=on | Communication=on,20,20,16,4,80.0
+gpt-oss:20b-cloud,True,False,False,Actions=on | CoT=off | Communication=off,20,20,20,0,100.0
+gpt-oss:20b-cloud,True,False,True,Actions=on | CoT=off | Communication=on,20,20,19,1,95.0
+gpt-oss:20b-cloud,True,True,False,Actions=on | CoT=on | Communication=off,20,20,18,2,90.0
+gpt-oss:20b-cloud,True,True,True,Actions=on | CoT=on | Communication=on,20,20,16,4,80.0
