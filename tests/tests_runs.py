@@ -23,12 +23,15 @@ import argparse
 import csv
 import math
 import re
+import sys 
 from datetime import datetime
 from itertools import product
 from pathlib import Path
 from statistics import fmean
 
 from lle import LLE
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.Environment import Environment
 
@@ -39,7 +42,7 @@ MODELS: dict[str, list[str]] = {
     "large": ["deepseek-v4.1-flash:1214-cloud"],
 }
 
-N_RUNS = 2
+N_RUNS = 4
 LIMIT_ROUNDS = 20
 DEFAULT_MODEL = "gpt-oss:120b-cloud"
 MODEL_SELECTION = "default"
@@ -48,7 +51,10 @@ DEFAULT_MAP_NAME = "2A1G2L_interdependent"
 HISTORY_ROUNDS = 5
 RESULTS_ROOT = Path(__file__).resolve().parent / "results" 
 GENERATED_MAPS_DIR = (
-    Path(__file__).resolve().parent / "generated_maps" / "2A1L_cooperative"
+    Path(__file__).resolve().parents[1]
+    / "maps"
+    / "generated_maps"
+    / "2A1L_interdependent"
 )
 RUN_SEED = None 
 RUN_TEMPERATURE: float | None = None

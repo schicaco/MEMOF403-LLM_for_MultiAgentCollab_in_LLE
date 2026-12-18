@@ -15,8 +15,3 @@ gpt-oss:120b-cloud,False,True,False,Actions=off | CoT=on | Communication=off,8,8
 gpt-oss:120b-cloud,False,True,True,Actions=off | CoT=on | Communication=on,5,5,1,4,20.0
 gpt-oss:120b-cloud,True,False,False,Actions=on | CoT=off | Communication=off,8,8,8,0,100.0
 gpt-oss:120b-cloud,True,True,False,Actions=on | CoT=on | Communication=off,8,8,7,1,87.5
-kimi-k2.6:cloud,False,False,False,Actions=off | CoT=off | Communication=off,1,1,0,1,0.0
-kimi-k2.6:cloud,False,False,True,Actions=off | CoT=off | Communication=on,1,1,0,1,0.0
-kimi-k2.6:cloud,False,True,False,Actions=off | CoT=on | Communication=off,1,1,0,1,0.0
-kimi-k2.6:cloud,False,True,True,Actions=off | CoT=on | Communication=on,1,1,0,1,0.0
-kimi-k2.6:cloud,True,False,False,Actions=on | CoT=off | Communication=off,1,1,0,1,0.0
