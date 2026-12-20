@@ -50,12 +50,7 @@ DEFAULT_MAP = LLE.level(6).obs_type("layered").build()
 DEFAULT_MAP_NAME = "2A1G2L_interdependent"
 HISTORY_ROUNDS = 5
 RESULTS_ROOT = Path(__file__).resolve().parent / "results" 
-GENERATED_MAPS_DIR = (
-    Path(__file__).resolve().parents[1]
-    / "maps"
-    / "generated_maps"
-    / "2A1L_interdependent"
-)
+GENERATED_MAPS_DIR = (Path(__file__).resolve().parents[1]/ "maps" / "generated_maps" / "2A1L_interdependent")
 RUN_SEED = None 
 RUN_TEMPERATURE: float | None = None
 

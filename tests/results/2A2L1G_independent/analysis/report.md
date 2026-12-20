@@ -1,73 +1,25 @@
-# Experiment analysis: 2A2L1G_independent
+# Results analysis: 2A2L1G_independent
 
-- Input: `/home/sofia/Documents/INFO/MA_2025-26/MEMO/MEMOF403-LLM_for_MultiAgentCollab_in_LLE/tests/results/2A2L1G_independent`
-- Attempts: 320 (320 completed, 0 failed)
-- Model/configuration methods: 8
-- Attempts without API metrics: 0
+- Total input attempts: 320
+- Standard comparisons (`history_rounds=5`): 320
+- Separate history-round attempts: 0
+- Models analyzed separately: gpt-oss:120b-cloud
+- Non-default history_rounds values: none
 
-Performance rates and numeric game statistics use completed runs only. Failed attempts are included in run counts and excluded from game performance averages. API summaries include per-run averages and call-weighted per-call averages. Raw total-duration metrics remain in source units; derived mean API-call durations convert nanoseconds to seconds. Model-wide averages pool the available configurations and are descriptive, not significance tests.
+Standard outcome and API plots use only runs with history_rounds=5. Runs with other history_rounds values are excluded from those plots and summarized separately. Configuration labels use A/C/M binary codes, and comparison charts show models together with distinct colors without pooling their results. Outcome distributions remain boxplots.
 
-## Best mean score
-- **gpt-oss:120b-cloud — Actions=on | CoT=on | Communication=off**: 3.62 (40 completed/40 attempts)
-- **gpt-oss:120b-cloud — Actions=on | CoT=on | Communication=on**: 3.62 (40 completed/40 attempts)
+API plots use run-level API summaries from `api_metrics.csv`. API duration is the call-weighted mean `total_duration`, converted from nanoseconds to minutes per response. Mean API calls are averaged per run; token counts are weighted by API call count. `prompt_eval_duration` and `eval_duration` are not populated in the existing API logs and therefore cannot be plotted.
 
-## Worst mean score
-- **gpt-oss:120b-cloud — Actions=off | CoT=off | Communication=off**: 2.60 (40 completed/40 attempts)
+API calls are not estimated as rounds multiplied by agents: agents that have reached an exit no longer make API requests.
 
-## Best success rate
-- **gpt-oss:120b-cloud — Actions=on | CoT=off | Communication=on**: 95.00% (40 completed/40 attempts)
-- **gpt-oss:120b-cloud — Actions=on | CoT=on | Communication=on**: 95.00% (40 completed/40 attempts)
+## Generated outputs
 
-## Worst success rate
-- **gpt-oss:120b-cloud — Actions=off | CoT=off | Communication=off**: 65.00% (40 completed/40 attempts)
-
-## Model-wide comparison
-
-| Model | Completed / attempts | Mean score | Success rate | Failure rate |
-| --- | ---: | ---: | ---: | ---: |
-| gpt-oss:120b-cloud | 320 / 320 | 3.31 | 84.69% | 0.00% |
-
-## Parse failures by model
-
-Percentages use completed runs with a recorded parse flag as the denominator; attempts that failed before a parse result are listed separately.
-
-| Model | Parse failures / recorded | Parse-failure rate | Completed without parse result | All attempts |
-| --- | ---: | ---: | ---: | ---: |
-| gpt-oss:120b-cloud | 0 / 320 | 0.00% | 0 | 320 |
-
-## Failure types
-
-| Failure type | Attempts |
-| --- | ---: |
-| None | 0 |
-
-## Input coverage
-
-| World | Model | Results file | Attempts | Completed | Failed | API metrics file |
-| --- | --- | --- | ---: | ---: | ---: | :---: |
-| world0 | gpt-oss:120b-cloud | `world0/gpt-oss_120b-cloud/run_results.csv` | 32 | 32 | 0 | yes |
-| world1 | gpt-oss:120b-cloud | `world1/gpt-oss_120b-cloud/run_results.csv` | 32 | 32 | 0 | yes |
-| world2 | gpt-oss:120b-cloud | `world2/gpt-oss_120b-cloud/run_results.csv` | 32 | 32 | 0 | yes |
-| world3 | gpt-oss:120b-cloud | `world3/gpt-oss_120b-cloud/run_results.csv` | 32 | 32 | 0 | yes |
-| world4 | gpt-oss:120b-cloud | `world4/gpt-oss_120b-cloud/run_results.csv` | 32 | 32 | 0 | yes |
-| world5 | gpt-oss:120b-cloud | `world5/gpt-oss_120b-cloud/run_results.csv` | 32 | 32 | 0 | yes |
-| world6 | gpt-oss:120b-cloud | `world6/gpt-oss_120b-cloud/run_results.csv` | 32 | 32 | 0 | yes |
-| world7 | gpt-oss:120b-cloud | `world7/gpt-oss_120b-cloud/run_results.csv` | 32 | 32 | 0 | yes |
-| world8 | gpt-oss:120b-cloud | `world8/gpt-oss_120b-cloud/run_results.csv` | 32 | 32 | 0 | yes |
-| world9 | gpt-oss:120b-cloud | `world9/gpt-oss_120b-cloud/run_results.csv` | 32 | 32 | 0 | yes |
-
-## Generated files
-
-- `method_summary.csv`: model/configuration statistics across worlds.
-- `world_method_summary.csv`: the same statistics split by world.
-- `model_summary.csv`: model-level totals pooled across configurations.
-- `world_model_summary.csv`: per-world model comparison.
-- `failure_summary.csv`: failure counts/rates by world, model, and configuration.
-- `source_summary.csv`: record coverage for every input CSV.
-- `run_level_results.csv`: normalized individual results.
-- `parse_failure_by_model.csv` and `parse_failure_by_model.png`.
-- `invalid_action_by_configuration.png`, `configuration_outcomes.png`, and `round_limit_by_configuration.csv` / `.png`.
-- `api_usage.png` and `api_duration_by_configuration.png`.
-- `method_performance.png`, `world_variation.png`, and `failure_types.png`.
-
-Configuration plots separate models and label the Actions/CoT/Communication settings. API response durations are call-weighted and converted from nanoseconds to seconds. Summary CSVs retain sample sizes; partial batches are included.
+- `api_duration_by_configuration.png`
+- `mean_api_call_by_configuration.png`
+- `mean_prompt_eval_count_by_configuration.png`
+- `mean_eval_count_by_configuration.png`
+- `exit_rate_by_configuration.png`, `score_by_configuration.png`, `n_agents_dead_by_configuration.png`, and `gems_collected_by_configuration.png`.
+- `parse_failure_by_configuration.png`, `invalid_action_taken_by_configuration.png`, and `hit_round_limit_by_configuration.png`.
+- `round_limit_by_outcome.csv`, `round_limit_by_exit_rate.png`, and `round_limit_by_gems_collected.png`.
+- `gems_collected_vs_deaths.csv` and `gems_collected_vs_deaths.png`.
+- For non-default history runs: `history_rounds_comparison.csv`, `history_rounds_runs.csv`, and `history_rounds_comparison.png`.

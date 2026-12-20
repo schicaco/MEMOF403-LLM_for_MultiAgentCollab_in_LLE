@@ -1,0 +1,11 @@
+model,history_rounds,show_available_actions,chain_of_thoughts,communication,configuration,runs,score_mean,exit_rate_mean,n_agents_dead_mean,gems_collected_mean
+gpt-oss:120b-cloud,0.0,True,False,True,A1 | C0 | M1,4,5.25,0.5625,0.5,3.25
+gpt-oss:120b-cloud,0.0,True,True,True,A1 | C1 | M1,4,3.25,0.3125,0.5,2.25
+gpt-oss:120b-cloud,1.0,True,False,True,A1 | C0 | M1,4,5.5,0.5625,0.0,3.0
+gpt-oss:120b-cloud,1.0,True,True,True,A1 | C1 | M1,4,1.5,0.1875,0.5,1.25
+gpt-oss:120b-cloud,2.0,True,False,True,A1 | C0 | M1,4,2.25,0.25,0.75,1.75
+gpt-oss:120b-cloud,2.0,True,True,True,A1 | C1 | M1,4,4.0,0.4375,0.75,2.75
+gpt-oss:120b-cloud,3.0,True,False,True,A1 | C0 | M1,4,7.25,0.8125,0.25,3.5
+gpt-oss:120b-cloud,3.0,True,True,True,A1 | C1 | M1,4,1.0,0.0,0.5,1.5
+gpt-oss:120b-cloud,4.0,True,False,True,A1 | C0 | M1,4,2.25,0.25,0.5,1.5
+gpt-oss:120b-cloud,4.0,True,True,True,A1 | C1 | M1,4,4.25,0.375,0.25,3.0

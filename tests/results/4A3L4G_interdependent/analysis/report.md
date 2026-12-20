@@ -1,79 +1,25 @@
-# Experiment analysis: 4A3L4G_interdependent
+# Results analysis: 4A3L4G_interdependent
 
-- Input: `/home/sofia/Documents/INFO/MA_2025-26/MEMO/MEMOF403-LLM_for_MultiAgentCollab_in_LLE/tests/results/4A3L4G_interdependent`
-- Attempts: 125 (124 completed, 1 failed)
-- Model/configuration methods: 16
-- Attempts without API metrics: 0
+- Total input attempts: 125
+- Standard comparisons (`history_rounds=5`): 85
+- Separate history-round attempts: 40
+- Models analyzed separately: deepseek-v4.1-flash:1214-cloud, gpt-oss:120b-cloud
+- Non-default history_rounds values: 0.0, 1.0, 2.0, 3.0, 4.0
 
-Performance rates and numeric game statistics use completed runs only. Failed attempts are included in run counts and excluded from game performance averages. API summaries include per-run averages and call-weighted per-call averages. Raw total-duration metrics remain in source units; derived mean API-call durations convert nanoseconds to seconds. Model-wide averages pool the available configurations and are descriptive, not significance tests.
+Standard outcome and API plots use only runs with history_rounds=5. Runs with other history_rounds values are excluded from those plots and summarized separately. Configuration labels use A/C/M binary codes, and comparison charts show models together with distinct colors without pooling their results. Outcome distributions remain boxplots.
 
-## Best mean score
-- **deepseek-v4.1-flash:1214-cloud — Actions=off | CoT=on | Communication=on**: 9.00 (2 completed/2 attempts)
-- **deepseek-v4.1-flash:1214-cloud — Actions=on | CoT=on | Communication=on**: 9.00 (2 completed/2 attempts)
+API plots use run-level API summaries from `api_metrics.csv`. API duration is the call-weighted mean `total_duration`, converted from nanoseconds to minutes per response. Mean API calls are averaged per run; token counts are weighted by API call count. `prompt_eval_duration` and `eval_duration` are not populated in the existing API logs and therefore cannot be plotted.
 
-## Worst mean score
-- **deepseek-v4.1-flash:1214-cloud — Actions=off | CoT=on | Communication=off**: -1.00 (2 completed/2 attempts)
-- **deepseek-v4.1-flash:1214-cloud — Actions=on | CoT=off | Communication=off**: -1.00 (2 completed/2 attempts)
+API calls are not estimated as rounds multiplied by agents: agents that have reached an exit no longer make API requests.
 
-## Best success rate
-- **deepseek-v4.1-flash:1214-cloud — Actions=off | CoT=on | Communication=on**: 100.00% (2 completed/2 attempts)
-- **deepseek-v4.1-flash:1214-cloud — Actions=on | CoT=on | Communication=on**: 100.00% (2 completed/2 attempts)
+## Generated outputs
 
-## Worst success rate
-- **deepseek-v4.1-flash:1214-cloud — Actions=off | CoT=off | Communication=off**: 0.00% (2 completed/2 attempts)
-- **deepseek-v4.1-flash:1214-cloud — Actions=off | CoT=off | Communication=on**: 0.00% (1 completed/2 attempts)
-- **deepseek-v4.1-flash:1214-cloud — Actions=off | CoT=on | Communication=off**: 0.00% (2 completed/2 attempts)
-- **deepseek-v4.1-flash:1214-cloud — Actions=on | CoT=off | Communication=off**: 0.00% (2 completed/2 attempts)
-- **deepseek-v4.1-flash:1214-cloud — Actions=on | CoT=on | Communication=off**: 0.00% (2 completed/2 attempts)
-- **gpt-oss:120b-cloud — Actions=off | CoT=off | Communication=off**: 0.00% (8 completed/8 attempts)
-- **gpt-oss:120b-cloud — Actions=off | CoT=off | Communication=on**: 0.00% (8 completed/8 attempts)
-- **gpt-oss:120b-cloud — Actions=off | CoT=on | Communication=off**: 0.00% (8 completed/8 attempts)
-- **gpt-oss:120b-cloud — Actions=off | CoT=on | Communication=on**: 0.00% (5 completed/5 attempts)
-- **gpt-oss:120b-cloud — Actions=on | CoT=off | Communication=off**: 0.00% (8 completed/8 attempts)
-- **gpt-oss:120b-cloud — Actions=on | CoT=on | Communication=off**: 0.00% (8 completed/8 attempts)
-
-## Model-wide comparison
-
-| Model | Completed / attempts | Mean score | Success rate | Failure rate |
-| --- | ---: | ---: | ---: | ---: |
-| deepseek-v4.1-flash:1214-cloud | 15 / 16 | 2.87 | 33.33% | 6.25% |
-| gpt-oss:120b-cloud | 109 / 109 | 2.62 | 11.93% | 0.00% |
-
-## Parse failures by model
-
-Percentages use completed runs with a recorded parse flag as the denominator; attempts that failed before a parse result are listed separately.
-
-| Model | Parse failures / recorded | Parse-failure rate | Completed without parse result | All attempts |
-| --- | ---: | ---: | ---: | ---: |
-| deepseek-v4.1-flash:1214-cloud | 0 / 15 | 0.00% | 0 | 16 |
-| gpt-oss:120b-cloud | 2 / 109 | 1.83% | 0 | 109 |
-
-## Failure types
-
-| Failure type | Attempts |
-| --- | ---: |
-| ResponseError | 1 |
-
-## Input coverage
-
-| World | Model | Results file | Attempts | Completed | Failed | API metrics file |
-| --- | --- | --- | ---: | ---: | ---: | :---: |
-| unknown | deepseek-v4.1-flash:1214-cloud | `level6/deepseek-v4.1-flash_1214-cloud/run_results.csv` | 16 | 15 | 1 | yes |
-| unknown | gpt-oss:120b-cloud | `level6/gpt-oss_120b-cloud/history-rounds-verification-20261216T221502.828966/run_results.csv` | 48 | 48 | 0 | yes |
-| unknown | gpt-oss:120b-cloud | `level6/gpt-oss_120b-cloud/run_results.csv` | 61 | 61 | 0 | yes |
-
-## Generated files
-
-- `method_summary.csv`: model/configuration statistics across worlds.
-- `world_method_summary.csv`: the same statistics split by world.
-- `model_summary.csv`: model-level totals pooled across configurations.
-- `world_model_summary.csv`: per-world model comparison.
-- `failure_summary.csv`: failure counts/rates by world, model, and configuration.
-- `source_summary.csv`: record coverage for every input CSV.
-- `run_level_results.csv`: normalized individual results.
-- `parse_failure_by_model.csv` and `parse_failure_by_model.png`.
-- `invalid_action_by_configuration.png`, `configuration_outcomes.png`, and `round_limit_by_configuration.csv` / `.png`.
-- `api_usage.png` and `api_duration_by_configuration.png`.
-- `method_performance.png`, `world_variation.png`, and `failure_types.png`.
-
-Configuration plots separate models and label the Actions/CoT/Communication settings. API response durations are call-weighted and converted from nanoseconds to seconds. Summary CSVs retain sample sizes; partial batches are included.
+- `api_duration_by_configuration.png`
+- `mean_api_call_by_configuration.png`
+- `mean_prompt_eval_count_by_configuration.png`
+- `mean_eval_count_by_configuration.png`
+- `exit_rate_by_configuration.png`, `score_by_configuration.png`, `n_agents_dead_by_configuration.png`, and `gems_collected_by_configuration.png`.
+- `parse_failure_by_configuration.png`, `invalid_action_taken_by_configuration.png`, and `hit_round_limit_by_configuration.png`.
+- `round_limit_by_outcome.csv`, `round_limit_by_exit_rate.png`, and `round_limit_by_gems_collected.png`.
+- `gems_collected_vs_deaths.csv` and `gems_collected_vs_deaths.png`.
+- For non-default history runs: `history_rounds_comparison.csv`, `history_rounds_runs.csv`, and `history_rounds_comparison.png`.

@@ -1,6 +1,6 @@
 """Summarize experiment results and generate method-comparison plots.
 
-Run ``python3 analysis.py`` to analyze the default cooperative result set, or
+Run ``python3 analysis.py`` to analyze the default result set, or
 pass another result directory with ``--input``.
 """
 
@@ -16,10 +16,26 @@ from typing import Any
 
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_INPUT = ROOT / "results" / "test_runs" / "2A1L_cooperative"
-# DEFAULT_INPUT = ROOT / "results" / "test_runs" / "2A1L1G_cooperative"
-# DEFAULT_INPUT = ROOT / "results" / "test_runs" / "2A2L1G_interdependent"
-# DEFAULT_INPUT = ROOT / "results" / "test_runs" / "4A3L4G_interdependent"
+DEFAULT_INPUT = ROOT.parent / "results"
+DEFAULT_HISTORY_ROUNDS = 5
+COMPARISONS = (
+    (
+        "comparison_1_no_gem_vs_one_gem",
+        ("2A1L_cooperative", "2A1L1G_cooperative"),
+        ("max_score_attainment", "n_agents_dead"),
+    ),
+    (
+        "comparison_2_independent_vs_interdependent",
+        ("2A2L1G_independent", "2A2L1G_interdependent"),
+        ("exit_rate", "gems_collected", "score", "hit_round_limit", "n_agents_dead"),
+    ),
+    (
+        "comparison_3_cooperative_vs_interdependent",
+        ("2A1L1G_cooperative", "2A2L1G_interdependent"),
+        ("exit_rate", "gems_collected", "score", "hit_round_limit", "n_agents_dead"),
+    ),
+)
+
 BOOLEAN_FIELDS = (
     "show_available_actions",
     "chain_of_thoughts",
@@ -49,6 +65,9 @@ API_METRICS = (
     "mean_eval_count",
 )
 NANOSECONDS_PER_SECOND = 1_000_000_000
+NANOSECONDS_PER_MINUTE = 60 * NANOSECONDS_PER_SECOND
+
+
 def _read_csv(path: Path, required_fields: set[str]) -> list[dict[str, str]]:
     with path.open("r", encoding="utf-8", newline="") as file:
         reader = csv.DictReader(file)
@@ -164,7 +183,13 @@ def _load_records(input_root: Path) -> tuple[list[dict[str, Any]], list[dict[str
                 "status": row["status"].strip().lower(),
                 "model": row["model"].strip() or "unknown",
                 "repetition": _parse_number(
-                    row["repetition"], "repetition", result_path, row_number
+                    row.get("repetition", ""), "repetition", result_path, row_number
+                ),
+                "history_rounds": _parse_number(
+                    row.get("history_rounds", ""),
+                    "history_rounds",
+                    result_path,
+                    row_number,
                 ),
             }
             if record["status"] not in {"completed", "failed"}:
@@ -193,7 +218,7 @@ def _load_records(input_root: Path) -> tuple[list[dict[str, Any]], list[dict[str
                     record[field] = _parse_number(
                         row.get(field, ""), field, result_path, row_number
                     )
-            for field in ("failure_type", "failure_message", "metrics_status"):
+            for field in ("failure_type", "failure_message"):
                 record[field] = row.get(field, "").strip()
             for field in API_METRICS:
                 record[field] = _parse_number(
@@ -207,11 +232,11 @@ def _load_records(input_root: Path) -> tuple[list[dict[str, Any]], list[dict[str
 
 def _method_label(record: dict[str, Any], include_model: bool = False) -> str:
     label = " | ".join(
-        f"{name}={'on' if record[field] else 'off'}"
-        for name, field in (
-            ("Actions", "show_available_actions"),
-            ("CoT", "chain_of_thoughts"),
-            ("Communication", "communication"),
+        f"{prefix}{int(record[field])}"
+        for prefix, field in (
+            ("A", "show_available_actions"),
+            ("C", "chain_of_thoughts"),
+            ("M", "communication"),
         )
     )
     if include_model:
@@ -253,7 +278,12 @@ def _summarize(
             "failure_rate": failed_runs / len(group) if group else None,
         }
 
-        for metric in ("success", "hit_round_limit", "invalid_action_taken"):
+        for metric in (
+            "success",
+            "hit_round_limit",
+            "parse_failure",
+            "invalid_action_taken",
+        ):
             values = [
                 record[metric]
                 for record in completed
@@ -264,6 +294,21 @@ def _summarize(
             )
             summary[f"{metric}_n"] = len(values)
             summary[f"{metric}_count"] = sum(values)
+
+        max_score_runs = [
+            record
+            for record in completed
+            if record["score"] is not None
+            and record["max_score"] is not None
+        ]
+        max_score_hits = sum(
+            record["score"] == record["max_score"] for record in max_score_runs
+        )
+        summary["max_score_attainment_n"] = len(max_score_runs)
+        summary["max_score_attainment_count"] = max_score_hits
+        summary["max_score_attainment_rate"] = (
+            max_score_hits / len(max_score_runs) if max_score_runs else None
+        )
 
         for metric in (
             "score",
@@ -329,6 +374,11 @@ def _summarize(
                 weighted_duration = summary[f"{metric}_weighted_mean"]
                 summary["mean_total_duration_seconds_per_call"] = (
                     weighted_duration / NANOSECONDS_PER_SECOND
+                    if weighted_duration is not None
+                    else None
+                )
+                summary["mean_total_duration_minutes_per_call"] = (
+                    weighted_duration / NANOSECONDS_PER_MINUTE
                     if weighted_duration is not None
                     else None
                 )
@@ -613,12 +663,17 @@ def _write_report(
             "- `invalid_action_by_configuration.png`, `configuration_outcomes.png`, "
             "and `round_limit_by_configuration.csv` / `.png`.",
             "- `api_usage.png` and `api_duration_by_configuration.png`.",
+            "- `api_efficiency_by_run.csv` and `api_efficiency_by_model_*.png`: "
+            "completed-run API usage versus score, success, and exit rate, "
+            "separated by model.",
             "- `method_performance.png`, `world_variation.png`, and `failure_types.png`.",
             "",
-            "Configuration plots separate models and label the Actions/CoT/Communication "
-            "settings. API response durations are call-weighted and converted from "
-            "nanoseconds to seconds. Summary CSVs retain sample sizes; partial batches "
-            "are included.",
+            "Configuration comparison plots show all models together with consistent "
+            "model colors; configurations use A/C/M binary labels. API response "
+            "durations are call-weighted and converted from "
+            "nanoseconds to minutes. Per-run API efficiency totals are derived from "
+            "the per-call means and API call count. Summary CSVs retain sample sizes; "
+            "partial batches are included.",
             "",
         ]
     )
@@ -1081,40 +1136,837 @@ def _write_requested_plots(
     plt.close(fig)
 
 
-def analyze_results(
-    input_dir: str | Path = DEFAULT_INPUT,
-    output_dir: str | Path | None = None,
-) -> Path:
-    """Analyze run CSVs below ``input_dir`` and return the output directory."""
-    input_root = Path(input_dir).expanduser().resolve()
-    if not input_root.is_dir():
-        raise FileNotFoundError(f"Result directory does not exist: {input_root}")
-    destination = (
-        Path(output_dir).expanduser().resolve()
-        if output_dir is not None
-        else input_root / "analysis"
-    )
-    destination.mkdir(parents=True, exist_ok=True)
+def _configuration_key(record: dict[str, Any]) -> tuple[bool, bool, bool]:
+    return tuple(bool(record[field]) for field in BOOLEAN_FIELDS)
 
-    records, sources = _load_records(input_root)
-    summaries = _summarize(records)
-    world_method_summaries = _summarize(
-        records, ("world", "model", *BOOLEAN_FIELDS)
+
+def _configuration_label(configuration: tuple[bool, bool, bool]) -> str:
+    return " | ".join(
+        f"{prefix}{int(value)}"
+        for prefix, value in zip(("A", "C", "M"), configuration)
     )
-    model_summaries = _summarize(records, ("model",))
-    world_model_summaries = _summarize(records, ("world", "model"))
-    failures = _failure_summary(records)
-    parse_failures = _parse_failure_summary(records)
-    round_limits = _round_limit_summary(summaries)
-    _write_csv(destination / "run_level_results.csv", records)
-    _write_csv(destination / "method_summary.csv", summaries)
-    _write_csv(destination / "world_method_summary.csv", world_method_summaries)
-    _write_csv(destination / "model_summary.csv", model_summaries)
-    _write_csv(destination / "world_model_summary.csv", world_model_summaries)
-    _write_csv(destination / "parse_failure_by_model.csv", parse_failures)
-    _write_csv(destination / "round_limit_by_configuration.csv", round_limits)
+
+
+def _configuration_groups(
+    records: list[dict[str, Any]],
+) -> list[tuple[bool, bool, bool]]:
+    return sorted({_configuration_key(record) for record in records})
+
+
+def _plot_horizontal_configuration_values(
+    output_dir: Path,
+    records: list[dict[str, Any]],
+    metric: str,
+    filename: str,
+    title: str,
+    xlabel: str,
+    *,
+    percent: bool = False,
+    completed_only: bool = True,
+) -> None:
+    import matplotlib.pyplot as plt
+
+    observed = [
+        row
+        for row in records
+        if row.get(metric) is not None
+        and (not completed_only or row["status"] == "completed")
+    ]
+    models = sorted({row["model"] for row in records})
+    configurations = _configuration_groups(records)
+    fig, axis = plt.subplots(
+        figsize=(max(12, len(configurations) * 1.4), max(5, len(configurations) * 0.8))
+    )
+    model_palette = list(plt.get_cmap("tab10").colors)
+    model_colors = {
+        model: model_palette[index % len(model_palette)]
+        for index, model in enumerate(models)
+    }
+    group_height = 0.8 / max(len(models), 1)
+    positions = list(range(len(configurations)))
+    for model_index, model in enumerate(models):
+        model_records = [row for row in observed if row["model"] == model]
+        values_by_configuration: list[tuple[float | None, int, int]] = []
+        for configuration in configurations:
+            samples = [
+                row for row in model_records
+                if _configuration_key(row) == configuration
+            ]
+            values = [row[metric] for row in samples]
+            if metric == "mean_total_duration":
+                weighted = [
+                    (row[metric], row["api_call_count"])
+                    for row in samples
+                    if row["api_call_count"] is not None and row["api_call_count"] > 0
+                ]
+                denominator = sum(weight for _, weight in weighted)
+                value = (
+                    sum(sample * weight for sample, weight in weighted) / denominator
+                    if denominator
+                    else None
+                )
+                count = denominator
+                if value is not None and metric == "mean_total_duration":
+                    value /= NANOSECONDS_PER_MINUTE
+            elif metric in {"mean_prompt_eval_count", "mean_eval_count"}:
+                weighted = [
+                    (row[metric], row["api_call_count"])
+                    for row in samples
+                    if row["api_call_count"] is not None and row["api_call_count"] > 0
+                ]
+                denominator = sum(weight for _, weight in weighted)
+                value = (
+                    sum(sample * weight for sample, weight in weighted) / denominator
+                    if denominator
+                    else None
+                )
+                count = denominator
+            else:
+                value = _mean(values)
+                count = len(values)
+            values_by_configuration.append(
+                (
+                    value * 100 if value is not None and percent else value,
+                    len(samples),
+                    count,
+                )
+            )
+        offset = (model_index - (len(models) - 1) / 2) * group_height
+        rows_to_plot = [
+            (position, row)
+            for position, row in zip(positions, values_by_configuration)
+            if row[0] is not None
+        ]
+        bars = axis.barh(
+            [position + offset for position, _ in rows_to_plot],
+            [row[0] for _, row in rows_to_plot],
+            height=group_height * 0.85,
+            color=model_colors[model],
+            label=model,
+        )
+        for bar, (_, (value, _, _)) in zip(bars, rows_to_plot):
+            axis.annotate(
+                f"{value:.2f}",
+                (bar.get_width(), bar.get_y() + bar.get_height() / 2),
+                xytext=(4, 0),
+                textcoords="offset points",
+                va="center",
+                fontsize=8,
+            )
+    if not observed:
+        axis.text(0.5, 0.5, "No recorded data", ha="center", va="center")
+    axis.set_yticks(positions, [_configuration_label(config) for config in configurations])
+    axis.invert_yaxis()
+    axis.set_xlabel(xlabel)
+    axis.set_ylabel("Configuration")
+    axis.margins(x=0.15)
+    axis.grid(axis="x", alpha=0.25)
+    if models:
+        axis.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8)
+    fig.suptitle(title)
+    fig.tight_layout(rect=(0, 0, 0.78, 0.96))
+    fig.savefig(output_dir / filename, dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
+def _plot_outcome_distribution(
+    output_dir: Path,
+    records: list[dict[str, Any]],
+    metric: str,
+    title: str,
+    xlabel: str,
+) -> None:
+    import matplotlib.pyplot as plt
+
+    completed = [
+        row for row in records
+        if row["status"] == "completed" and row.get(metric) is not None
+    ]
+    models = sorted({row["model"] for row in records})
+    configurations = _configuration_groups(records)
+    fig, axis = plt.subplots(
+        figsize=(max(12, len(configurations) * 1.4), max(5, len(configurations) * 0.8))
+    )
+    model_palette = list(plt.get_cmap("tab10").colors)
+    model_colors = {
+        model: model_palette[index % len(model_palette)]
+        for index, model in enumerate(models)
+    }
+    group_height = 0.8 / max(len(models), 1)
+    positions = list(range(len(configurations)))
+    plotted_models: set[str] = set()
+    for model_index, model in enumerate(models):
+        offset = (model_index - (len(models) - 1) / 2) * group_height
+        data: list[list[float]] = []
+        box_positions: list[float] = []
+        box_models: list[str] = []
+        for configuration_index, configuration in enumerate(configurations):
+            values = [
+                row[metric]
+                for row in completed
+                if row["model"] == model and _configuration_key(row) == configuration
+            ]
+            if values:
+                data.append(values)
+                box_positions.append(configuration_index + offset)
+                box_models.append(model)
+        if data:
+            boxplot = axis.boxplot(
+                data,
+                positions=box_positions,
+                widths=group_height * 0.85,
+                vert=False,
+                patch_artist=True,
+                showmeans=True,
+                showfliers=False,
+                manage_ticks=False,
+            )
+            for patch, box_model in zip(boxplot["boxes"], box_models):
+                patch.set_facecolor(model_colors[box_model])
+                patch.set_alpha(0.75)
+            plotted_models.add(model)
+    if not completed:
+        axis.text(0.5, 0.5, "No completed data", ha="center", va="center")
+    axis.set_yticks(positions, [_configuration_label(config) for config in configurations])
+    axis.invert_yaxis()
+    axis.set_xlabel(xlabel)
+    axis.set_title(f"{title} and model")
+    axis.set_ylabel("Configuration")
+    axis.grid(axis="x", alpha=0.25)
+    if plotted_models:
+        from matplotlib.patches import Patch
+
+        axis.legend(
+            handles=[
+                Patch(facecolor=model_colors[model], label=model)
+                for model in sorted(plotted_models)
+            ],
+            loc="center left",
+            bbox_to_anchor=(1.01, 0.5),
+            fontsize=8,
+        )
+    if metric == "exit_rate":
+        axis.set_xlim(0, 1)
+    fig.tight_layout(rect=(0, 0, 0.78, 1))
+    fig.savefig(
+        output_dir / f"{metric}_by_configuration.png",
+        dpi=160,
+        bbox_inches="tight",
+    )
+    plt.close(fig)
+
+
+def _plot_binary_outcome(
+    output_dir: Path,
+    records: list[dict[str, Any]],
+    metric: str,
+    title: str,
+) -> None:
+    _plot_horizontal_configuration_values(
+        output_dir,
+        records,
+        metric,
+        f"{metric}_by_configuration.png",
+        title,
+        "Completed runs (%)",
+        percent=True,
+    )
+
+
+def _api_plot_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Keep attempts with API metrics; game completion is not required for API use."""
+    return [
+        record
+        for record in records
+        if record["history_rounds"] == DEFAULT_HISTORY_ROUNDS
+        and record["api_call_count"] is not None
+    ]
+
+
+def _api_efficiency_rows(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    rows = []
+    for record in records:
+        if (
+            record["history_rounds"] != DEFAULT_HISTORY_ROUNDS
+            or record["status"] != "completed"
+        ):
+            continue
+
+        calls = record["api_call_count"]
+        row = {
+            "world": record["world"],
+            "run_id": record["run_id"],
+            "model": record["model"],
+            "repetition": record["repetition"],
+            **{field: record[field] for field in BOOLEAN_FIELDS},
+            "score": record["score"],
+            "success": record["success"],
+            "exit_rate": record["exit_rate"],
+            "api_call_count": calls,
+        }
+        for source, target, conversion in (
+            (
+                "mean_total_duration",
+                "total_api_duration_minutes",
+                1 / NANOSECONDS_PER_MINUTE,
+            ),
+            ("mean_prompt_eval_count", "total_prompt_tokens", 1),
+            ("mean_eval_count", "total_generated_tokens", 1),
+        ):
+            value = record[source]
+            row[target] = (
+                value * calls * conversion
+                if value is not None and calls is not None
+                else None
+            )
+        rows.append(row)
+    return rows
+
+
+def _write_api_efficiency_analysis(
+    output_dir: Path, records: list[dict[str, Any]]
+) -> None:
+    import matplotlib.pyplot as plt
+
+    rows = _api_efficiency_rows(records)
+    _write_csv(output_dir / "api_efficiency_by_run.csv", rows)
+    metric_labels = (
+        ("api_call_count", "API calls per run"),
+        ("total_api_duration_minutes", "Total response time (minutes)"),
+        ("total_prompt_tokens", "Input tokens per run"),
+        ("total_generated_tokens", "Generated tokens per run"),
+    )
+    outcomes = (
+        ("score", "Score"),
+        ("success", "Success"),
+        ("exit_rate", "Exit rate"),
+    )
+    for model in sorted({row["model"] for row in rows}):
+        model_rows = [row for row in rows if row["model"] == model]
+        fig, axes = plt.subplots(3, 4, figsize=(18, 12), squeeze=False)
+        for column, (metric, label) in enumerate(metric_labels):
+            axes[0, column].set_title(label)
+            for row_index, (outcome, outcome_label) in enumerate(outcomes):
+                axis = axes[row_index, column]
+                available = [
+                    record for record in model_rows
+                    if record[metric] is not None and record[outcome] is not None
+                ]
+                if outcome == "success":
+                    groups = [
+                        (success, [
+                            record[metric]
+                            for record in available
+                            if record[outcome] is success
+                        ])
+                        for success in (False, True)
+                    ]
+                    groups = [(success, values) for success, values in groups if values]
+                    if groups:
+                        axis.boxplot(
+                            [values for _, values in groups],
+                            labels=[
+                                "Success" if success else "Failure"
+                                for success, _ in groups
+                            ],
+                            showmeans=True,
+                            showfliers=False,
+                        )
+                        axis.set_xlabel("Run outcome")
+                        axis.grid(axis="y", alpha=0.25)
+                    else:
+                        axis.text(0.5, 0.5, "No data", ha="center", va="center")
+                    if column == 0:
+                        axis.set_ylabel("API usage")
+                elif available:
+                    axis.scatter(
+                        [record[metric] for record in available],
+                        [record[outcome] for record in available],
+                        alpha=0.35,
+                        s=16,
+                    )
+                    axis.set_xlabel(label)
+                    axis.set_ylabel(outcome_label)
+                    axis.grid(alpha=0.25)
+                else:
+                    axis.text(0.5, 0.5, "No data", ha="center", va="center")
+                    axis.set_xlabel(label)
+                    axis.set_ylabel(outcome_label)
+        fig.suptitle(f"Per-run API usage and outcomes: {model}")
+        fig.tight_layout()
+        model_filename = re.sub(r"[^A-Za-z0-9._-]+", "_", model)
+        fig.savefig(
+            output_dir / f"api_efficiency_by_model_{model_filename}.png",
+            dpi=160,
+            bbox_inches="tight",
+        )
+        plt.close(fig)
+
+
+def _write_api_plots(output_dir: Path, records: list[dict[str, Any]]) -> None:
+    api_records = _api_plot_records(records)
+    _plot_horizontal_configuration_values(
+        output_dir,
+        api_records,
+        "mean_total_duration",
+        "api_duration_by_configuration.png",
+        "Call-weighted mean API response duration by configuration",
+        "Mean response duration (minutes)",
+        completed_only=False,
+    )
+    _plot_horizontal_configuration_values(
+        output_dir,
+        api_records,
+        "api_call_count",
+        "mean_api_call_by_configuration.png",
+        "Mean API calls per run by configuration",
+        "Mean calls per run",
+        completed_only=False,
+    )
+    _plot_horizontal_configuration_values(
+        output_dir,
+        api_records,
+        "mean_prompt_eval_count",
+        "mean_prompt_eval_count_by_configuration.png",
+        "Call-weighted mean prompt tokens by configuration",
+        "Mean prompt tokens per API response",
+        completed_only=False,
+    )
+    _plot_horizontal_configuration_values(
+        output_dir,
+        api_records,
+        "mean_eval_count",
+        "mean_eval_count_by_configuration.png",
+        "Call-weighted mean generated tokens by configuration",
+        "Mean generated tokens per API response",
+        completed_only=False,
+    )
+
+
+def _write_configuration_outcome_plots(
+    output_dir: Path, records: list[dict[str, Any]]
+) -> None:
+    _plot_outcome_distribution(
+        output_dir, records, "exit_rate", "Exit rate by configuration", "Exit rate"
+    )
+    _plot_outcome_distribution(
+        output_dir, records, "score", "Score by configuration", "Team score"
+    )
+    _plot_outcome_distribution(
+        output_dir,
+        records,
+        "n_agents_dead",
+        "Agents dead by configuration",
+        "Agents dead per run",
+    )
+    _plot_outcome_distribution(
+        output_dir,
+        records,
+        "gems_collected",
+        "Gems collected by configuration",
+        "Gems collected per run",
+    )
+    _plot_binary_outcome(
+        output_dir,
+        records,
+        "parse_failure",
+        "Parse-failure rate by configuration and model",
+    )
+    _plot_binary_outcome(
+        output_dir,
+        records,
+        "invalid_action_taken",
+        "Invalid-action rate by configuration and model",
+    )
+    _plot_binary_outcome(
+        output_dir,
+        records,
+        "hit_round_limit",
+        "Round-limit rate by configuration and model",
+    )
+
+
+def _conditional_round_limit_rows(
+    records: list[dict[str, Any]], outcome_field: str
+) -> list[dict[str, Any]]:
+    groups: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+    for record in records:
+        if (
+            record["status"] != "completed"
+            or record["hit_round_limit"] is None
+            or record[outcome_field] is None
+        ):
+            continue
+        key = (
+            record["model"],
+            *_configuration_key(record),
+            record[outcome_field],
+        )
+        groups.setdefault(key, []).append(record)
+    rows = []
+    for key, group in sorted(groups.items(), key=lambda item: tuple(map(str, item[0]))):
+        model, *rest = key
+        configuration = tuple(rest[:3])
+        outcome_value = rest[3]
+        hits = sum(record["hit_round_limit"] for record in group)
+        rows.append(
+            {
+                "model": model,
+                **dict(zip(BOOLEAN_FIELDS, configuration)),
+                "configuration": _configuration_label(configuration),
+                "condition": outcome_field,
+                "condition_value": outcome_value,
+                "runs": len(group),
+                "round_limit_hits": hits,
+                "round_limit_percentage": 100 * hits / len(group),
+            }
+        )
+    return rows
+
+
+def _write_conditional_round_limit_plots(
+    output_dir: Path, records: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    import matplotlib.pyplot as plt
+
+    all_rows: list[dict[str, Any]] = []
+    for field, title in (
+        ("exit_rate", "Round-limit hits by final exit rate"),
+        ("gems_collected", "Round-limit hits by gems collected"),
+    ):
+        rows = _conditional_round_limit_rows(records, field)
+        all_rows.extend(rows)
+        models = sorted({row["model"] for row in rows})
+        configurations = sorted(
+            {tuple(row[name] for name in BOOLEAN_FIELDS) for row in rows}
+        )
+        fig, axes = plt.subplots(
+            1,
+            max(len(models), 1),
+            figsize=(max(8, 8 * len(models)), 6),
+            squeeze=False,
+        )
+        for axis, model in zip(axes.flat, models):
+            model_rows = [row for row in rows if row["model"] == model]
+            for config in configurations:
+                selected = [
+                    row for row in model_rows
+                    if tuple(row[name] for name in BOOLEAN_FIELDS) == config
+                ]
+                selected.sort(key=lambda row: float(row["condition_value"]))
+                if not selected:
+                    continue
+                label = _configuration_label(config)
+                axis.plot(
+                    [float(row["condition_value"]) for row in selected],
+                    [row["round_limit_percentage"] for row in selected],
+                    marker="o",
+                    label=label,
+                )
+                for row in selected:
+                    axis.annotate(
+                        f"n={row['runs']}",
+                        (float(row["condition_value"]), row["round_limit_percentage"]),
+                        fontsize=7,
+                    )
+            axis.set_title(model)
+            axis.set_xlabel("Final exit rate" if field == "exit_rate" else "Gems collected")
+            axis.set_ylabel("Runs hitting round limit (%)")
+            axis.set_ylim(0, 100)
+            axis.grid(alpha=0.25)
+            axis.legend(fontsize=7)
+        fig.suptitle(title)
+        fig.tight_layout()
+        fig.savefig(
+            output_dir / f"round_limit_by_{field}.png",
+            dpi=160,
+            bbox_inches="tight",
+        )
+        plt.close(fig)
+
     _write_csv(
-        destination / "failure_summary.csv",
+        output_dir / "round_limit_by_outcome.csv",
+        all_rows,
+        [
+            "model",
+            *BOOLEAN_FIELDS,
+            "configuration",
+            "condition",
+            "condition_value",
+            "runs",
+            "round_limit_hits",
+            "round_limit_percentage",
+        ],
+    )
+    return all_rows
+
+
+def _write_gems_vs_deaths(
+    output_dir: Path, records: list[dict[str, Any]]
+) -> None:
+    import matplotlib.pyplot as plt
+
+    grouped: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+    for record in records:
+        if (
+            record["status"] != "completed"
+            or record["gems_collected"] is None
+            or record["n_agents_dead"] is None
+        ):
+            continue
+        key = (
+            record["model"],
+            *_configuration_key(record),
+            record["gems_collected"],
+        )
+        grouped.setdefault(key, []).append(record)
+    rows = []
+    for key, samples in sorted(grouped.items(), key=lambda item: tuple(map(str, item[0]))):
+        model, *rest = key
+        configuration = tuple(rest[:3])
+        gems = rest[3]
+        dead_counts = [sample["n_agents_dead"] for sample in samples]
+        rows.append(
+            {
+                "model": model,
+                **dict(zip(BOOLEAN_FIELDS, configuration)),
+                "configuration": _configuration_label(configuration),
+                "gems_collected": gems,
+                "runs": len(samples),
+                "mean_agents_dead": _mean(dead_counts),
+                "runs_with_death": sum(value > 0 for value in dead_counts),
+                "death_run_percentage": 100
+                * sum(value > 0 for value in dead_counts)
+                / len(samples),
+            }
+        )
+    _write_csv(
+        output_dir / "gems_collected_vs_deaths.csv",
+        rows,
+        [
+            "model",
+            *BOOLEAN_FIELDS,
+            "configuration",
+            "gems_collected",
+            "runs",
+            "mean_agents_dead",
+            "runs_with_death",
+            "death_run_percentage",
+        ],
+    )
+
+    models = sorted({row["model"] for row in rows})
+    configs = sorted(
+        {tuple(row[field] for field in BOOLEAN_FIELDS) for row in rows}
+    )
+    fig, axes = plt.subplots(
+        1, max(len(models), 1), figsize=(max(8, 8 * len(models)), 6), squeeze=False
+    )
+    for axis, model in zip(axes.flat, models):
+        for config in configs:
+            selected = [
+                row for row in rows
+                if row["model"] == model
+                and tuple(row[field] for field in BOOLEAN_FIELDS) == config
+            ]
+            selected.sort(key=lambda row: float(row["gems_collected"]))
+            if selected:
+                axis.plot(
+                    [row["gems_collected"] for row in selected],
+                    [row["mean_agents_dead"] for row in selected],
+                    marker="o",
+                    label=_configuration_label(config),
+                )
+        axis.set_title(model)
+        axis.set_xlabel("Gems collected")
+        axis.set_ylabel("Mean agents dead per run")
+        axis.grid(alpha=0.25)
+        axis.legend(fontsize=7)
+    fig.suptitle("Agent deaths by gems collected, configuration, and model")
+    fig.tight_layout()
+    fig.savefig(output_dir / "gems_collected_vs_deaths.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
+def _write_history_round_analysis(
+    output_dir: Path, records: list[dict[str, Any]]
+) -> None:
+    import matplotlib.pyplot as plt
+
+    special = [
+        row for row in records
+        if row["history_rounds"] is not None
+        and row["history_rounds"] != DEFAULT_HISTORY_ROUNDS
+    ]
+    if not special:
+        return
+    metrics = ("score", "exit_rate", "n_agents_dead", "gems_collected")
+    groups: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+    for record in special:
+        if record["status"] != "completed":
+            continue
+        key = (
+            record["model"],
+            record["history_rounds"],
+            *_configuration_key(record),
+        )
+        groups.setdefault(key, []).append(record)
+    rows = []
+    for key, samples in sorted(groups.items(), key=lambda item: tuple(map(str, item[0]))):
+        model, history_rounds, *config = key
+        row: dict[str, Any] = {
+            "model": model,
+            "history_rounds": history_rounds,
+            **dict(zip(BOOLEAN_FIELDS, config)),
+            "configuration": _configuration_label(tuple(config)),
+            "runs": len(samples),
+        }
+        for metric in metrics:
+            values = [
+                sample[metric] for sample in samples if sample[metric] is not None
+            ]
+            row[f"{metric}_mean"] = _mean(values)
+        rows.append(row)
+    _write_csv(output_dir / "history_rounds_comparison.csv", rows)
+    _write_csv(output_dir / "history_rounds_runs.csv", special)
+
+    models = sorted({row["model"] for row in rows})
+    configurations = sorted(
+        {tuple(row[field] for field in BOOLEAN_FIELDS) for row in rows}
+    )
+    fig, axes = plt.subplots(
+        len(models),
+        len(metrics),
+        figsize=(5 * len(metrics), max(4, 3.5 * len(models))),
+        squeeze=False,
+    )
+    for row_index, model in enumerate(models):
+        for column_index, metric in enumerate(metrics):
+            axis = axes[row_index][column_index]
+            for config in configurations:
+                selected = [
+                    row for row in rows
+                    if row["model"] == model
+                    and tuple(row[field] for field in BOOLEAN_FIELDS) == config
+                    and row[f"{metric}_mean"] is not None
+                ]
+                selected.sort(key=lambda row: row["history_rounds"])
+                if selected:
+                    axis.plot(
+                        [row["history_rounds"] for row in selected],
+                        [row[f"{metric}_mean"] for row in selected],
+                        marker="o",
+                        label=_configuration_label(config),
+                    )
+            axis.set_title(f"{metric} — {model}")
+            axis.set_xlabel("history_rounds")
+            axis.set_ylabel(f"Mean {metric}")
+            axis.grid(alpha=0.25)
+            if metric == "exit_rate":
+                axis.set_ylim(0, 1)
+            if row_index == 0 and column_index == 0:
+                axis.legend(fontsize=7)
+    fig.tight_layout()
+    fig.savefig(
+        output_dir / "history_rounds_comparison.png",
+        dpi=160,
+        bbox_inches="tight",
+    )
+    plt.close(fig)
+
+
+def _write_dataset_report(
+    path: Path,
+    dataset: str,
+    all_records: list[dict[str, Any]],
+    regular_records: list[dict[str, Any]],
+    special_records: list[dict[str, Any]],
+) -> None:
+    total = len(all_records)
+    regular_runs = len(regular_records)
+    models = sorted({row["model"] for row in regular_records})
+    history_values = sorted(
+        {
+            row["history_rounds"]
+            for row in special_records
+            if row["history_rounds"] is not None
+        }
+    )
+    lines = [
+        f"# Results analysis: {dataset}",
+        "",
+        f"- Total input attempts: {total}",
+        f"- Standard comparisons (`history_rounds={DEFAULT_HISTORY_ROUNDS}`): {regular_runs}",
+        f"- Separate history-round attempts: {len(special_records)}",
+        f"- Models analyzed separately: {', '.join(models) if models else 'none'}",
+        f"- Non-default history_rounds values: {', '.join(map(str, history_values)) if history_values else 'none'}",
+        "",
+        "Standard outcome and API plots use only runs with history_rounds=5. "
+        "Runs with other history_rounds values are excluded from those plots and "
+        "summarized separately. Configuration labels use A/C/M binary codes, and "
+        "comparison charts show models together with distinct colors without pooling "
+        "their results. Outcome distributions remain boxplots.",
+        "",
+        "API plots use run-level API summaries from `api_metrics.csv`. API duration "
+        "is the call-weighted mean `total_duration`, converted from nanoseconds to "
+        "minutes per response. Mean API calls are averaged per run; token counts "
+        "are weighted by API call count. `prompt_eval_duration` and `eval_duration` "
+        "are not populated in the existing API logs and therefore cannot be plotted.",
+        "",
+        "API calls are not estimated as rounds multiplied by agents: agents that "
+        "have reached an exit no longer make API requests.",
+        "",
+        "## Generated outputs",
+        "",
+        "- `api_duration_by_configuration.png`",
+        "- `mean_api_call_by_configuration.png`",
+        "- `mean_prompt_eval_count_by_configuration.png`",
+        "- `mean_eval_count_by_configuration.png`",
+        "- `exit_rate_by_configuration.png`, `score_by_configuration.png`, "
+        "`n_agents_dead_by_configuration.png`, and `gems_collected_by_configuration.png`.",
+        "- `parse_failure_by_configuration.png`, `invalid_action_taken_by_configuration.png`, "
+        "and `hit_round_limit_by_configuration.png`.",
+        "- `round_limit_by_outcome.csv`, `round_limit_by_exit_rate.png`, and `round_limit_by_gems_collected.png`.",
+        "- `gems_collected_vs_deaths.csv` and `gems_collected_vs_deaths.png`.",
+        "- For non-default history runs: `history_rounds_comparison.csv`, `history_rounds_runs.csv`, and `history_rounds_comparison.png`.",
+        "",
+    ]
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def _analyze_dataset(
+    dataset_root: Path,
+    output_dir: Path,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    records, sources = _load_records(dataset_root)
+    regular_records = [
+        row for row in records
+        if row["history_rounds"] == DEFAULT_HISTORY_ROUNDS
+    ]
+    special_records = [
+        row for row in records
+        if row["history_rounds"] is not None
+        and row["history_rounds"] != DEFAULT_HISTORY_ROUNDS
+    ]
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    method_summaries = _summarize(regular_records)
+    model_summaries = _summarize(regular_records, ("model",))
+    world_model_summaries = _summarize(
+        regular_records, ("world", "model")
+    )
+    parse_failures = _parse_failure_summary(regular_records)
+    round_limits = _round_limit_summary(method_summaries)
+    failures = _failure_summary(regular_records)
+
+    _write_csv(output_dir / "run_level_results.csv", regular_records)
+    _write_csv(output_dir / "method_summary.csv", method_summaries)
+    _write_csv(output_dir / "model_summary.csv", model_summaries)
+    _write_csv(output_dir / "world_model_summary.csv", world_model_summaries)
+    _write_csv(output_dir / "parse_failure_by_model.csv", parse_failures)
+    _write_csv(output_dir / "round_limit_by_configuration.csv", round_limits)
+    _write_csv(
+        output_dir / "failure_summary.csv",
         failures,
         [
             "world",
@@ -1128,7 +1980,7 @@ def analyze_results(
         ],
     )
     _write_csv(
-        destination / "source_summary.csv",
+        output_dir / "source_summary.csv",
         sources,
         [
             "world",
@@ -1140,51 +1992,342 @@ def analyze_results(
             "api_metrics_found",
         ],
     )
-    _write_report(
-        destination / "report.md",
-        input_root,
+
+    _write_api_plots(output_dir, regular_records)
+    _write_api_efficiency_analysis(output_dir, regular_records)
+    _write_configuration_outcome_plots(output_dir, regular_records)
+    _write_conditional_round_limit_plots(output_dir, regular_records)
+    _write_gems_vs_deaths(output_dir, regular_records)
+    _write_history_round_analysis(output_dir, records)
+    _write_dataset_report(
+        output_dir / "report.md",
+        dataset_root.name,
         records,
-        summaries,
-        model_summaries,
-        sources,
+        regular_records,
+        special_records,
     )
-    _write_plots(
-        destination,
-        summaries,
-        model_summaries,
-        world_model_summaries,
-        failures,
+    return regular_records, sources
+
+
+def _comparison_value(record: dict[str, Any], metric: str) -> float | None:
+    if metric == "max_score_attainment":
+        score = record.get("score")
+        maximum = record.get("max_score")
+        return float(score == maximum) if score is not None and maximum is not None else None
+    value = record.get(metric)
+    return float(value) if value is not None else None
+
+
+def _comparison_rows(
+    datasets: dict[str, list[dict[str, Any]]],
+    dataset_names: tuple[str, ...],
+    metrics: tuple[str, ...],
+) -> list[dict[str, Any]]:
+    models_per_dataset = [
+        {record["model"] for record in datasets.get(name, [])}
+        for name in dataset_names
+    ]
+    shared_models = set.intersection(*models_per_dataset) if models_per_dataset else set()
+    grouped: dict[tuple[Any, ...], list[float]] = {}
+    for dataset_name in dataset_names:
+        for record in datasets.get(dataset_name, []):
+            if record["model"] not in shared_models or record["status"] != "completed":
+                continue
+            for metric in metrics:
+                value = _comparison_value(record, metric)
+                if value is None:
+                    continue
+                key = (
+                    metric,
+                    dataset_name,
+                    record["model"],
+                    *_configuration_key(record),
+                )
+                grouped.setdefault(key, []).append(value)
+
+    rows = []
+    for key, values in sorted(grouped.items(), key=lambda item: tuple(map(str, item[0]))):
+        metric, dataset_name, model, *configuration = key
+        rows.append(
+            {
+                "metric": metric,
+                "world_type": dataset_name,
+                "model": model,
+                **dict(zip(BOOLEAN_FIELDS, configuration)),
+                "configuration": _configuration_label(tuple(configuration)),
+                "n_runs": len(values),
+                "mean": _mean(values),
+                "std": _stddev(values),
+                "median": statistics.median(values),
+                "min": min(values),
+                "max": max(values),
+                "percentage": (
+                    100 * _mean(values)
+                    if metric in {"hit_round_limit", "max_score_attainment"}
+                    else None
+                ),
+            }
+        )
+    return rows
+
+
+def _write_world_comparison(
+    output_dir: Path,
+    comparison_name: str,
+    datasets: dict[str, list[dict[str, Any]]],
+    dataset_names: tuple[str, ...],
+    metrics: tuple[str, ...],
+) -> None:
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Patch
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    rows = _comparison_rows(datasets, dataset_names, metrics)
+    _write_csv(output_dir / "comparison_summary.csv", rows)
+    models = sorted(
+        set.intersection(
+            *[
+                {record["model"] for record in datasets.get(name, [])}
+                for name in dataset_names
+            ]
+        )
     )
-    _write_requested_plots(
-        destination,
-        records,
-        summaries,
-        parse_failures,
-        round_limits,
+    configurations = sorted(
+        {
+            _configuration_key(record)
+            for name in dataset_names
+            for record in datasets.get(name, [])
+        }
     )
+    dataset_colors = list(plt.get_cmap("Set1").colors)
+    colors = {
+        name: dataset_colors[index % len(dataset_colors)]
+        for index, name in enumerate(dataset_names)
+    }
+
+    for metric in metrics:
+        binary = metric in {"hit_round_limit", "max_score_attainment"}
+        fig, axes = plt.subplots(
+            1,
+            max(len(models), 1),
+            figsize=(max(8, len(models) * 8), max(5, len(configurations) * 0.6)),
+            squeeze=False,
+        )
+        for axis, model in zip(axes.flat, models):
+            metric_rows = [
+                row for row in rows
+                if row["metric"] == metric and row["model"] == model
+            ]
+            offsets = {
+                name: (index - (len(dataset_names) - 1) / 2)
+                * (0.8 / len(dataset_names))
+                for index, name in enumerate(dataset_names)
+            }
+            if binary:
+                for dataset_name in dataset_names:
+                    values_by_config = {
+                        tuple(row[field] for field in BOOLEAN_FIELDS): row
+                        for row in metric_rows
+                        if row["world_type"] == dataset_name
+                    }
+                    bars = []
+                    y_positions = []
+                    for index, configuration in enumerate(configurations):
+                        row = values_by_config.get(configuration)
+                        if row is None:
+                            continue
+                        value = row["percentage"]
+                        if value is None:
+                            value = 100 * row["mean"]
+                        y_positions.append(index + offsets[dataset_name])
+                        bars.append((value, row["n_runs"]))
+                    axis.barh(
+                        y_positions,
+                        [value for value, _ in bars],
+                        height=0.8 / len(dataset_names),
+                        color=colors[dataset_name],
+                        label=dataset_name,
+                    )
+                    for y, (value, n_runs) in zip(y_positions, bars):
+                        axis.annotate(
+                            f"{value:.1f}% (n={n_runs})",
+                            (value, y),
+                            xytext=(3, 0),
+                            textcoords="offset points",
+                            va="center",
+                            fontsize=7,
+                        )
+                axis.set_xlim(0, 100)
+                axis.set_xlabel("Runs (%)")
+            else:
+                for dataset_name in dataset_names:
+                    data = []
+                    y_positions = []
+                    for index, configuration in enumerate(configurations):
+                        samples = [
+                            _comparison_value(record, metric)
+                            for record in datasets.get(dataset_name, [])
+                            if record["model"] == model
+                            and record["status"] == "completed"
+                            and _configuration_key(record) == configuration
+                        ]
+                        values = [value for value in samples if value is not None]
+                        if values:
+                            data.append(values)
+                            y_positions.append(index + offsets[dataset_name])
+                    if data:
+                        boxes = axis.boxplot(
+                            data,
+                            positions=y_positions,
+                            vert=False,
+                            widths=0.8 / len(dataset_names),
+                            showmeans=True,
+                            showfliers=False,
+                            patch_artist=True,
+                        )
+                        for box in boxes["boxes"]:
+                            box.set_facecolor(colors[dataset_name])
+                            box.set_alpha(0.75)
+                axis.set_xlabel(metric.replace("_", " "))
+            axis.set_yticks(
+                range(len(configurations)),
+                [_configuration_label(config) for config in configurations],
+            )
+            axis.invert_yaxis()
+            axis.set_title(model)
+            axis.grid(axis="x", alpha=0.25)
+            axis.legend(
+                handles=[
+                    Patch(facecolor=colors[name], label=name)
+                    for name in dataset_names
+                ],
+                fontsize=8,
+            )
+        fig.suptitle(f"{comparison_name}: {metric.replace('_', ' ')}")
+        fig.tight_layout()
+        fig.savefig(
+            output_dir / f"{metric}_comparison.png",
+            dpi=160,
+            bbox_inches="tight",
+        )
+        plt.close(fig)
+
+    with (output_dir / "model_coverage.txt").open("w", encoding="utf-8") as file:
+        file.write("Models are shown separately; only models present in every compared dataset are included.\n")
+        file.write(f"Compared models: {', '.join(models) if models else 'none'}\n")
+        for name in dataset_names:
+            file.write(
+                f"{name}: {', '.join(sorted({row['model'] for row in datasets.get(name, [])}))}\n"
+            )
+
+
+def _has_run_results(path: Path) -> bool:
+    return any(path.rglob("run_results.csv"))
+
+
+def _analyze_all_datasets(
+    results_root: Path,
+    output_root: Path | None = None,
+) -> list[Path]:
+    dataset_dirs = sorted(
+        path
+        for path in results_root.iterdir()
+        if path.is_dir() and _has_run_results(path)
+    )
+    if not dataset_dirs:
+        raise FileNotFoundError(f"No result datasets found under {results_root}.")
+
+    standard_by_dataset: dict[str, list[dict[str, Any]]] = {}
+    output_dirs = []
+    for dataset_dir in dataset_dirs:
+        if output_root is None:
+            destination = dataset_dir / "analysis"
+        else:
+            destination = output_root / dataset_dir.name
+        regular_records, _ = _analyze_dataset(dataset_dir, destination)
+        standard_by_dataset[dataset_dir.name] = regular_records
+        output_dirs.append(destination)
+
+    comparison_root = (
+        results_root / "analysis" / "comparisons"
+        if output_root is None
+        else output_root / "comparisons"
+    )
+    for comparison_name, dataset_names, metrics in COMPARISONS:
+        missing = [name for name in dataset_names if name not in standard_by_dataset]
+        if missing:
+            raise FileNotFoundError(
+                "Missing datasets required for "
+                f"{comparison_name}: {', '.join(missing)}."
+            )
+        _write_world_comparison(
+            comparison_root / comparison_name,
+            comparison_name,
+            standard_by_dataset,
+            dataset_names,
+            metrics,
+        )
+    output_dirs.append(comparison_root)
+    return output_dirs
+
+
+def analyze_results(
+    input_dir: str | Path = DEFAULT_INPUT,
+    output_dir: str | Path | None = None,
+) -> Path:
+    """Analyze one dataset using its default-history runs for standard plots."""
+    input_root = Path(input_dir).expanduser().resolve()
+    if not input_root.is_dir():
+        raise FileNotFoundError(f"Result directory does not exist: {input_root}")
+    destination = (
+        Path(output_dir).expanduser().resolve()
+        if output_dir is not None
+        else input_root / "analysis"
+    )
+    _analyze_dataset(input_root, destination)
     return destination
+
+
+def _is_dataset_root(path: Path) -> bool:
+    return any(
+        child.is_dir()
+        and (re.fullmatch(r"world\d+", child.name) or child.name == "level6")
+        and _has_run_results(child)
+        for child in path.iterdir()
+    )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Summarize experiment results and generate comparison plots."
+        description=(
+            "Analyze all experiment datasets and the requested world comparisons, "
+            "or a single dataset when --input points to one."
+        )
     )
     parser.add_argument(
         "--input",
         type=Path,
         default=DEFAULT_INPUT,
-        help=f"directory containing run_results.csv files (default: {DEFAULT_INPUT})",
+        help=f"dataset directory or results root (default: {DEFAULT_INPUT})",
     )
     parser.add_argument(
         "--output",
         type=Path,
-        help="output directory (default: <input>/analysis)",
+        help=(
+            "output directory; for a results root, dataset reports go in "
+            "<output>/<dataset>/ and comparisons in <output>/comparisons/"
+        ),
     )
     args = parser.parse_args()
-    output_dir = analyze_results(args.input, args.output)
-    print(f"Analysis written to {output_dir}")
-    print(f"Report: {output_dir / 'report.md'}")
-    print(f"Method statistics: {output_dir / 'method_summary.csv'}")
+    input_root = args.input.expanduser().resolve()
+    if _is_dataset_root(input_root):
+        output_dir = analyze_results(input_root, args.output)
+        print(f"Analysis written to {output_dir}")
+    else:
+        output_root = args.output.expanduser().resolve() if args.output else None
+        output_dirs = _analyze_all_datasets(input_root, output_root)
+        for output_dir in output_dirs:
+            print(f"Analysis written to {output_dir}")
 
 
 if __name__ == "__main__":

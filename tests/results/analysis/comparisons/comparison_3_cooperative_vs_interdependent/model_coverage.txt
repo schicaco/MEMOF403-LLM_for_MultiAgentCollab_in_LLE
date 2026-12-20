@@ -1,0 +1,4 @@
+Models are shown separately; only models present in every compared dataset are included.
+Compared models: deepseek-v4.1-flash:1214-cloud, gpt-oss:120b-cloud, gpt-oss:20b-cloud
+2A1L1G_cooperative: deepseek-v4.1-flash:1214-cloud, gpt-oss:120b-cloud, gpt-oss:20b-cloud
+2A2L1G_interdependent: deepseek-v4.1-flash:1214-cloud, gpt-oss:120b-cloud, gpt-oss:20b-cloud
