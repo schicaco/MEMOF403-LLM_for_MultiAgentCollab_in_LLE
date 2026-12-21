@@ -7,7 +7,7 @@ The authors address a central limitation in current research on cooperative Mult
 
 - Many real-world multi-agent tasks require precise, simultaneous coordination among agents.
 - Existing MARL benchmarks (e.g. SMAC, Overcooked, Hanabi) capture some aspects of cooperation but typically:
-    
+
     - Allow partial progress without all agents coordinating perfectly.
     - Provide intermediate rewards even for incomplete cooperation.
     - Permit agents to make progress alone or asynchronously.
@@ -121,7 +121,7 @@ Decompose the joint Q-function into individual utility functions while preservin
 #### Value Decomposition Network (VDN)
 
 - **Idea:** Sum of individual utilities.
-    - Q_total(s, a1, ..., an) = Σ Qi(s, ai).
+    - $Q_{total}(s, a_1, ..., a_n) = Σ Q_i(s, a_i)$.
 - **Properties:** Simple, linear factorization.
 - **Benefit:** Enables decentralised execution while learning joint cooperative strategies.
 

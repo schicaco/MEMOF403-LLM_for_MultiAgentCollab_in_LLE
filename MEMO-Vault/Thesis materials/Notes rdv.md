@@ -1,4 +1,5 @@
- 
+# 15 avril avec Lenaerts 
+
 -  Link papers used to get to results (an anchor for the jury)
 - Shapey value ( optimize prompts) library : SHAP 
 - Is CoT really pertinent, is it really reasoning 
@@ -35,3 +36,42 @@ Notes yannick
 - (Derar:)
 	- Be extremely careful with what you put in the prompt.
 	- Are you taking actions simultaneously or not
+
+# 21 juillet w\ Derar 
+
+- System prompt : équivalent de background_prompt 
+- Noter à quelles questions et réponses j'ai déjà donné pour le mémoire 
+- Avoir des stats : Tom aime les stats et voir des BEAUX graphs 
+- La réponse doit être bien justifiée et de la rigueur 
+- Jouer avec les températures des LLMs et tester d'autres LLMs 
+- Tester de facon synchrone et asynchrone et linéaire (peut qd même être comparé) 
+- Ajouter intervalle de variance pour les graphs 
+- commencer à écrire les résultats 
+
+# 2 décembre w\ Derar 
+
+- dans history : mettre temps et nombre de token que ca prend 
+- utiliser les différents niveaux avec les prédicats de Yannick 
+
+# 21 décembre Leenaerts 
+
+
+background : 
+not part of what I developped 
+report the ToM paper 
+
+what is the structure of a bon prompt ? 
+
+conclusion 
+what more did I discovered ? 
+what are the next steps ? 
+what did they learn ? what are the policy ? 
+est ce que j'avance SOTA ? 
+
+Garder contexte qu'ils ont obtenus - transfert de connaissance entre jeux ? quel la policy appris ? 
+
+avec tous ce que je fais quelles réponses ai-je répondu ? 
+
+2/3 du mémoire sur ce que j'ai vrmt fait 
+
+Would it be interesting to analyse their comportement ? (exemple: c'est pas vrmt qu'ils coopèrent mais plutôt l'autre qui lui dit help j'ai besoin que tu bloques le laser pour moi)
