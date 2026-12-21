@@ -69,11 +69,10 @@ The points distribution is as follows:
 
 - +1 point per agent that reaches the exit tile;
 - +1 point if all agents reach the exit tile;
+- +1 point per collected gem;
 - -1 point per agent death 
 - 0 points for intermediate cooperative actions;
-- Negative outcome: agent death.
 
-Additionally, hidden gems scattered throughout the map provide bonus points when collected by agents.
 
 This environment is particularly relevant because it introduces key coordination challenges:
 
@@ -81,16 +80,44 @@ This environment is particularly relevant because it introduces key coordination
 - *Interdependence.* Agents depend on one another to complete the task. Some areas are inaccessible to a single agent acting alone. Only by helping each other can they progress.
 - *Zero-incentive dynamics.* Essential cooperative actions, like blocking a laser for another agent, provide no direct reward. This forces agents to learn helpful behaviours even in the absence of positive reward.
 
-The most interesting level in LLE is Level 6, shown in @fig:level-6, which has the highest level of interdependence. It features 4 agents, 3 lasers, and 4 hidden gems.
-
 #figure(
   image("images/LLE.png", width: 50%),
-  caption: [Level 6 of the Laser Learning Environment.],
-) <fig:level-6>
+  caption: [Level 6 of the Laser Learning Environment. It has a high level of interdependence. It features 4 agents, 3 lasers, and 4 hidden gems.],
+) <fig:level-6> 
 
-== LLM-based agents 
 
-A LLM-based agent is an agent whose decisions are made by a Large Language Model. At each step, the agent receives a description of what it observes in the environment (in our case, the LLE) in the form of a text prompt. The LLM then reasons over this information and returns an answer that is converted into an action the agent performs in the environment. Unlike RL agents, which learn a policy through training, an LLM-based agent relies on the knowledge already contained in the model and on the instructions given in its prompt.
+#pagebreak()
+
+
+== Prompt techniques 
+
+=== Chain-of-thought
+
+Chain-of-Thought (CoT) prompting is a method that encourages language models
+to generate intermediate reasoning steps before arriving at a final answer. Rather
+than immediately producing a solution, the model is prompted to reason through
+the task step-by-step in natural language. This technique has been shown to signif-
+icantly improve performance on complex tasks such as mathematical reasoning or
+logic puzzles. 
+
+#todo[add example image & tell that it was prove effective from 100b parameters]
+
+=== Prompt compression
+
+@li2025_prompt_compression
+
+
+
+== Cooperative LLM-based 
+
+=== LLM-based agents 
+
+A LLM-based agent is an agent empowered by  a Large Language Model, meaning that the decision are made by the LLM. 
+To do so the LLM-based agent needs to be provide of a context to be able to make decisions
+
+Unlike RL agents, which learn a policy through training, an LLM-based agent relies on the knowledge already contained in the model and on the instructions given in its prompt.
+
+
 
 == Cooperative MARL
 
@@ -136,7 +163,7 @@ $ (partial Q_"tot") / (partial Q_i) >= 0 quad "for every agent" i. $
 Here, $Q_i$ is agent $i$'s action-value, and $s$ is the global state used during training. This constraint lets each agent choose its locally best action, $arg max_(a_i) Q_i$, while ensuring those choices maximize the joint value $Q_"tot"$.
 
 
-#todo[To be checked]
+#todo[to be checked]
 
 === Value Decomposition Networks (VDN)
 
@@ -165,6 +192,9 @@ CTDE is used in many MARL algorithms like *VDN* and *QMIX*.
 
 == Last collaboration over the LLE problem
 
+
+=== Using RL techniques
+
 #figure(
   image("images/LLE_VDN_baseline.svg", width: 40%),
   caption: [Training score and exit rate over time for IQL, VDN and QMIX on Level 6 (@fig:level-6). @Molinghen2024LLE],
@@ -180,24 +210,44 @@ However, when multiple agents are involved, things get more complicated. Each ag
 
 According to the results in @fig:lle-vdn-baseline from the original LLE paper @Molinghen2024LLE, VDN was the most successful among the tested baseline algorithms. While more advanced methods like QMIX @rashid2020QMIX were also evaluated, VDN performed better in terms of both score and exit rate, especially on Level 6, which has the highest level of interdependence among all the levels.
 
-=== Challenges 
+Howerver, in the experiments with IQL, VDN, and QMIX, the agents learned some local coordination—for example, blocking lasers for teammates—but did not learn to reliably complete the overall task. None reached the maximum score, and at most half the agents reached the exits, the policies did not wait for all agents to finish.  #todo[to be checked]
+
+#todo[check if there is more about the results to say]
+
+==== Challenges 
 
 - There's is a combination of *perfect coordination, interdependence, and zero-incentive dynamics*. Indeed, an agent’s unilateral mistake can cause a penalty or end the episode; agents sometimes need one another to progress; and some necessary cooperative actions receive no immediate reward, this creates *state-space bottlenecks* that are difficult for learning agents to discover and pass through. 
 
-- In their *Level 6 experiments* with IQL, VDN, and QMIX, the agents learned some local coordination—for example, blocking lasers for teammates—but did not learn to reliably complete the overall task. None reached the maximum score, and at most half the agents reached the exits, the policies did not wait for all agents to finish. 
-
-#todo[to be checked]
+#todo[to be completed]
 
 
-=== Experimental setup
+==== Experimental setup
 
-- *Observation:* The experimental setup is fully observable. All agents have a knowledge knowledge of the map' state.  
+- *Observation:* The experimental setup is fully observable. All agents have a knowledge of the map' state.  
 - *Maps: * Six standard maps increase in coordination difficulty; Level 6 is the main experiment map and has four agents and three lasers
 - *Episode Limit:* $frac("width" times "height", 2)$ (ex. Level 6 is $12 × 13$ and which gives its limit as 12 × 13 / 2 = 78 steps.)
 - *Metrics used: * the score and exit rate. The maximum score is $n + g + 1$, where $n$ is the number of agents and $g$ is the number of gems.
 - *Repeated runs: * The paper’s main training plots average 20 seeds and show 95% confidence intervals 
 - *Agents actions:* simultanuous each round 
 
+
+=== Certified cooperation 
+
+#figure(
+  image("images/layouts_training_500.png"), caption: [Effect of the number of training layouts on final policy generalization, for independent (left) and cooperative (right) 5 × 5 layouts with two agents and one laser. The top row reports exit rate, the mean fraction of agents that exit; the bottom row reports joint success rate, the fraction of episodes in which both agents exit]
+) <fig:layouts-training-500>
+
+- On cooperative layouts, the policies almost never complete the task (joint success stays low).
+- Cooperative events are rare among episodes where both agents exit an independent layout (0.09%).
+- On cooperative layouts, 3.15% of test episodes contain a cooperative event, against 3.44% of episodes where no agent exits.
+
+"The policies occasionally cooperate within a trajectory, but almost never complete the task." 
+
+On exit rate as a metric: "Exit rate, and more generally any metric that credits partial completion, is therefore unsafe as the primary measure of cooperation."
+
+(gives the motivation to also reporting joint success and cooperative events alongside exit rate. )
+
+#todo[to be complete]
 
 //=====================================================================================================
 
@@ -216,12 +266,14 @@ This thesis investigates how LLM-based agents perform in selected LLE settings, 
 
 === Maps 
 
+- Cooperative maps : 
+- Interdependent maps :
+
 === LLM-based agents 
 
 - Full observability 
 - Actions each round : 
   - Synchronous
-  - Asynchronous 
 - Get same system prompt 
 - Different prompt to specify who they are and what they can do 
 - Information given : 
@@ -231,16 +283,15 @@ This thesis investigates how LLM-based agents perform in selected LLE settings, 
 
 #todo[scratch]
 
-=== Models used 
-
 
 == Evaluations
 
 - The score 
-- Their comportment given different situation, different models 
+- n_agent_dead
+- ... 
 
 
-== LLM-based agents
+
 
 // ==========================================================================================
 
@@ -249,9 +300,19 @@ This thesis investigates how LLM-based agents perform in selected LLE settings, 
 
 == Architecture: agent loop, belief state, message passing
 
-The proposed system is implemented as one independent `ChatAgent` for each player in the LLE environment. At the beginning of an episode, each agent receives a fixed background prompt defining its role, colour, teammates, team objective, movement rules and response format. Its private belief state is then updated after every round.
 
-The belief state contains the agent's row and column, the current round, the team score and the current observations. These observations include the positions of the teammates, remaining gems, exit tiles, walls, laser sources and laser beams. The agent can also receive its own last message and the messages sent by the teammates in the previous round. The list of valid actions is added to the belief state when this option is enabled.
+#figure(
+  image("images/LLM_for_multi-agent_collab_framework.png"),
+  caption: [Framework for LLM-based agents in the Laser Learning Environment (LLE). Each agent receives a system prompt and a belief state describing the current episode. The LLM generates an action and, when communication is enabled, a message to teammates. The belief state is updated after each round with the new observations, actions and messages.]
+) <fig:framework>
+
+
+
+Each player in the tested LLE environment is implement as one independent `ChatAgent`, those are our `LLM-based agents`. 
+
+The system prompt or what we can also call `background prompt`  defines the map size, the agent role (name and color) as well as its teammates roles, the rules of the environment, the team objective, and the response format. This part is fixed and will be receive by the agent at each round. 
+
+The belief state contains the agent's position, the current round, the team score and the current state of the map. 
 
 At the beginning of an episode, the agents do not have previous observations and the belief state only describes the initial state. For the following rounds, `ChatAgent` keeps the belief states of the last five rounds. The new belief is appended to a short history, so the agent can refer to earlier positions and interactions while deciding on its next action. The number of stored rounds can also be changed during verification experiments.
 
@@ -261,24 +322,96 @@ Communication is implemented as delayed text message passing. A message generate
 
 == Prompt design and its iteration
 
-The background prompt is written in natural language and shared through the `configs.py` file. It identifies the agent by name and colour, lists the teammates, and gives the position convention, objective, reward distribution and map rules. It also states that stepping on a laser beam of a different colour kills the agent and ends the episode for the team.
+=== System promt / background prompt
 
-Two prompt factors are tested independently. First, communication can be enabled or disabled. With communication enabled, the prompt asks each agent to send a message that can describe observations, plans, help requests and safety warnings. With communication disabled, the message section is removed. Second, chain-of-thought prompting can be enabled. In this case, the agent is asked to briefly reason about its observations and safety constraints before selecting an action.
+```
+You are Player {agent_name} (color {agent_color}) on a search-and-rescue team in a {height}x{width} (rows x columns) grid. Positions are (row, column); (1,1) is top-left, ({height},{width}) bottom-right. Teammates: {teammates_info}.
 
-The prompt can also include the actions currently available to the agent. This setting is useful for preventing obvious invalid moves, while the version without available actions requires the agent to derive legal moves from the position and map information it receives.
+Goal: maximize the TEAM score.
+- Each diamond collected: +1.
+- Each agent that reach an exit tile: +1. If ALL agents reach an exit: +1.
+- Each agent that dies: -1. 
 
-The system prompt and the belief state are sent separately to the Ollama API. The system prompt describes the role and rules, whereas the belief state describes the state of the current episode. The response is requested as a stream and collected before parsing.
+Rules:
+- Walls and laser sources are impassable. 
+- An agent that reaches an exit tile cannot move anymore. 
+- Two agents cannot share a cell.
+- You may safely step on beams of your own color; standing on one blocks it beyond you.
+- Stepping on a beam of another color kills you and ends the episode for everyone.
 
-== Action parsing, failure handling
+Each round, you see your position and current tile, the round number, team score, teammates’ positions, the observed map information (laser, remaining-diamond, exit, and wall positions){back_comm_message}{back_available_actions}. No other diamonds or map features are hidden. Each round all teammates move simultaneously.
+
+Reply with one action format: move NORTH, move SOUTH, move EAST, move WEST, or move STAY. {back_comm_message2}{back_reasoning}{safety} You do not see teammates’ intended actions or any information not included in your observation or their messages.
+
+Reply exactly in this format:{reasoning_format}
+Action selection: 'your action'{comm_format}
+```
+
+#todo[do i put it in the annexes or do I keep it there? ]
+
+==== Background prompt design 
+
+- Precision : ... to avoid misinterpretation 
+  - The rules are clearly defined and unambiguous. For u humans it can be logic that 2 agents cannot share a cell, but for LLMs it is important to explicitly state this rule for example. 
+  - Observation : "No other diamonds or map features are hidden."
+  - Maps size : {height}x{width} and (1,1) is top-left, ({height},{width}) bottom-right.
+    - Making it begin from (1,1) and not (0,0) make the LLMs understand the map better. (when making it begin from (0,0) the LLMs tend to make mistakes and think that the map is bigger than it is)
+- Prompt compression techniques @li2025_prompt_compression : no repetittion, be concise 
+
+=== Belief state 
+
+```
+"Below is your current belief about the game based on the observations and teammate interactions from the LAST round.\n"
+
+Your role: You are Player {agent_name}, color {agent_color}, currently at position {agent_pos}. 
+                  "Current round: {current_round}. Total team score: {team_score}. 
+                  "Your current observation (this round): {observation_str}. "
+                  "Teammates: {teammates_info}. "
+                  "{message_communication}{available_actions_line}")
+
+```
+
+
+The belief state includes the current round, the agent's position, the positions of the teammates, remaining gems, exit tiles, walls, laser sources and laser beams. The belief state also contains the last messages sent by the teammates and the agent's own last message. When available actions are included, they are listed in the belief state.
+
+=== Prompt factors
+
+The prompt design is evaluated through a combination of three factors:
+
+- Available actions included or excluded :  This setting is useful for preventing obvious invalid moves, while the version without available actions requires the agent to derive legal moves from the position and map information it receives.
+- Communication enabled or disabled :  When communication is enabled, the agents can send and receive messages to coordinate their actions. When disabled, they must rely solely on their observations and the belief state.
+- Chain-of-thought prompting enabled or disabled : When chain-of-thought prompting is enabled, the agents are instructed to provide reasoning for their selected action. This reasoning is included in the response and can help the agent justify its decision-making process. When disabled, the agents only return the action and, if communication is enabled, the team message.
+
+=== Iteration 
+
+Each round the agent receives a prompt that combines the background prompt and the belief state. The background prompt is fixed for the entire episode, while the belief state is updated after every round. 
+
+The response is requested as a stream and collected before parsing.
+
+
+
+== Answer handling
+
+=== Parsing 
+
+The answer parser accepts the following format : 
+
+`Reasoning: <reasoning> Action: <action> Message to Team: <message>`
 
 The answer parser accepts only the movement actions move NORTH, move SOUTH, move EAST, move WEST and move STAY. These strings are converted to the action indices expected by LLE. When communication is enabled, the response must contain both an action and a `Message to Team` section. When chain-of-thought prompting is enabled, it must additionally contain a `Reasoning` section.
 
 The parser uses regular expressions to separate the fields of the answer. It also searches for complete action words so that text around the selected action does not prevent parsing. If the response has an incorrect structure or does not contain a valid action, `ResponseParseError` is raised. This run is marked as a parse failure and the episode is stopped.
 
+=== Invalid action handling
+
 A parsed action can nevertheless be invalid in the LLE environment, for example because it would move an agent into a wall or another occupied cell. Invalid actions raised by LLE are also recorded and stop the episode. At the end of a run, the implementation records the number of rounds, collected gems, agents at exits, dead agents, total score and success status. It also records whether the run reached the round limit or ended because of a parsing or action failure.
 
 
+
+
 = Experimental setup 
+
+#todo[to be completed]
 
 == The maps
 
@@ -292,9 +425,9 @@ The episode limit is defined by the experimental runner. In the current runner, 
 
 === The LLM models
 
-The LLM agents are called through Ollama. The evaluated models include `gpt-oss:20b-cloud`, `gpt-oss:120b-cloud` and `deepseek-v4.1-flash:1214-cloud`. Kimi `kimi-k2.6_cloud` is also used in an additional experiment on Level 6. The implementation also keeps a default model, set to `gpt-oss:120b-cloud`, and accepts one model selection per runner invocation.
-
-The Ollama API call records the generated response and its timing and token information. For the main experiments, no fixed seed or temperature is specified by default, so the runs use the Ollama defaults unless these values are added in the configuration. API metrics are stored separately from the environment result because an agent can make several calls during a single round.
+- gpt-oss:20b
+- gpt-oss:120b
+- deepseek-v4.1-flash:1214
 
 == Prompt techniques
 
@@ -306,9 +439,11 @@ The main experimental comparison is a full Boolean combination of the three prom
 
 This gives eight prompt configurations per selected map and model. When communication is disabled, the agents do not send or receive teammate messages. When chain-of-thought is disabled, the agent only returns the action and, if communication is enabled, the team message. The communication and reasoning options are therefore tested as actual prompt variants rather than as separate implementation models.
 
+=== History rounds 
+
 The belief history is also considered as an experimental variable. The standard setup keeps the five latest belief states. A verification mode can evaluate zero through five stored rounds for every Boolean configuration. This is used to observe whether retaining more prior observations improves the decisions of the agents.
 
-The runner performs sequential repetitions of each configuration. The current default is two repetitions, although larger datasets in the result directory may contain additional repetitions. A repetition resets the LLE world before starting the episode. The run configuration, map, model, repetition number, action history, prompt history and API log are stored in a dedicated output directory.
+The runner performs sequential repetitions of each configuration. The current default is 8 repetitions, although larger datasets in the result directory may contain additional repetitions. A repetition resets the LLE world before starting the episode. The run configuration, map, model, repetition number, action history, prompt history and API log are stored in a dedicated output directory.
 
 == Evaluation metrics
 
@@ -318,6 +453,80 @@ An episode is considered successful when every agent reaches an exit and no agen
 
 
 = Results
+
+== Independent maps
+
+#figure(image("images/success/2A1L_success.png", width: 50%), caption: [2A1L independent]) <fig:2A1L_independent>
+
+#figure(image("images/success/2A2L1G_success.png", width: 50%), caption: [2A2L1G independent]) <fig:2A2L1G_independent>
+
+
+
+=== Independent and interdependent maps
+
+
+#figure(
+  image("../tests/results/analysis/comparisons/comparison_2_independent_vs_interdependent/score_comparison.png", width: 50%),
+  caption: [Score distributions for gpt-oss:120b-cloud on the independent and interdependent maps.],
+) <fig:independent-interdependent-scores>
+
+#figure(
+  image("../tests/results/analysis/comparisons/comparison_2_independent_vs_interdependent/hit_round_limit_comparison.png", width: 50%),
+  caption: [Share of completed gpt-oss:120b-cloud runs reaching the round limit on the independent and interdependent maps.],
+) <fig:independent-interdependent-limits>
+
+
+Gem collection was similar in the two settings: the mean number collected ranged from 0.65 to 0.88 on the independent map and from 0.75 to 0.90 on the interdependent map. However, the interdependent runs were more likely to reach the round limit. Depending on the prompt configuration, this happened in 0% to 7.5% of the independent runs and 40% to 95% of the interdependent runs. Deaths remained uncommon in both settings. This suggests that completing the coordinated route, rather than collecting the gem alone, was the more difficult part of the interdependent task. 
+
+
+== Cooperation and communication
+
+#figure(image("images/success/2A1L1G_coop_success.png", width: 50%), caption: [2A1L1G cooperative]) <fig:2A1L1G_cooperative>
+
+#figure(image("images/success/2A2L1G_inter_success.png", width: 50%), caption: [2A2L1G interdependent]) <fig:2A2L1G_interdependent>
+
+Always a better result when communication is enabled, but not always a better result when chain-of-thought is enabled. 
+
+
+== Hisotry rounds 
+
+== Prompt settings and history length
+
+#figure(
+  table(
+    columns: (1fr, 1.5fr, 0.8fr, 1fr, 0.8fr, 0.8fr),
+    align: (center, left, center, center, center, center, center),
+    inset: 4pt,
+    [*History rounds*], [*Configuration*], [*Mean score*],
+    [*Mean exit rate*], [*Mean deaths*], [*Mean gems*],
+    [1], [A1 | C0 | M1], [2.2], [65%], [0.0], [0.9],
+    [1], [A1 | C1 | M1], [2.1], [60%], [0.0], [1.0],
+    [2], [A1 | C0 | M1], [2.3], [65%], [0.0], [1.0],
+    [2], [A1 | C1 | M1], [1.9], [55%], [0.0], [1.0],
+    [3], [A1 | C0 | M1], [2.1], [60%], [0.0], [1.0],
+    [3], [A1 | C1 | M1], [1.8], [55%], [0.1], [0.9],
+    [4], [A1 | C0 | M1], [2.3], [65%], [0.0], [1.0],
+    [4], [A1 | C1 | M1], [2.5], [70%], [0.0], [1.0],
+    [5], [A1 | C0 | M1], [2.2], [65%], [0.0], [0.9],
+    [5], [A1 | C1 | M1], [1.9], [55%], [0.1], [1.0],
+  ),
+  caption: [Mean outcomes by history length and prompt configuration on the two-agent cooperative map.],
+) <fig:history-rounds-results>
+
+The effect of the prompt settings was not the same for every map. Communication was associated with higher maximum-score attainment on the two-agent cooperative maps, while the independent/interdependent comparison shows that the best configuration depended on the task. For example, on the two-agent interdependent map, the highest mean exit rate for `gpt-oss:120b-cloud` was 62.5%, with available actions and communication enabled but chain-of-thought disabled. Adding chain-of-thought did not consistently improve the outcomes across the configurations.
+
+The history-round experiments also show no consistent increase in performance as more previous beliefs were included. On the two-agent cooperative map, each tested history length from zero to four had ten runs for each of two prompt configurations. Across these runs, mean scores varied between 1.8 and 2.5 and mean exit rates between 55% and 70%, without a monotonic trend. The four-agent history experiment had only four runs per configuration and history length, and its results varied considerably. It is therefore not possible to draw a strong conclusion about the effect of history length from these experiments.
+
+
+== APi usage 
+
+=== Duration 
+
+#figure(image("images/api_duration/2A1L1G_coop_api_duration.png", width: 50%), caption: [2A1L1G cooperative]) <fig:2A1L1G_cooperative_api_duration>
+
+#figure(image("images/api_duration/2A2L1G_inter_api_duration.png", width: 50%), caption: [2A2L1G interdependent]) <fig:2A2L1G_interdependent_api_duration>
+
+=== Cost 
 
 
 = Discussion
