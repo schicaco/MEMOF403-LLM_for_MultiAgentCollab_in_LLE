@@ -1153,7 +1153,7 @@ def _configuration_groups(
     return sorted({_configuration_key(record) for record in records})
 
 
-def _plot_horizontal_configuration_values(
+def _plot_configuration_values(
     output_dir: Path,
     records: list[dict[str, Any]],
     metric: str,
@@ -1175,14 +1175,14 @@ def _plot_horizontal_configuration_values(
     models = sorted({row["model"] for row in records})
     configurations = _configuration_groups(records)
     fig, axis = plt.subplots(
-        figsize=(max(12, len(configurations) * 1.4), max(5, len(configurations) * 0.8))
+        figsize=(max(12, len(configurations) * 1.8), 6)
     )
     model_palette = list(plt.get_cmap("tab10").colors)
     model_colors = {
         model: model_palette[index % len(model_palette)]
         for index, model in enumerate(models)
     }
-    group_height = 0.8 / max(len(models), 1)
+    bar_width = 0.8 / max(len(models), 1)
     positions = list(range(len(configurations)))
     for model_index, model in enumerate(models):
         model_records = [row for row in observed if row["model"] == model]
@@ -1231,40 +1231,45 @@ def _plot_horizontal_configuration_values(
                     count,
                 )
             )
-        offset = (model_index - (len(models) - 1) / 2) * group_height
+        offset = (model_index - (len(models) - 1) / 2) * bar_width
         rows_to_plot = [
             (position, row)
             for position, row in zip(positions, values_by_configuration)
             if row[0] is not None
         ]
-        bars = axis.barh(
+        bars = axis.bar(
             [position + offset for position, _ in rows_to_plot],
             [row[0] for _, row in rows_to_plot],
-            height=group_height * 0.85,
+            width=bar_width * 0.85,
             color=model_colors[model],
             label=model,
         )
         for bar, (_, (value, _, _)) in zip(bars, rows_to_plot):
             axis.annotate(
                 f"{value:.2f}",
-                (bar.get_width(), bar.get_y() + bar.get_height() / 2),
-                xytext=(4, 0),
+                (bar.get_x() + bar.get_width() / 2, bar.get_height()),
+                xytext=(0, 3),
                 textcoords="offset points",
-                va="center",
+                ha="center",
+                va="bottom",
                 fontsize=8,
             )
     if not observed:
         axis.text(0.5, 0.5, "No recorded data", ha="center", va="center")
-    axis.set_yticks(positions, [_configuration_label(config) for config in configurations])
-    axis.invert_yaxis()
-    axis.set_xlabel(xlabel)
-    axis.set_ylabel("Configuration")
-    axis.margins(x=0.15)
-    axis.grid(axis="x", alpha=0.25)
+    axis.set_xticks(
+        positions,
+        [_configuration_label(config) for config in configurations],
+        rotation=35,
+        ha="right",
+    )
+    axis.set_xlabel("Configuration")
+    axis.set_ylabel(xlabel)
+    axis.margins(y=0.15)
+    axis.grid(axis="y", alpha=0.25)
     if models:
         axis.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8)
     fig.suptitle(title)
-    fig.tight_layout(rect=(0, 0, 0.78, 0.96))
+    fig.tight_layout(rect=(0, 0.05, 0.78, 0.96))
     fig.savefig(output_dir / filename, dpi=160, bbox_inches="tight")
     plt.close(fig)
 
@@ -1284,19 +1289,17 @@ def _plot_outcome_distribution(
     ]
     models = sorted({row["model"] for row in records})
     configurations = _configuration_groups(records)
-    fig, axis = plt.subplots(
-        figsize=(max(12, len(configurations) * 1.4), max(5, len(configurations) * 0.8))
-    )
+    fig, axis = plt.subplots(figsize=(max(12, len(configurations) * 1.8), 6))
     model_palette = list(plt.get_cmap("tab10").colors)
     model_colors = {
         model: model_palette[index % len(model_palette)]
         for index, model in enumerate(models)
     }
-    group_height = 0.8 / max(len(models), 1)
+    box_width = 0.8 / max(len(models), 1)
     positions = list(range(len(configurations)))
     plotted_models: set[str] = set()
     for model_index, model in enumerate(models):
-        offset = (model_index - (len(models) - 1) / 2) * group_height
+        offset = (model_index - (len(models) - 1) / 2) * box_width
         data: list[list[float]] = []
         box_positions: list[float] = []
         box_models: list[str] = []
@@ -1314,8 +1317,8 @@ def _plot_outcome_distribution(
             boxplot = axis.boxplot(
                 data,
                 positions=box_positions,
-                widths=group_height * 0.85,
-                vert=False,
+                widths=box_width * 0.85,
+                vert=True,
                 patch_artist=True,
                 showmeans=True,
                 showfliers=False,
@@ -1327,12 +1330,16 @@ def _plot_outcome_distribution(
             plotted_models.add(model)
     if not completed:
         axis.text(0.5, 0.5, "No completed data", ha="center", va="center")
-    axis.set_yticks(positions, [_configuration_label(config) for config in configurations])
-    axis.invert_yaxis()
-    axis.set_xlabel(xlabel)
+    axis.set_xticks(
+        positions,
+        [_configuration_label(config) for config in configurations],
+        rotation=35,
+        ha="right",
+    )
+    axis.set_xlabel("Configuration")
+    axis.set_ylabel(xlabel)
     axis.set_title(f"{title} and model")
-    axis.set_ylabel("Configuration")
-    axis.grid(axis="x", alpha=0.25)
+    axis.grid(axis="y", alpha=0.25)
     if plotted_models:
         from matplotlib.patches import Patch
 
@@ -1346,8 +1353,8 @@ def _plot_outcome_distribution(
             fontsize=8,
         )
     if metric == "exit_rate":
-        axis.set_xlim(0, 1)
-    fig.tight_layout(rect=(0, 0, 0.78, 1))
+        axis.set_ylim(0, 1)
+    fig.tight_layout(rect=(0, 0.12, 0.78, 1))
     fig.savefig(
         output_dir / f"{metric}_by_configuration.png",
         dpi=160,
@@ -1362,7 +1369,7 @@ def _plot_binary_outcome(
     metric: str,
     title: str,
 ) -> None:
-    _plot_horizontal_configuration_values(
+    _plot_configuration_values(
         output_dir,
         records,
         metric,
@@ -1505,7 +1512,7 @@ def _write_api_efficiency_analysis(
 
 def _write_api_plots(output_dir: Path, records: list[dict[str, Any]]) -> None:
     api_records = _api_plot_records(records)
-    _plot_horizontal_configuration_values(
+    _plot_configuration_values(
         output_dir,
         api_records,
         "mean_total_duration",
@@ -1514,7 +1521,7 @@ def _write_api_plots(output_dir: Path, records: list[dict[str, Any]]) -> None:
         "Mean response duration (minutes)",
         completed_only=False,
     )
-    _plot_horizontal_configuration_values(
+    _plot_configuration_values(
         output_dir,
         api_records,
         "api_call_count",
@@ -1523,7 +1530,7 @@ def _write_api_plots(output_dir: Path, records: list[dict[str, Any]]) -> None:
         "Mean calls per run",
         completed_only=False,
     )
-    _plot_horizontal_configuration_values(
+    _plot_configuration_values(
         output_dir,
         api_records,
         "mean_prompt_eval_count",
@@ -1532,7 +1539,7 @@ def _write_api_plots(output_dir: Path, records: list[dict[str, Any]]) -> None:
         "Mean prompt tokens per API response",
         completed_only=False,
     )
-    _plot_horizontal_configuration_values(
+    _plot_configuration_values(
         output_dir,
         api_records,
         "mean_eval_count",
@@ -2110,7 +2117,7 @@ def _write_world_comparison(
         fig, axes = plt.subplots(
             1,
             max(len(models), 1),
-            figsize=(max(8, len(models) * 8), max(5, len(configurations) * 0.6)),
+            figsize=(max(12, len(models) * 8), 7),
             squeeze=False,
         )
         for axis, model in zip(axes.flat, models):
@@ -2130,39 +2137,40 @@ def _write_world_comparison(
                         for row in metric_rows
                         if row["world_type"] == dataset_name
                     }
-                    bars = []
-                    y_positions = []
+                    values = []
+                    positions = []
+                    annotations = []
                     for index, configuration in enumerate(configurations):
                         row = values_by_config.get(configuration)
                         if row is None:
                             continue
-                        value = row["percentage"]
-                        if value is None:
-                            value = 100 * row["mean"]
-                        y_positions.append(index + offsets[dataset_name])
-                        bars.append((value, row["n_runs"]))
-                    axis.barh(
-                        y_positions,
-                        [value for value, _ in bars],
-                        height=0.8 / len(dataset_names),
+                        value = row["percentage"] or 0
+                        values.append(value)
+                        positions.append(index + offsets[dataset_name])
+                        annotations.append((index + offsets[dataset_name], value, row["n_runs"]))
+                    axis.bar(
+                        positions,
+                        values,
+                        width=0.8 / len(dataset_names),
                         color=colors[dataset_name],
                         label=dataset_name,
                     )
-                    for y, (value, n_runs) in zip(y_positions, bars):
+                    for x, value, n_runs in annotations:
                         axis.annotate(
                             f"{value:.1f}% (n={n_runs})",
-                            (value, y),
-                            xytext=(3, 0),
+                            (x, value),
+                            xytext=(0, 3),
                             textcoords="offset points",
-                            va="center",
+                            ha="center",
+                            va="bottom",
                             fontsize=7,
                         )
-                axis.set_xlim(0, 100)
-                axis.set_xlabel("Runs (%)")
+                axis.set_ylim(0, 100)
+                axis.set_ylabel("Runs (%)")
             else:
                 for dataset_name in dataset_names:
                     data = []
-                    y_positions = []
+                    positions = []
                     for index, configuration in enumerate(configurations):
                         samples = [
                             _comparison_value(record, metric)
@@ -2174,12 +2182,12 @@ def _write_world_comparison(
                         values = [value for value in samples if value is not None]
                         if values:
                             data.append(values)
-                            y_positions.append(index + offsets[dataset_name])
+                            positions.append(index + offsets[dataset_name])
                     if data:
                         boxes = axis.boxplot(
                             data,
-                            positions=y_positions,
-                            vert=False,
+                            positions=positions,
+                            vert=True,
                             widths=0.8 / len(dataset_names),
                             showmeans=True,
                             showfliers=False,
@@ -2188,14 +2196,16 @@ def _write_world_comparison(
                         for box in boxes["boxes"]:
                             box.set_facecolor(colors[dataset_name])
                             box.set_alpha(0.75)
-                axis.set_xlabel(metric.replace("_", " "))
-            axis.set_yticks(
+                axis.set_ylabel(metric.replace("_", " "))
+            axis.set_xticks(
                 range(len(configurations)),
                 [_configuration_label(config) for config in configurations],
+                rotation=35,
+                ha="right",
             )
-            axis.invert_yaxis()
+            axis.set_xlabel("Configuration")
             axis.set_title(model)
-            axis.grid(axis="x", alpha=0.25)
+            axis.grid(axis="y", alpha=0.25)
             axis.legend(
                 handles=[
                     Patch(facecolor=colors[name], label=name)
