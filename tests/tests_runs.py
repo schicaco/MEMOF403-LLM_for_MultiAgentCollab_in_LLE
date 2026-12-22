@@ -48,7 +48,7 @@ DEFAULT_MODEL = "gpt-oss:120b-cloud"
 MODEL_SELECTION = "default"
 DEFAULT_MAP = LLE.level(6).obs_type("layered").build()
 DEFAULT_MAP_NAME = "2A1G2L_interdependent"
-HISTORY_ROUNDS = 5
+HISTORY_ROUNDS = 0
 RESULTS_ROOT = Path(__file__).resolve().parent / "results" 
 GENERATED_MAPS_DIR = (Path(__file__).resolve().parents[1]/ "maps" / "generated_maps" / "2A1L_interdependent")
 RUN_SEED = None 
@@ -141,14 +141,18 @@ def run_tests(
     maps_directory: str | Path = GENERATED_MAPS_DIR,
     limit_rounds: int = LIMIT_ROUNDS,
     verify_history_rounds: bool = False,
+    n_runs: int = N_RUNS,
+    history_rounds_max: int = HISTORY_ROUNDS,
 ) -> list[dict[str, object]]:
-    """Run each Boolean configuration N_RUNS times per selected model.
+    """Run each Boolean configuration `n_runs` times per selected model.
 
     `world` must be an LLE environment, as returned by the documented
     `LLE.level(...).obs_type(...).build()` workflow.
     The maps directory's name is used as the results folder name.
+    `history_rounds_max` is the number of past rounds shown to the agents.
     Set `verify_history_rounds` to test history-round counts from zero through
-    `HISTORY_ROUNDS`.
+    `history_rounds_max`, using only actions=True, communication=True and
+    chain-of-thought on/off.
     """
     models = _resolve_models(model_selection)
     if len(models) != 1:
@@ -181,6 +185,7 @@ def run_tests(
         "communication",
         "repetition",
         "history_rounds",
+        "past_rounds_shown",
         "model_selection",
         "model",
         "seed",
@@ -232,15 +237,22 @@ def run_tests(
     ]
 
     history_round_values = (
-        range(HISTORY_ROUNDS + 1)
+        range(history_rounds_max + 1)
         if verify_history_rounds
-        else (HISTORY_ROUNDS,)
+        else (history_rounds_max,)
+    )
+    # History-rounds verification only tests actions=True, communication=True,
+    # with CoT on and off; the normal mode runs all 8 configurations.
+    configurations = (
+        [(True, False, True), (True, True, True)]
+        if verify_history_rounds
+        else list(product((False, True), repeat=3))
     )
     for history_rounds, (
         show_available_actions,
         chain_of_thoughts,
         communication,
-    ) in product(history_round_values, product((False, True), repeat=3)):
+    ) in product(history_round_values, configurations):
         configuration = {
             "show_available_actions": show_available_actions,
             "chain_of_thoughts": chain_of_thoughts,
@@ -252,7 +264,7 @@ def run_tests(
             f"communication-{int(communication)}"
         )
         for model in models:
-            for repetition in range(1, N_RUNS + 1):
+            for repetition in range(1, n_runs + 1):
                 history_segment = (
                     f"history-{history_rounds}/" if verify_history_rounds else ""
                 )
@@ -352,6 +364,9 @@ def run_tests(
                     "communication": communication,
                     "repetition": repetition,
                     "history_rounds": history_rounds,
+                    # Set since the ChatAgent history fix: history_rounds = k shows exactly k past rounds.
+                    # Older results lack this column (there, k showed k-1 past rounds and 0 showed all).
+                    "past_rounds_shown": history_rounds,
                     "model_selection": model_selection,
                     "model": model,
                     "seed": RUN_SEED,
@@ -422,9 +437,24 @@ if __name__ == "__main__":
         help=f"maximum rounds per experiment (default: {LIMIT_ROUNDS})",
     )
     parser.add_argument(
+        "--n-runs",
+        type=int,
+        default=N_RUNS,
+        help=f"repetitions per configuration (default: {N_RUNS})",
+    )
+    parser.add_argument(
         "--verify-history-rounds",
         action="store_true",
-        help=f"test history-round counts from 0 through {HISTORY_ROUNDS}",
+        help="test history-round counts from 0 through --history-rounds",
+    )
+    parser.add_argument(
+        "--history-rounds",
+        type=int,
+        default=HISTORY_ROUNDS,
+        help=(
+            "past rounds shown to the agents; with --verify-history-rounds, "
+            f"the highest count tested (default: {HISTORY_ROUNDS})"
+        ),
     )
     available_models = sorted(
         {model for model_group in MODELS.values() for model in model_group}
@@ -438,6 +468,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.limit_rounds < 1:
         parser.error("--limit-rounds must be a positive integer")
+    if args.n_runs < 1:
+        parser.error("--n-runs must be a positive integer")
+    if args.history_rounds < 0:
+        parser.error("--history-rounds must be zero or a positive integer")
 
     maps_directory = args.maps_directory.expanduser().resolve()
     if not maps_directory.is_dir():
@@ -456,4 +490,6 @@ if __name__ == "__main__":
             maps_directory=maps_directory,
             limit_rounds=args.limit_rounds,
             verify_history_rounds=args.verify_history_rounds,
+            n_runs=args.n_runs,
+            history_rounds_max=args.history_rounds,
         )

@@ -1,0 +1,47 @@
+model,family,outcome,n,share
+gpt-oss:120b-cloud,2A1L_independent,invalid action,23,0.071875
+gpt-oss:120b-cloud,2A1L_independent,round limit,27,0.084375
+gpt-oss:120b-cloud,2A1L_independent,success,270,0.84375
+gpt-oss:120b-cloud,2A2L1G_independent,invalid action,38,0.11875
+gpt-oss:120b-cloud,2A2L1G_independent,round limit,11,0.034375
+gpt-oss:120b-cloud,2A2L1G_independent,success,271,0.846875
+gpt-oss:120b-cloud,2A1L_cooperative,agent died,12,0.03761755485893417
+gpt-oss:120b-cloud,2A1L_cooperative,invalid action,17,0.05329153605015674
+gpt-oss:120b-cloud,2A1L_cooperative,round limit,220,0.6896551724137931
+gpt-oss:120b-cloud,2A1L_cooperative,success,70,0.219435736677116
+gpt-oss:20b-cloud,2A1L1G_cooperative,agent died,26,0.06295399515738499
+gpt-oss:20b-cloud,2A1L1G_cooperative,invalid action,21,0.05084745762711865
+gpt-oss:20b-cloud,2A1L1G_cooperative,parse failure,34,0.08232445520581114
+gpt-oss:20b-cloud,2A1L1G_cooperative,round limit,319,0.7723970944309927
+gpt-oss:20b-cloud,2A1L1G_cooperative,success,13,0.031476997578692496
+gpt-oss:120b-cloud,2A1L1G_cooperative,agent died,26,0.05189620758483034
+gpt-oss:120b-cloud,2A1L1G_cooperative,invalid action,42,0.08383233532934131
+gpt-oss:120b-cloud,2A1L1G_cooperative,parse failure,1,0.001996007984031936
+gpt-oss:120b-cloud,2A1L1G_cooperative,round limit,358,0.7145708582834331
+gpt-oss:120b-cloud,2A1L1G_cooperative,success,74,0.14770459081836326
+deepseek-v4.1-flash:1214-cloud,2A1L1G_cooperative,agent died,14,0.0875
+deepseek-v4.1-flash:1214-cloud,2A1L1G_cooperative,invalid action,22,0.1375
+deepseek-v4.1-flash:1214-cloud,2A1L1G_cooperative,round limit,34,0.2125
+deepseek-v4.1-flash:1214-cloud,2A1L1G_cooperative,success,90,0.5625
+gpt-oss:20b-cloud,2A2L1G_interdependent,agent died,10,0.0625
+gpt-oss:20b-cloud,2A2L1G_interdependent,invalid action,8,0.05
+gpt-oss:20b-cloud,2A2L1G_interdependent,parse failure,13,0.08125
+gpt-oss:20b-cloud,2A2L1G_interdependent,round limit,122,0.7625
+gpt-oss:20b-cloud,2A2L1G_interdependent,success,7,0.04375
+gpt-oss:120b-cloud,2A2L1G_interdependent,agent died,5,0.03125
+gpt-oss:120b-cloud,2A2L1G_interdependent,invalid action,13,0.08125
+gpt-oss:120b-cloud,2A2L1G_interdependent,round limit,110,0.6875
+gpt-oss:120b-cloud,2A2L1G_interdependent,success,32,0.2
+deepseek-v4.1-flash:1214-cloud,2A2L1G_interdependent,agent died,31,0.19375
+deepseek-v4.1-flash:1214-cloud,2A2L1G_interdependent,invalid action,11,0.06875
+deepseek-v4.1-flash:1214-cloud,2A2L1G_interdependent,round limit,16,0.1
+deepseek-v4.1-flash:1214-cloud,2A2L1G_interdependent,success,102,0.6375
+gpt-oss:120b-cloud,4A3L4G_interdependent,agent died,13,0.21311475409836064
+gpt-oss:120b-cloud,4A3L4G_interdependent,invalid action,12,0.19672131147540983
+gpt-oss:120b-cloud,4A3L4G_interdependent,parse failure,1,0.01639344262295082
+gpt-oss:120b-cloud,4A3L4G_interdependent,round limit,31,0.5081967213114754
+gpt-oss:120b-cloud,4A3L4G_interdependent,success,4,0.06557377049180328
+deepseek-v4.1-flash:1214-cloud,4A3L4G_interdependent,agent died,7,0.4666666666666667
+deepseek-v4.1-flash:1214-cloud,4A3L4G_interdependent,invalid action,2,0.13333333333333333
+deepseek-v4.1-flash:1214-cloud,4A3L4G_interdependent,round limit,1,0.06666666666666667
+deepseek-v4.1-flash:1214-cloud,4A3L4G_interdependent,success,5,0.3333333333333333

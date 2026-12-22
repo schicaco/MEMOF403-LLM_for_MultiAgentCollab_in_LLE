@@ -1,0 +1,12 @@
+family,model,n_round_limit_episodes,some agents exited,no agent exited,all gems collected,no gem collected,no gem in world,some gems collected
+2A1L_independent,gpt-oss:120b-cloud,27,27,0.0,0.0,0.0,27.0,0.0
+2A2L1G_independent,gpt-oss:120b-cloud,11,11,0.0,10.0,1.0,0.0,0.0
+2A1L_cooperative,gpt-oss:120b-cloud,220,220,0.0,0.0,0.0,220.0,0.0
+2A1L1G_cooperative,gpt-oss:20b-cloud,319,319,0.0,278.0,41.0,0.0,0.0
+2A1L1G_cooperative,gpt-oss:120b-cloud,358,358,0.0,346.0,12.0,0.0,0.0
+2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,38,34,4.0,36.0,2.0,0.0,0.0
+2A2L1G_interdependent,gpt-oss:20b-cloud,122,55,67.0,105.0,17.0,0.0,0.0
+2A2L1G_interdependent,gpt-oss:120b-cloud,110,61,49.0,93.0,17.0,0.0,0.0
+2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,16,16,0.0,16.0,0.0,0.0,0.0
+4A3L4G_interdependent,gpt-oss:120b-cloud,31,6,25.0,6.0,0.0,0.0,25.0
+4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,1,1,0.0,0.0,0.0,0.0,1.0
