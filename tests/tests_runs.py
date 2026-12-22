@@ -34,6 +34,7 @@ from lle import LLE
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.Environment import Environment
+from src.memory import MAX_OPS, LessonMemory, learn_from_run
 
 
 MODELS: dict[str, list[str]] = {
@@ -143,6 +144,13 @@ def run_tests(
     verify_history_rounds: bool = False,
     n_runs: int = N_RUNS,
     history_rounds_max: int = HISTORY_ROUNDS,
+    configurations: list[tuple[bool, bool, bool]] | None = None,
+    memory: LessonMemory | None = None,
+    memory_path: str | Path | None = None,
+    memory_id: str = "",
+    learn: bool = False,
+    coach_model: str | None = None,
+    max_ops: int = MAX_OPS,
 ) -> list[dict[str, object]]:
     """Run each Boolean configuration `n_runs` times per selected model.
 
@@ -153,7 +161,18 @@ def run_tests(
     Set `verify_history_rounds` to test history-round counts from zero through
     `history_rounds_max`, using only actions=True, communication=True and
     chain-of-thought on/off.
+    `configurations` restricts the (actions, cot, communication) triples run.
+
+    Memory batches: with `memory_id`, results go to a separate
+    `memory-<id>-<train|eval>-<timestamp>` subdirectory. `memory` (a LessonMemory)
+    is shown to the agents; with `learn`, the coach (`coach_model`, default: the
+    agents' model) reflects after every completed run and the memory is updated
+    and saved to `memory_path`. Without `learn` the memory stays frozen.
     """
+    if learn and (memory is None or memory_path is None):
+        raise ValueError("learn=True needs a memory and a memory_path")
+    if (memory is not None or learn) and not memory_id:
+        raise ValueError("memory batches need a memory_id")
     models = _resolve_models(model_selection)
     if len(models) != 1:
         raise ValueError(
@@ -171,6 +190,9 @@ def run_tests(
     if verify_history_rounds:
         batch_id = datetime.now().strftime("%Y%m%dT%H%M%S.%f")
         batch_dir /= f"history-rounds-verification-{batch_id}"
+    if memory_id:
+        batch_id = datetime.now().strftime("%Y%m%dT%H%M%S.%f")
+        batch_dir /= f"memory-{_model_slug(memory_id)}-{'train' if learn else 'eval'}-{batch_id}"
     batch_dir.mkdir(parents=True, exist_ok=False)
 
     _save_world(world, batch_dir)
@@ -214,6 +236,12 @@ def run_tests(
         "metrics_status",
         "failure_type",
         "failure_message",
+        "memory_id",
+        "memory_origin",
+        "memory_learning",
+        "memory_version",
+        "n_lessons",
+        "reflection_status",
     ]
     api_metrics_fields = [
         "run_id",
@@ -243,11 +271,12 @@ def run_tests(
     )
     # History-rounds verification only tests actions=True, communication=True,
     # with CoT on and off; the normal mode runs all 8 configurations.
-    configurations = (
-        [(True, False, True), (True, True, True)]
-        if verify_history_rounds
-        else list(product((False, True), repeat=3))
-    )
+    if configurations is None:
+        configurations = (
+            [(True, False, True), (True, True, True)]
+            if verify_history_rounds
+            else list(product((False, True), repeat=3))
+        )
     for history_rounds, (
         show_available_actions,
         chain_of_thoughts,
@@ -308,9 +337,20 @@ def run_tests(
                     "result": None,
                 }
 
+                # Memory state the agents see in this run (before any update from this run)
+                memory_fields = {
+                    "memory_id": memory_id,
+                    "memory_origin": memory.origin if memory is not None else "",
+                    "memory_learning": learn,
+                    "memory_version": memory.version if memory is not None else "",
+                    "n_lessons": len(memory.lessons) if memory is not None else 0,
+                    "reflection_status": "",
+                }
+                lessons_block = memory.as_prompt_block() if memory is not None else ""
+
                 try:
                     world.reset()
-                    experiment = Environment(world,model,communication,show_available_actions,chain_of_thoughts,RUN_SEED,RUN_TEMPERATURE)
+                    experiment = Environment(world,model,communication,show_available_actions,chain_of_thoughts,RUN_SEED,RUN_TEMPERATURE,lessons_block)
                    
                     result = experiment.run_experiment(
                         history_path=str(history_path),
@@ -327,6 +367,19 @@ def run_tests(
                 else:
                     run_record["status"] = "completed"
                     run_record["result"] = result
+                    if learn:
+                        # Runs ending on a parse failure or an invalid action say nothing
+                        # about strategy: they are not reflected on.
+                        if result["parse_failure"] or result["invalid_action_taken"]:
+                            memory_fields["reflection_status"] = "skipped"
+                        else:
+                            reflection = learn_from_run(
+                                experiment, result, memory, memory_path, run_id,
+                                coach_model or model, max_ops,
+                            )
+                            memory_fields["reflection_status"] = (
+                                "failed" if "error" in reflection else "completed"
+                            )
 
                 metrics_record: dict[str, object] = {
                     "run_id": run_id,
@@ -380,6 +433,7 @@ def run_tests(
                     "failure_type": failure.get("type", ""),
                     "failure_message": failure.get("message", ""),
                 }
+                run_csv_record.update(memory_fields)
                 run_csv_record.update(result_values)
                 _append_csv(run_results_path, run_csv_record, run_result_fields)
 
@@ -465,7 +519,64 @@ if __name__ == "__main__":
         default=DEFAULT_MODEL,
         help=f"LLM model to use (default: {DEFAULT_MODEL})",
     )
+    parser.add_argument(
+        "--config",
+        action="append",
+        default=None,
+        metavar="A,C,M",
+        help=(
+            "run only this (show_available_actions, chain_of_thoughts, communication) "
+            "configuration, as 0/1 flags such as 1,1,1; repeat for several (default: all 8)"
+        ),
+    )
+    parser.add_argument(
+        "--maps",
+        nargs="+",
+        default=None,
+        metavar="STEM",
+        help="run only these maps of the directory, by file stem (e.g. world0 world1)",
+    )
+    parser.add_argument(
+        "--memory",
+        type=Path,
+        default=None,
+        help="lesson-memory JSON shown to the agents (created by --learn if missing)",
+    )
+    parser.add_argument(
+        "--memory-id",
+        default="",
+        help=(
+            "name of the memory condition; results go to a memory-<id>-<train|eval>-<time> "
+            "subdirectory. Without --memory, this is a no-memory baseline batch (e.g. --memory-id none)"
+        ),
+    )
+    parser.add_argument(
+        "--learn",
+        action="store_true",
+        help="reflect after every run and update --memory (training phase)",
+    )
+    parser.add_argument(
+        "--coach-model",
+        default=None,
+        help="model used for reflection (default: the agents' --model)",
+    )
     args = parser.parse_args()
+    configurations = None
+    if args.config:
+        configurations = []
+        for value in args.config:
+            flags = value.split(",")
+            if len(flags) != 3 or any(flag not in ("0", "1") for flag in flags):
+                parser.error(f"--config expects three 0/1 flags such as 1,1,1, got {value!r}")
+            configurations.append(tuple(flag == "1" for flag in flags))
+    if args.learn and args.memory is None:
+        parser.error("--learn needs --memory")
+    if (args.memory is not None or args.learn) and not args.memory_id:
+        parser.error("--memory and --learn need --memory-id")
+    if args.memory is not None and not args.learn and not args.memory.is_file():
+        parser.error(f"memory file does not exist: {args.memory}")
+    if args.memory_id and args.verify_history_rounds:
+        parser.error("--memory-id cannot be combined with --verify-history-rounds")
     if args.limit_rounds < 1:
         parser.error("--limit-rounds must be a positive integer")
     if args.n_runs < 1:
@@ -478,8 +589,18 @@ if __name__ == "__main__":
         raise NotADirectoryError(f"Map directory does not exist: {maps_directory}")
 
     map_files = sorted(maps_directory.glob("*.txt"))
+    if args.maps:
+        missing = sorted(set(args.maps) - {path.stem for path in map_files})
+        if missing:
+            parser.error(f"maps not found in {maps_directory}: {', '.join(missing)}")
+        # keep the order given on the command line (it is the training order with --learn)
+        by_stem = {path.stem: path for path in map_files}
+        map_files = [by_stem[stem] for stem in args.maps]
     if not map_files:
         raise FileNotFoundError(f"No map files found in {maps_directory}")
+
+    # One memory object for the whole batch, so learning carries over from map to map
+    memory = LessonMemory.load(args.memory) if args.memory is not None else None
 
     for map_path in map_files:
         world = LLE.from_file(str(map_path)).obs_type("layered").build()
@@ -492,4 +613,10 @@ if __name__ == "__main__":
             verify_history_rounds=args.verify_history_rounds,
             n_runs=args.n_runs,
             history_rounds_max=args.history_rounds,
+            configurations=configurations,
+            memory=memory,
+            memory_path=args.memory,
+            memory_id=args.memory_id,
+            learn=args.learn,
+            coach_model=args.coach_model,
         )
