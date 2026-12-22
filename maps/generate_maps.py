@@ -4,31 +4,28 @@ from pathlib import Path
 import time 
 
 # A solvable 5x5 world with 2 agents
-env = LLE.level(6).obs_type("layered").build()
+# env = LLE.level(6).obs_type("layered").build()
 
-output_dir = Path("generated_maps/4A3L4G")
-output_dir.mkdir(parents=True, exist_ok=True)
-world_path = output_dir / f"level6.txt"
-env.world.save(str(world_path))
+output_dir = Path(__file__).resolve().parent / "generated_maps" / "2A2L1G_independent"
 
 # for i in range(10): 
-#     world = lle.generate(width=7, height=6, n_agents=2).gems(1).lasers(2).interdependent(2).clustered().cap(10).build()
+#     world = lle.generate(width=5, height=5, n_agents=2).lasers(2).gems(1).independent().clustered().cap(10).build()
 #     world_path = output_dir / f"world{i}.txt"
 #     world.save(str(world_path))
 
 #     env = lle.LLE(world)
 
-# for i in range(10):
-#     world_path = output_dir / f"world{i}.txt"
+for i in range(10):
+    world_path = output_dir / f"world{i}.txt"
 
-#     env = lle.LLE.from_file(str(world_path)).build()
-#     terminal = False
-#     actions = lle.solve(env.world)
-#     for plan in actions:
-#         env.render()
-#         print(f"Plan: {plan}")
-#         step = env.world.step(plan)
-#         time.sleep(0.3)
+    env = lle.LLE.from_file(str(world_path)).build()
+    terminal = False
+    actions = lle.solve(env.world)
+    for plan in actions:
+        env.render()
+        print(f"Plan: {plan}")
+        step = env.world.step(plan)
+        time.sleep(0.3)
 
 
 # def find_shortest_plan(world, max_steps):

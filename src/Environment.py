@@ -15,7 +15,7 @@ from src.configs import ACTION_MAP, ACTION_MAP_REVERSE, AGENT_NAME_MAP, COLOR_MA
 
 class Environment():
 
-    def __init__(self, env, model, communication = True, show_available_actions = True, chain_of_thoughts = False, seed = None, temperature = None):
+    def __init__(self, env, model, communication = True, show_available_actions = True, chain_of_thoughts = False, seed = None, temperature = None, lessons_block = ""):
         """
         env = lle environment 
         """
@@ -27,6 +27,11 @@ class Environment():
         self.chain_of_thoughts = chain_of_thoughts
         self.seed = seed
         self.temperature = temperature
+        # Lessons from the cross-episode memory, inserted into the background prompt ('' = no memory)
+        self.lessons_block = lessons_block
+        self.initial_observation = ""
+        # round -> beam cells that are on after that round's moves (0 = start); used by the memory coach
+        self.beam_trace = {}
         
         self.chat_agents = []
         self.agents_pos = env.world.agents_positions 
@@ -41,6 +46,9 @@ class Environment():
 
     def  set_chat_agents(self, agents):
         messages = ["" for i in range(self.env.n_agents)]
+        # Map as the agents see it before any move (used by the memory coach)
+        self.initial_observation = self.build_observation_str()
+        self.beam_trace = {0: self.active_beams_str()}
 
         for i in range(self.env.n_agents):
             chat_agent = ChatAgent(agents[i].num, self.model, self.communication, self.chain_of_thoughts, self.seed, self.temperature)
@@ -105,7 +113,8 @@ class Environment():
             back_comm_message2 = back_comm_message2,
             comm_format = comm_format,
             back_reasoning = back_reasoning,
-            reasoning_format = reasoning_format
+            reasoning_format = reasoning_format,
+            lessons_block = self.lessons_block
         )
     
         return background_prompt
@@ -138,6 +147,37 @@ class Environment():
             )
             own_messages_str = own_messages
 
+
+        observation_str = self.build_observation_str()
+
+        message_communication = ""
+        if self.communication:
+            message_communication = (
+                f" Your own message from last round: {own_messages_str}. "
+                f"Teammate messages received from last round: {team_messages_str}."
+            )
+        available_actions_line = ""
+        if self.show_available_actions:
+            available_actions_line = f" Available actions: {available_actions}."
+
+        initial_belief = INITIAL_BELIEF.format(
+            agent_name=agent_name,
+            agent_color=agent_color,
+            agent_pos=agent_pos,
+            current_round=current_round, 
+            team_score= team_score, 
+            observation_str = observation_str, 
+            teammates_info = teammates_info, 
+            message_communication = message_communication,
+            available_actions_line = available_actions_line
+        )
+    
+        return initial_belief
+
+
+
+    def build_observation_str(self):
+        """Lasers, remaining diamonds, exits and walls, with 1-indexed positions, as shown to the agents."""
 
         # Build laser info string
         laser_lines = []
@@ -176,30 +216,24 @@ class Environment():
             f"{laser_info}; {gems_info}; Exit tile at {exits_str}; Walls at {walls_info}"
         )
 
-        message_communication = ""
-        if self.communication:
-            message_communication = (
-                f" Your own message from last round: {own_messages_str}. "
-                f"Teammate messages received from last round: {team_messages_str}."
-            )
-        available_actions_line = ""
-        if self.show_available_actions:
-            available_actions_line = f" Available actions: {available_actions}."
+        return observation_str
 
-        initial_belief = INITIAL_BELIEF.format(
-            agent_name=agent_name,
-            agent_color=agent_color,
-            agent_pos=agent_pos,
-            current_round=current_round, 
-            team_score= team_score, 
-            observation_str = observation_str, 
-            teammates_info = teammates_info, 
-            message_communication = message_communication,
-            available_actions_line = available_actions_line
+
+    def active_beams_str(self):
+        """Beam cells that are currently on (deadly for other colours), 1-indexed and sorted.
+
+        A beam is off from the cell of a same-coloured agent onward, so blocked cells are not listed.
+        """
+        cells = {}
+        for laser in self.env.world.lasers:
+            if laser.is_on:
+                cells.setdefault(laser.agent_id, []).append(self.get_real_position(laser.pos))
+        if not cells:
+            return "none"
+        return "; ".join(
+            f"{COLOR_MAP[agent_id]} " + ", ".join(str(pos) for pos in sorted(positions))
+            for agent_id, positions in sorted(cells.items())
         )
-    
-        return initial_belief
-
 
 
     def str_action(self, actions, agent_id):
@@ -399,6 +433,7 @@ class Environment():
                 print(exc)
                 done = True
                 break
+            self.beam_trace[current_round] = self.active_beams_str()
             
 
             for i in range(self.env.n_agents):
