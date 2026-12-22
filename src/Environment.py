@@ -389,14 +389,16 @@ class Environment():
             exited = sum(position in self.env.world.exit_pos for position in self.env.world.get_state().agents_positions)
 
             if parse_failure:
-                continue
+                done = True
+                break
 
             try:
                 step = self.env.step(actions)
             except InvalidActionError as exc:
                 invalid_action_taken = True
                 print(exc)
-                continue
+                done = True
+                break
             
 
             for i in range(self.env.n_agents):
@@ -488,7 +490,7 @@ def main():
         env.run_experiment(history_path, prompt_history_path, log_path, n_hist_rounds, limit_rounds)  # You can adjust the limit_rounds as needed
         
     elif arg == "play":
-        env.play_history("play.csv")
+        env.play_history(os.path.join(os.path.dirname(__file__), "play.csv"))
         
     elif arg == "resume":
         env.run_from_paused_experiment(history_path, prompt_history_path)
