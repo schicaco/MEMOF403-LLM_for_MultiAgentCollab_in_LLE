@@ -212,17 +212,18 @@ class ChatAgent():
     def update_history(self, new_belief, round_number=None, n_hist_rounds = 5): 
         """
         Update parameters of chatAgent after each round, which will be included in the belief state for the next round.
-        Keeps only the last 5 rounds of belief states and labels them with their actual round numbers.
+        Keeps the current belief plus the last `n_hist_rounds` past beliefs (0 = no past rounds),
+        labelled with their actual round numbers.
         """
 
         if round_number is None:
             round_number = self.current_round
 
 
-        # Store each belief with its real round number and keep only the last 5
+        # Store each belief with its real round number. The list holds the current belief too,
+        # so keep n_hist_rounds + 1 entries (a plain [-n:] slice would keep everything when n is 0).
         self.belief_history.append((round_number, new_belief))
-        if len(self.belief_history) > n_hist_rounds:
-            self.belief_history = self.belief_history[-n_hist_rounds:]
+        self.belief_history = self.belief_history[-(n_hist_rounds + 1):]
 
 
         belief_string = ""
