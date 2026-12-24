@@ -22,6 +22,9 @@ Data decisions (agreed with the author):
 - History-rounds verification batches are analysed only in the history-rounds
   section; all other sections use the main batches (history_rounds = 5, i.e. 4 past rounds
   shown, because those runs predate the ChatAgent history fix).
+- Cross-episode memory batches (``memory-<id>-<train|eval>-<time>`` directories,
+  written by ``tests_runs.py --memory-id``) are skipped here: they use other
+  prompts and map splits, and need their own analysis.
 """
 
 from __future__ import annotations
@@ -220,9 +223,13 @@ def read_chat_log(path: Path) -> dict[str, float]:
 
 def load_runs(results_root: Path) -> pd.DataFrame:
     frames = []
+    skipped_memory = 0
     for csv_path in sorted(results_root.rglob("run_results.csv")):
         rel = csv_path.relative_to(results_root).parts
         if len(rel) < 4:
+            continue
+        if any(p.startswith("memory-") for p in rel[3:-1]):
+            skipped_memory += 1
             continue
         df = pd.read_csv(csv_path)
         df["family"] = rel[0]
@@ -230,6 +237,8 @@ def load_runs(results_root: Path) -> pd.DataFrame:
         df["history_verification"] = any(p.startswith("history-rounds-verification") for p in rel[3:-1])
         df["batch_dir"] = str(csv_path.parent)
         frames.append(df)
+    if skipped_memory:
+        print(f"Skipped {skipped_memory} cross-episode memory batch(es); they are not part of this analysis.")
     if not frames:
         raise FileNotFoundError(f"No run_results.csv found under {results_root}")
     runs = pd.concat(frames, ignore_index=True)
@@ -270,8 +279,10 @@ def clean_runs(runs: pd.DataFrame) -> pd.DataFrame:
     runs.loc[affected, ["n_rounds", *API_METRICS]] = np.nan
 
     # Past rounds the model actually saw. Runs made before the ChatAgent history fix have no
-    # past_rounds_shown column: there, setting k showed k-1 past rounds and 0 showed all of them.
-    legacy = runs["history_rounds"].map(lambda k: np.nan if pd.isna(k) else (ALL_PAST if k == 0 else k - 1))
+    # past_rounds_shown column: there, setting k >= 1 showed k-1 past rounds. Old history_rounds = 0
+    # runs (which showed all past rounds) were replaced by new runs in the merged verification batches
+    # (2A1L1G_cooperative, 4A3L4G_interdependent), so a 0 without the column means 0 past rounds.
+    legacy = runs["history_rounds"].map(lambda k: np.nan if pd.isna(k) else (0 if k == 0 else k - 1))
     if "past_rounds_shown" in runs:
         runs["past_rounds"] = pd.to_numeric(runs["past_rounds_shown"], errors="coerce").fillna(legacy)
     else:

@@ -1,9 +1,0 @@
-model,show_available_actions,chain_of_thoughts,communication,configuration,gems_collected,runs,mean_agents_dead,runs_with_death,death_run_percentage
-gpt-oss:120b-cloud,False,False,False,A0 | C0 | M0,0.0,40,0.0,0,0.0
-gpt-oss:120b-cloud,False,False,True,A0 | C0 | M1,0.0,40,0.0,0,0.0
-gpt-oss:120b-cloud,False,True,False,A0 | C1 | M0,0.0,40,0.0,0,0.0
-gpt-oss:120b-cloud,False,True,True,A0 | C1 | M1,0.0,40,0.0,0,0.0
-gpt-oss:120b-cloud,True,False,False,A1 | C0 | M0,0.0,40,0.0,0,0.0
-gpt-oss:120b-cloud,True,False,True,A1 | C0 | M1,0.0,40,0.0,0,0.0
-gpt-oss:120b-cloud,True,True,False,A1 | C1 | M0,0.0,40,0.0,0,0.0
-gpt-oss:120b-cloud,True,True,True,A1 | C1 | M1,0.0,40,0.0,0,0.0

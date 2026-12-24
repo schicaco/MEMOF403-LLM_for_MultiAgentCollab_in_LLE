@@ -1,9 +1,0 @@
-model,show_available_actions,chain_of_thoughts,communication,method,total_attempts,round_limit_denominator,round_limit_hits,round_limit_not_hit,round_limit_percentage
-gpt-oss:120b-cloud,False,False,False,A0 | C0 | M0,40,40,32,8,80.0
-gpt-oss:120b-cloud,False,False,True,A0 | C0 | M1,40,40,16,24,40.0
-gpt-oss:120b-cloud,False,True,False,A0 | C1 | M0,40,40,35,5,87.5
-gpt-oss:120b-cloud,False,True,True,A0 | C1 | M1,40,39,20,19,51.282051282051285
-gpt-oss:120b-cloud,True,False,False,A1 | C0 | M0,40,40,36,4,90.0
-gpt-oss:120b-cloud,True,False,True,A1 | C0 | M1,40,40,19,21,47.5
-gpt-oss:120b-cloud,True,True,False,A1 | C1 | M0,40,40,39,1,97.5
-gpt-oss:120b-cloud,True,True,True,A1 | C1 | M1,40,40,23,17,57.5

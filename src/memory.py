@@ -30,9 +30,11 @@ from src.configs import (
     RULES_ONLY_USER_PROMPT,
 )
 
+MEMORIES_DIR = Path(__file__).resolve().parents[1] / "tests" / "memories"
 MAX_LESSONS = 15
 MAX_OPS = 4
 _COMM_RULE = ", except through the messages they send (delivered next round)"
+_QUOTES = "\"'“”‘’`"
 
 
 @dataclass
@@ -40,7 +42,7 @@ class Lesson:
     id: int
     text: str
     support: int = 1
-    sources: list[str] = field(default_factory=list)  # run_ids that added, edited or confirmed it
+    sources: list[str] = field(default_factory=list)  # "<OP>:<run_id>" for each ADD/EDIT/AGREE/DISAGREE
 
 
 class LessonMemory:
@@ -106,17 +108,18 @@ class LessonMemory:
             lesson = by_id.get(op.get("id"))
             text = (op.get("text") or "").strip()
             if kind == "ADD" and text and len(by_id) < self.max_lessons:
-                new = Lesson(self.next_id, text, 1, [source])
+                new = Lesson(self.next_id, text, 1, [f"ADD:{source}"])
                 self.next_id += 1
                 by_id[new.id] = new
             elif kind == "EDIT" and lesson and text:
                 lesson.text = text
-                lesson.sources.append(source)
+                lesson.sources.append(f"{kind}:{source}")
             elif kind == "AGREE" and lesson:
                 lesson.support += 1
-                lesson.sources.append(source)
+                lesson.sources.append(f"{kind}:{source}")
             elif kind == "DISAGREE" and lesson:
                 lesson.support -= 1
+                lesson.sources.append(f"{kind}:{source}")
             elif kind == "REMOVE" and lesson:
                 lesson.support = 0
             else:
@@ -128,150 +131,226 @@ class LessonMemory:
         self.version += 1
         return applied, rejected
 
+    @staticmethod
+    def resolve_path(value):
+        """A bare name ("test_mem" or "test_mem.json") means tests/memories/<name>.json in the project.
+        A path with a directory, or an absolute path, is used as given."""
+        path = Path(value)
+        if path.is_absolute() or "/" in str(value):  # str(value): Path drops a leading "./"
+            return path
+        return MEMORIES_DIR / (path if path.suffix else path.with_suffix(".json"))
 
-def summarize_episode(env, result):
-    """Build the fields of REFLECT_USER_PROMPT from a finished Environment and its result dict."""
-    world = env.env.world
-    n_agents = env.env.n_agents
-    pos = env.get_real_position  # env.history stores 0-indexed LLE positions; the agents saw 1-indexed ones
+    @staticmethod
+    def snapshot_path(memory_path, version):
+        memory_path = Path(memory_path)
+        return memory_path.parent / "snapshots" / f"{memory_path.stem}_v{version:03d}.json"
 
-    rounds = {}
-    for rec in env.history:
-        rounds.setdefault(rec["round"], []).append(rec)
-    lines = []
-    for round_number in sorted(rounds):
-        lines.append(f"Round {round_number}:")
-        for rec in rounds[round_number]:
-            text = _strip_quotes(rec["message"]) if env.communication else ""
-            msg = f' Message: "{text}"' if text else ""
-            lines.append(
-                f"  {AGENT_NAME_MAP[rec['agent_id']]} at {pos(rec['agent position'])} -> {rec['action']}.{msg}"
+    @staticmethod
+    def reflections_log_path(memory_path):
+        memory_path = Path(memory_path)
+        return memory_path.with_name(f"{memory_path.stem}.reflections.jsonl")
+
+
+class Coach:
+    """The coach LLM: reviews finished games and maintains a LessonMemory."""
+
+    def __init__(self, model, max_ops=MAX_OPS, temperature=0.0):
+        self.model = model
+        self.max_ops = max_ops
+        self.temperature = temperature
+        self.client = Client()
+
+    @staticmethod
+    def summarize_episode(env, result):
+        """Build the fields of REFLECT_USER_PROMPT from a finished Environment and its result dict."""
+        world = env.env.world
+        n_agents = env.env.n_agents
+        pos = env.get_real_position  # env.history stores 0-indexed LLE positions; the agents saw 1-indexed ones
+
+        rounds = {}
+        for rec in env.history:
+            rounds.setdefault(rec["round"], []).append(rec)
+        lines = []
+        for round_number in sorted(rounds):
+            lines.append(f"Round {round_number}:")
+            for rec in rounds[round_number]:
+                text = Coach._strip_quotes(rec["message"]) if env.communication else ""
+                msg = f' Message: "{text}"' if text else ""
+                lines.append(
+                    f"  {AGENT_NAME_MAP[rec['agent_id']]} at {pos(rec['agent position'])} -> {rec['action']}.{msg}"
+                )
+            if round_number in env.beam_trace:
+                lines.append(f"  Active beam cells after the moves: {env.beam_trace[round_number]}")
+
+        dead = [AGENT_NAME_MAP[a.num] for a in world.agents if a.is_dead]
+        if dead:
+            end_reason = f"{', '.join(dead)} stepped on a laser beam of another color in round {result['n_rounds']}"
+        elif result["success"]:
+            end_reason = "all players reached an exit"
+        elif result["hit_round_limit"]:
+            end_reason = f"the round limit ({result['round_limit']}) was reached"
+        else:
+            end_reason = "the game ended"
+
+        return {
+            "height": world.height,
+            "width": world.width,
+            "n_agents": n_agents,
+            "n_lasers": result["n_lasers"],
+            "n_gems": result["n_gems"],
+            "observation": env.initial_observation,
+            "beams_start": env.beam_trace.get(0, "unknown"),
+            "players": ", ".join(f"{AGENT_NAME_MAP[i]} ({COLOR_MAP[i]})" for i in range(n_agents)),
+            "communication": "allowed" if env.communication else "not allowed",
+            "score": result["score"],
+            "max_score": result["max_score"],
+            "gems_collected": result["gems_collected"],
+            "exited": result["n_agents_exited"],
+            "dead": result["n_agents_dead"],
+            "end_reason": end_reason,
+            "trajectory": "\n".join(lines),
+            "final_positions": ", ".join(
+                f"{AGENT_NAME_MAP[i]} {pos(p)}" for i, p in enumerate(world.agents_positions)
+            ),
+        }
+
+    @staticmethod
+    def _strip_quotes(message):
+        """Agents often wrap their message in quotes themselves; drop them before quoting it again."""
+        text = (message or "").strip()
+        while len(text) >= 2 and text[0] in _QUOTES and text[-1] in _QUOTES:
+            text = text[1:-1].strip()
+        return text
+
+    def make_api_call_json(self, system, user, schema):
+        response = self.client.chat(
+            self.model,
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            format=schema,
+            options={"temperature": self.temperature},
+        )
+        return json.loads(response.message.content), response
+
+    def reflect(self, memory, summary, communication):
+        """One coach call. Returns (parsed JSON, user prompt, raw ollama response)."""
+        system = REFLECT_SYSTEM_PROMPT.format(
+            max_ops=self.max_ops, comm_rule=_COMM_RULE if communication else ""
+        )
+        user = REFLECT_USER_PROMPT.format(
+            n_lessons=len(memory.lessons),
+            max_lessons=memory.max_lessons,
+            lessons=memory.as_coach_list(),
+            **summary,
+        )
+        data, response = self.make_api_call_json(system, user, REFLECT_SCHEMA)
+        if not isinstance(data.get("operations"), list):
+            raise ValueError(f"Coach reply has no operations list: {data!r}")
+        return data, user, response
+
+    def learn_from_run(self, experiment, result, memory, memory_path, run_id):
+        """Reflect on a finished run, update and save the memory, and log the reflection.
+
+        A failed reflection is logged and never raised, so it cannot fail the run itself.
+        Returns the log record.
+        """
+        memory_path = Path(memory_path)
+        log = {"run_id": run_id, "model": self.model, "version_before": memory.version}
+        try:
+            data, prompt, response = self.reflect(
+                memory, self.summarize_episode(experiment, result), experiment.communication
             )
-        if round_number in env.beam_trace:
-            lines.append(f"  Active beam cells after the moves: {env.beam_trace[round_number]}")
+            applied, rejected = memory.apply(data["operations"], run_id, self.max_ops)
+            log.update(
+                {
+                    "version_after": memory.version,
+                    "analysis": data.get("analysis", ""),
+                    "applied": applied,
+                    "rejected": rejected,
+                    "n_lessons": len(memory.lessons),
+                    "prompt": prompt,
+                    "prompt_eval_count": response.prompt_eval_count,
+                    "eval_count": response.eval_count,
+                    "total_duration": response.total_duration,
+                }
+            )
+            memory.save(memory_path)
+            memory.save(LessonMemory.snapshot_path(memory_path, memory.version))
+        except Exception as exc:  # noqa: BLE001 - logged, see docstring
+            log["error"] = f"{type(exc).__name__}: {exc}"
+        with LessonMemory.reflections_log_path(memory_path).open("a", encoding="utf-8") as f:
+            f.write(json.dumps(log, ensure_ascii=False) + "\n")
+        return log
 
-    dead = [AGENT_NAME_MAP[a.num] for a in world.agents if a.is_dead]
-    if dead:
-        end_reason = f"{', '.join(dead)} stepped on a laser beam of another color in round {result['n_rounds']}"
-    elif result["success"]:
-        end_reason = "all players reached an exit"
-    elif result["hit_round_limit"]:
-        end_reason = f"the round limit ({result['round_limit']}) was reached"
-    else:
-        end_reason = "the game ended"
-
-    return {
-        "height": world.height,
-        "width": world.width,
-        "n_agents": n_agents,
-        "n_lasers": result["n_lasers"],
-        "n_gems": result["n_gems"],
-        "observation": env.initial_observation,
-        "beams_start": env.beam_trace.get(0, "unknown"),
-        "players": ", ".join(f"{AGENT_NAME_MAP[i]} ({COLOR_MAP[i]})" for i in range(n_agents)),
-        "communication": "allowed" if env.communication else "not allowed",
-        "score": result["score"],
-        "max_score": result["max_score"],
-        "gems_collected": result["gems_collected"],
-        "exited": result["n_agents_exited"],
-        "dead": result["n_agents_dead"],
-        "end_reason": end_reason,
-        "trajectory": "\n".join(lines),
-        "final_positions": ", ".join(
-            f"{AGENT_NAME_MAP[i]} {pos(p)}" for i, p in enumerate(world.agents_positions)
-        ),
-    }
+    def rules_only_memory(self, n_lessons, communication=True):
+        """Control condition: lessons written from the rules alone, without seeing any game."""
+        system = RULES_ONLY_SYSTEM_PROMPT.format(comm_rule=_COMM_RULE if communication else "")
+        user = RULES_ONLY_USER_PROMPT.format(n_lessons=n_lessons)
+        data, _ = self.make_api_call_json(system, user, RULES_ONLY_SCHEMA)
+        texts = [t.strip() for t in data["lessons"] if isinstance(t, str) and t.strip()][:n_lessons]
+        lessons = [Lesson(i + 1, text, 1, ["ADD:rules-only"]) for i, text in enumerate(texts)]
+        return LessonMemory(lessons, len(lessons) + 1, 0, max(MAX_LESSONS, len(lessons)), origin="rules-only")
 
 
-_QUOTES = "\"'“”‘’`"
+def run_once(args):
+    """One episode with the memory shown to the agents, then (by default) one coach reflection.
 
-
-def _strip_quotes(message):
-    """Agents often wrap their message in quotes themselves; drop them before quoting it again."""
-    text = (message or "").strip()
-    while len(text) >= 2 and text[0] in _QUOTES and text[-1] in _QUOTES:
-        text = text[1:-1].strip()
-    return text
-
-
-def _chat_json(model, system, user, schema, temperature):
-    response = Client().chat(
-        model,
-        messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-        format=schema,
-        options={"temperature": temperature},
-    )
-    return json.loads(response.message.content), response
-
-
-def reflect(model, memory, summary, communication, max_ops=MAX_OPS, temperature=0.0):
-    """One coach call. Returns (parsed JSON, user prompt, raw ollama response)."""
-    system = REFLECT_SYSTEM_PROMPT.format(max_ops=max_ops, comm_rule=_COMM_RULE if communication else "")
-    user = REFLECT_USER_PROMPT.format(
-        n_lessons=len(memory.lessons),
-        max_lessons=memory.max_lessons,
-        lessons=memory.as_coach_list(),
-        **summary,
-    )
-    data, response = _chat_json(model, system, user, REFLECT_SCHEMA, temperature)
-    if not isinstance(data.get("operations"), list):
-        raise ValueError(f"Coach reply has no operations list: {data!r}")
-    return data, user, response
-
-
-def learn_from_run(experiment, result, memory, memory_path, run_id, model, max_ops=MAX_OPS):
-    """Reflect on a finished run, update and save the memory, and log the reflection.
-
-    A failed reflection is logged and never raised, so it cannot fail the run itself.
-    Returns the log record.
+    Like `Environment.py run`, it writes history.csv, prompt_history.csv and chat_log.csv
+    to the current directory. Without --learn the reflection is a dry run: the operations
+    are applied to a copy and printed, nothing is saved.
     """
-    memory_path = Path(memory_path)
-    log = {"run_id": run_id, "model": model, "version_before": memory.version}
-    try:
-        data, prompt, response = reflect(
-            model, memory, summarize_episode(experiment, result), experiment.communication, max_ops
-        )
-        applied, rejected = memory.apply(data["operations"], run_id, max_ops)
-        log.update(
-            {
-                "version_after": memory.version,
-                "analysis": data.get("analysis", ""),
-                "applied": applied,
-                "rejected": rejected,
-                "n_lessons": len(memory.lessons),
-                "prompt": prompt,
-                "prompt_eval_count": response.prompt_eval_count,
-                "eval_count": response.eval_count,
-                "total_duration": response.total_duration,
-            }
-        )
-        memory.save(memory_path)
-        memory.save(snapshot_path(memory_path, memory.version))
-    except Exception as exc:  # noqa: BLE001 - logged, see docstring
-        log["error"] = f"{type(exc).__name__}: {exc}"
-    with reflections_log_path(memory_path).open("a", encoding="utf-8") as f:
-        f.write(json.dumps(log, ensure_ascii=False) + "\n")
-    return log
+    import copy
 
+    from lle import LLE
 
-def snapshot_path(memory_path, version):
-    memory_path = Path(memory_path)
-    return memory_path.parent / "snapshots" / f"{memory_path.stem}_v{version:03d}.json"
+    from src.Environment import Environment
 
+    if args.map is None:
+        world = LLE.from_file("maps/generated_maps/2A1L1G_cooperative/world0.txt").obs_type("layered").build()
 
-def reflections_log_path(memory_path):
-    memory_path = Path(memory_path)
-    return memory_path.with_name(f"{memory_path.stem}.reflections.jsonl")
+    else:
+        world = LLE.from_file(str(args.map)).obs_type("layered").build()
 
+    memory = LessonMemory.load(args.memory) if args.memory is not None else LessonMemory()
+    print(f"Memory: {args.memory or '(empty)'}, version {memory.version}, {len(memory.lessons)} lessons")
+    print(memory.as_prompt_block() or "(no lessons block in the prompt)")
 
-def rules_only_memory(model, n_lessons, communication=True, temperature=0.0):
-    """Control condition: lessons written from the rules alone, without seeing any game."""
-    system = RULES_ONLY_SYSTEM_PROMPT.format(comm_rule=_COMM_RULE if communication else "")
-    user = RULES_ONLY_USER_PROMPT.format(n_lessons=n_lessons)
-    data, _ = _chat_json(model, system, user, RULES_ONLY_SCHEMA, temperature)
-    texts = [t.strip() for t in data["lessons"] if isinstance(t, str) and t.strip()][:n_lessons]
-    lessons = [Lesson(i + 1, text, 1, ["rules-only"]) for i, text in enumerate(texts)]
-    return LessonMemory(lessons, len(lessons) + 1, 0, max(MAX_LESSONS, len(lessons)), origin="rules-only")
+    env = Environment(
+        world, args.model, not args.no_communication, not args.no_actions, args.cot,
+        None, None, memory.as_prompt_block(),
+    )
+    result = env.run_experiment(
+        "history.csv", "prompt_history.csv", "chat_log.csv", args.history_rounds, args.limit_rounds
+    )
+    print("\nResult:")
+    for key, value in result.items():
+        print(f"  {key}: {value}")
+
+    if args.no_reflect:
+        return
+    if result["parse_failure"] or result["invalid_action_taken"]:
+        print("\nRun ended on a parse failure or invalid action: no reflection (as in the runner).")
+        return
+
+    coach = Coach(args.coach_model or args.model)
+    run_id = "memory-run-once"
+    if args.learn:
+        log = coach.learn_from_run(env, result, memory, args.memory, run_id)
+        if "error" in log:
+            print(f"\nReflection failed: {log['error']}")
+            return
+        analysis, applied, rejected = log["analysis"], log["applied"], log["rejected"]
+    else:
+        data, _, _ = coach.reflect(memory, coach.summarize_episode(env, result), env.communication)
+        memory = copy.deepcopy(memory)
+        applied, rejected = memory.apply(data["operations"], run_id)
+        analysis = data.get("analysis", "")
+
+    print(f"\nCoach ({coach.model}) analysis:\n{analysis}")
+    print(f"\nApplied: {json.dumps(applied, ensure_ascii=False, indent=2)}")
+    print(f"Rejected: {json.dumps(rejected, ensure_ascii=False, indent=2)}")
+    print(f"\nMemory after reflection (version {memory.version}):")
+    print(memory.as_coach_list())
+    print(f"\nSaved to {args.memory}" if args.learn else "\nDry run: nothing saved (use --learn to save).")
 
 
 def main():
@@ -279,19 +358,43 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
 
     fake = sub.add_parser("rules-only", help="write the rules-only (no experience) control memory")
-    fake.add_argument("output", type=Path)
+    fake.add_argument("output", type=LessonMemory.resolve_path,
+                      help="bare name = tests/memories/<name>.json; or a path")
     fake.add_argument("--model", required=True)
     fake.add_argument("--n-lessons", type=int, default=None,
                       help="number of lessons; default: as many as --match has")
-    fake.add_argument("--match", type=Path, default=None,
+    fake.add_argument("--match", type=LessonMemory.resolve_path, default=None,
                       help="learned memory whose lesson count the control should match")
     fake.add_argument("--no-communication", action="store_true")
 
     show = sub.add_parser("show", help="print a memory as the agents would see it")
-    show.add_argument("memory", type=Path)
+    show.add_argument("memory", type=LessonMemory.resolve_path, help="bare name = tests/memories/<name>.json; or a path")
+
+    once = sub.add_parser("run", help="play one episode with a memory, then reflect on it")
+    once.add_argument("--memory", type=LessonMemory.resolve_path, default=None,
+                      help="memory JSON shown to the agents; bare name = tests/memories/<name>.json (default: empty memory)")
+    once.add_argument("--learn", action="store_true",
+                      help="save the reflection to --memory (snapshot and log too); default: dry run")
+    once.add_argument("--no-reflect", action="store_true", help="only play the episode")
+    once.add_argument("--map", type=Path, default=None, help="map .txt file (default: LLE.level(6))")
+    once.add_argument("--model", default="gpt-oss:120b-cloud")
+    once.add_argument("--coach-model", default=None, help="default: --model")
+    once.add_argument("--no-communication", action="store_true")
+    once.add_argument("--no-actions", action="store_true", help="do not show available actions")
+    once.add_argument("--cot", action="store_true", help="chain of thoughts")
+    once.add_argument("--history-rounds", type=int, default=5)
+    once.add_argument("--limit-rounds", type=int, default=20)
 
     args = parser.parse_args()
-    if args.command == "rules-only":
+    if args.command == "run":
+        if args.learn and args.memory is None:
+            parser.error("--learn needs --memory")
+        if args.learn and args.no_reflect:
+            parser.error("--learn and --no-reflect exclude each other")
+        if args.memory is not None and not args.learn and not args.memory.is_file():
+            parser.error(f"memory file does not exist: {args.memory}")
+        run_once(args)
+    elif args.command == "rules-only":
         n_lessons = args.n_lessons
         if n_lessons is None:
             if args.match is None:
@@ -301,11 +404,13 @@ def main():
             parser.error("the control needs at least one lesson")
         if args.output.exists():
             parser.error(f"{args.output} already exists")
-        memory = rules_only_memory(args.model, n_lessons, not args.no_communication)
+        memory = Coach(args.model).rules_only_memory(n_lessons, not args.no_communication)
         memory.save(args.output)
         print(f"Wrote {len(memory.lessons)} lessons to {args.output}")
         print(memory.as_prompt_block())
     elif args.command == "show":
+        if not args.memory.is_file():
+            parser.error(f"memory file does not exist: {args.memory}")
         memory = LessonMemory.load(args.memory)
         print(f"origin={memory.origin} version={memory.version} lessons={len(memory.lessons)}")
         print(memory.as_coach_list())

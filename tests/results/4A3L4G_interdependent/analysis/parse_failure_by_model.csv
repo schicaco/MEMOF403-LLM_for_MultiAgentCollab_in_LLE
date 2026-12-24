@@ -1,3 +1,0 @@
-model,total_attempts,completed_runs,parse_failure_denominator,parse_failure_count,parse_failure_percentage,runs_without_parse_result
-deepseek-v4.1-flash:1214-cloud,16,15,15,0,0.0,0
-gpt-oss:120b-cloud,69,69,69,1,1.4492753623188406,0

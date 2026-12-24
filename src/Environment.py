@@ -27,9 +27,11 @@ class Environment():
         self.chain_of_thoughts = chain_of_thoughts
         self.seed = seed
         self.temperature = temperature
+       
         # Lessons from the cross-episode memory, inserted into the background prompt ('' = no memory)
         self.lessons_block = lessons_block
         self.initial_observation = ""
+        
         # round -> beam cells that are on after that round's moves (0 = start); used by the memory coach
         self.beam_trace = {}
         
