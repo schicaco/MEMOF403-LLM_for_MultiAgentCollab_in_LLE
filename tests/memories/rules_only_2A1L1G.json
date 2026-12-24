@@ -1,0 +1,104 @@
+{
+  "origin": "rules-only",
+  "version": 0,
+  "next_id": 13,
+  "max_lessons": 15,
+  "lessons": [
+    {
+      "id": 1,
+      "text": "Before each turn, broadcast the tile you intend to move to so teammates can avoid collisions.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "Never step onto a laser beam unless you are certain it matches your own laser color.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 3,
+      "text": "If you are standing on a laser beam, remember you block that beam for others beyond your position.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 4,
+      "text": "Coordinate with teammates to ensure at least one player reaches an exit before the last player moves.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 5,
+      "text": "When a teammate signals they are on an exit tile, treat that tile as occupied and do not attempt to move onto it.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 6,
+      "text": "If a teammate reports a dead player, immediately halt all movement to prevent further losses.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 7,
+      "text": "Before moving through a corridor, confirm that no teammate plans to cross the same corridor in the opposite direction this turn.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 8,
+      "text": "Prioritize moving players who are farthest from any exit to balance the chance of all players escaping.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 9,
+      "text": "When a laser source is nearby, verify that no teammate is planning to walk into its beam of a different color.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 10,
+      "text": "If you are adjacent to a wall, consider using that wall to shield yourself from opposing laser beams.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 11,
+      "text": "Share information about discovered safe paths and blocked beams each round to improve collective navigation.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 12,
+      "text": "Always keep track of which exits are still unoccupied and aim for those to maximize the team score.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    }
+  ]
+}

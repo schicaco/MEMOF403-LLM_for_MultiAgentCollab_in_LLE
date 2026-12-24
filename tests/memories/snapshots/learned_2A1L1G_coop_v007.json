@@ -1,0 +1,84 @@
+{
+  "origin": "learned",
+  "version": 7,
+  "next_id": 11,
+  "max_lessons": 15,
+  "lessons": [
+    {
+      "id": 1,
+      "text": "Before moving, check if a teammate can step onto a laser of its own color to block the beam and open a safe path for you.",
+      "support": 3,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "When a laser row seems to block all routes, discuss alternative crossing strategies rather than assuming the path is impossible.",
+      "support": 7,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03"
+      ]
+    },
+    {
+      "id": 4,
+      "text": "When multiple exits are available, agree on which player will use which exit to avoid two players trying to occupy the same exit tile.",
+      "support": 3,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03"
+      ]
+    },
+    {
+      "id": 6,
+      "text": "When a teammate has secured a laser block, move through the cleared path in the next round instead of staying idle.",
+      "support": 2,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02"
+      ]
+    },
+    {
+      "id": 7,
+      "text": "Before moving onto a previously blocked laser row, confirm the block and then move immediately without extra waiting.",
+      "support": 2,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01"
+      ]
+    },
+    {
+      "id": 8,
+      "text": "If you are the only player who can block a dangerous laser, stay on the blocking cell until your teammate has safely crossed, then move away.",
+      "support": 1,
+      "sources": [
+        "ADD:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01"
+      ]
+    },
+    {
+      "id": 9,
+      "text": "If you have a safe route, move forward each round instead of staying idle while waiting for a teammate’s confirmation.",
+      "support": 1,
+      "sources": [
+        "ADD:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02"
+      ]
+    },
+    {
+      "id": 10,
+      "text": "Before leaving a cell that is currently blocking a laser, confirm that your teammate has already moved past the beam’s dangerous cells.",
+      "support": 1,
+      "sources": [
+        "ADD:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03"
+      ]
+    }
+  ]
+}

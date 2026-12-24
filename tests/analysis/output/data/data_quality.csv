@@ -3,12 +3,12 @@ family,model,history_verification,rows,failed_server_error,completed,worlds,roun
 2A2L1G_independent,gpt-oss:120b-cloud,False,320,0,320,10,15,5,4,0,0,0
 2A1L_cooperative,gpt-oss:120b-cloud,False,320,1,319,10,30,5,4,0,0,0
 2A1L1G_cooperative,gpt-oss:20b-cloud,False,416,3,413,10,"20, 30",5,8,34,0,0
-2A1L1G_cooperative,gpt-oss:120b-cloud,True,120,0,120,10,20,"0, 1, 2, 3, 4, 5",1,0,0,0
+2A1L1G_cooperative,gpt-oss:120b-cloud,True,140,0,140,10,20,"0, 1, 2, 3, 4, 5",2,0,0,0
 2A1L1G_cooperative,gpt-oss:120b-cloud,False,590,89,501,10,30,5,8,1,0,0
 2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,False,160,0,160,10,20,5,2,0,0,4
 2A2L1G_interdependent,gpt-oss:20b-cloud,False,160,0,160,10,20,5,2,13,0,0
 2A2L1G_interdependent,gpt-oss:120b-cloud,False,160,0,160,10,20,5,2,0,0,0
 2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,False,160,0,160,10,20,5,2,0,0,0
-4A3L4G_interdependent,gpt-oss:120b-cloud,True,48,0,48,1,78,"0, 1, 2, 3, 4, 5",4,1,0,0
+4A3L4G_interdependent,gpt-oss:120b-cloud,True,48,0,48,1,78,"0, 1, 2, 3, 4",8,0,0,0
 4A3L4G_interdependent,gpt-oss:120b-cloud,False,61,0,61,1,78,5,8,1,0,0
 4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,False,16,1,15,1,78,5,2,0,0,0

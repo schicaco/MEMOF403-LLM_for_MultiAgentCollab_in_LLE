@@ -21,10 +21,15 @@ Data decisions (agreed with the author):
   Score, gems, exits and deaths are kept, as is the parse-failure rate.
 - History-rounds verification batches are analysed only in the history-rounds
   section; all other sections use the main batches (history_rounds = 5, i.e. 4 past rounds
-  shown, because those runs predate the ChatAgent history fix).
+  shown, because those runs predate the ChatAgent history fix). The verification
+  batches were renumbered on disk so that history-k / history_rounds = k is the
+  real number of past rounds shown.
 - Cross-episode memory batches (``memory-<id>-<train|eval>-<time>`` directories,
-  written by ``tests_runs.py --memory-id``) are skipped here: they use other
-  prompts and map splits, and need their own analysis.
+  written by ``tests_runs.py --memory-id``) are analysed only in the memory section
+  (output ``memory/``); every other section ignores them. The memory conditions are
+  compared only on evaluation batches (frozen memory), never against the main batches,
+  which were run with older code and other settings (use ``--memory-id none`` for the
+  no-memory baseline). Training batches are only used for the learning curves.
 """
 
 from __future__ import annotations
@@ -33,7 +38,7 @@ import argparse
 import math
 import re
 from datetime import datetime
-from itertools import product
+from itertools import combinations, product
 from pathlib import Path
 
 import matplotlib
@@ -169,7 +174,11 @@ COMPARISONS = [
 BOOL_COLUMNS = ["show_available_actions", "chain_of_thoughts", "communication", "hit_round_limit",
                 "success", "parse_failure", "invalid_action_taken"]
 NUMERIC_COLUMNS = ["repetition", "history_rounds", "n_agents", "n_gems", "n_lasers", "max_score", "round_limit",
-                   "n_rounds", "gems_collected", "gems_total", "n_agents_exited", "n_agents_dead", "exit_rate", "score"]
+                   "n_rounds", "gems_collected", "gems_total", "n_agents_exited", "n_agents_dead", "exit_rate", "score",
+                   "memory_version", "n_lessons"]
+MEMORY_DIR = re.compile(r"^memory-(?P<id>.+)-(?P<phase>train|eval)-(?P<time>\d{8}T[\d.]+)$")
+MEMORY_METRICS = ["score_ratio", "success", "exit_rate", "death_rate", "gems_collected", "hit_round_limit"]
+NO_MEMORY_COLOR = "#a6a6a6"
 
 
 def family_label(family: str) -> str:
@@ -223,25 +232,33 @@ def read_chat_log(path: Path) -> dict[str, float]:
 
 def load_runs(results_root: Path) -> pd.DataFrame:
     frames = []
-    skipped_memory = 0
     for csv_path in sorted(results_root.rglob("run_results.csv")):
         rel = csv_path.relative_to(results_root).parts
         if len(rel) < 4:
-            continue
-        if any(p.startswith("memory-") for p in rel[3:-1]):
-            skipped_memory += 1
             continue
         df = pd.read_csv(csv_path)
         df["family"] = rel[0]
         df["world"] = rel[1]
         df["history_verification"] = any(p.startswith("history-rounds-verification") for p in rel[3:-1])
+        memory_match = next((MEMORY_DIR.match(p) for p in rel[3:-1] if MEMORY_DIR.match(p)), None)
+        df["memory_batch"] = memory_match is not None
+        df["memory_phase"] = memory_match["phase"] if memory_match else ""
+        df["memory_time"] = memory_match["time"] if memory_match else ""
+        df["row_in_batch"] = range(len(df))  # runs are appended in the order they were played
+        if memory_match:
+            # memory_id is in the CSV unslugged; the directory name is only a fallback
+            ids = df["memory_id"] if "memory_id" in df else pd.Series(np.nan, index=df.index)
+            df["memory_id"] = ids.fillna(memory_match["id"]).astype(str)
         df["batch_dir"] = str(csv_path.parent)
         frames.append(df)
-    if skipped_memory:
-        print(f"Skipped {skipped_memory} cross-episode memory batch(es); they are not part of this analysis.")
     if not frames:
         raise FileNotFoundError(f"No run_results.csv found under {results_root}")
     runs = pd.concat(frames, ignore_index=True)
+    for col in ["memory_id", "memory_origin", "reflection_status"]:
+        runs[col] = runs[col].fillna("").astype(str) if col in runs else ""
+    for col in ["memory_version", "n_lessons"]:
+        if col not in runs:
+            runs[col] = np.nan
     # Path columns written by the runner are stale absolute paths; "api_calls" would also clash with the metric.
     runs = runs.drop(columns=["run_directory", "history", "prompt_history", "api_calls", "run_results",
                               "api_metrics"], errors="ignore")
@@ -279,10 +296,11 @@ def clean_runs(runs: pd.DataFrame) -> pd.DataFrame:
     runs.loc[affected, ["n_rounds", *API_METRICS]] = np.nan
 
     # Past rounds the model actually saw. Runs made before the ChatAgent history fix have no
-    # past_rounds_shown column: there, setting k >= 1 showed k-1 past rounds. Old history_rounds = 0
-    # runs (which showed all past rounds) were replaced by new runs in the merged verification batches
-    # (2A1L1G_cooperative, 4A3L4G_interdependent), so a 0 without the column means 0 past rounds.
-    legacy = runs["history_rounds"].map(lambda k: np.nan if pd.isna(k) else (0 if k == 0 else k - 1))
+    # past_rounds_shown column: there, setting k showed k-1 past rounds (main batches: 5 -> 4).
+    # The verification batches were renumbered on disk to the real count (old history-1 merged into
+    # history-0, history-k renamed history-(k-1)), so their history_rounds is used as is.
+    hist = runs["history_rounds"]
+    legacy = hist.where(runs["history_verification"], hist - 1)
     if "past_rounds_shown" in runs:
         runs["past_rounds"] = pd.to_numeric(runs["past_rounds_shown"], errors="coerce").fillna(legacy)
     else:
@@ -311,6 +329,7 @@ def clean_runs(runs: pd.DataFrame) -> pd.DataFrame:
 
 
 def data_quality(runs: pd.DataFrame) -> pd.DataFrame:
+    runs = runs[~runs.memory_batch]  # memory batches have their own table (memory/memory_data_quality.csv)
     g = runs.groupby(["family", "model", "history_verification"], sort=False)
     table = g.agg(
         rows=("run_id", "size"),
@@ -995,6 +1014,205 @@ def section_history(history: pd.DataFrame, out: Path, tests: list) -> pd.DataFra
 
 
 # --------------------------------------------------------------------------- #
+# Cross-episode memory
+# --------------------------------------------------------------------------- #
+
+MEMORY_ORIGIN_RANK = {"": 0, "rules-only": 1, "learned": 2}
+
+
+def memory_conditions(df: pd.DataFrame) -> list[str]:
+    """Memory ids ordered: no memory first, then rules-only, then learned, then by name."""
+    origin = df.groupby("memory_id").memory_origin.first()
+    return sorted(origin.index, key=lambda c: (MEMORY_ORIGIN_RANK.get(origin[c], 3), c))
+
+
+def memory_colors(df: pd.DataFrame) -> dict[str, str]:
+    origin = df.groupby("memory_id").memory_origin.first()
+    colors, i = {}, 0
+    for c in memory_conditions(df):
+        if origin[c] == "":
+            colors[c] = NO_MEMORY_COLOR
+        else:
+            colors[c] = SLOTS[i]
+            i += 1
+    return colors
+
+
+def memory_condition_label(df: pd.DataFrame, condition: str) -> str:
+    origin = df[df.memory_id == condition].memory_origin.iloc[0] or "no memory"
+    return condition if condition == origin else f"{condition} ({origin})"
+
+
+def memory_data_quality(runs: pd.DataFrame) -> pd.DataFrame:
+    mem = runs[runs.memory_batch]
+    if mem.empty:
+        return pd.DataFrame()
+    keys = ["memory_phase", "memory_id", "memory_origin", "model", "family"]
+    table = mem.groupby(keys, sort=False).agg(
+        rows=("run_id", "size"),
+        failed_server_error=("completed", lambda s: int((~s).sum())),
+        completed=("completed", "sum"),
+        worlds=("world", "nunique"),
+        configs=("config", "nunique"),
+        round_limits=("round_limit", lambda s: ", ".join(str(int(v)) for v in sorted(s.dropna().unique()))),
+        past_rounds=("past_rounds", lambda s: ", ".join(str(int(v)) for v in sorted(s.dropna().unique()))),
+        memory_versions=("memory_version", lambda s: "" if s.dropna().empty
+                         else f"{int(s.min())}–{int(s.max())}"),
+        n_lessons=("n_lessons", lambda s: "" if s.dropna().empty else f"{int(s.min())}–{int(s.max())}"),
+        reflections_completed=("reflection_status", lambda s: int(s.eq("completed").sum())),
+        reflections_failed=("reflection_status", lambda s: int(s.eq("failed").sum())),
+        reflections_skipped=("reflection_status", lambda s: int(s.eq("skipped").sum())),
+    ).reset_index()
+    table["_phase"] = table.memory_phase.map({"train": 0, "eval": 1})
+    table["_origin"] = table.memory_origin.map(lambda o: MEMORY_ORIGIN_RANK.get(o, 3))
+    table = table.sort_values(["_phase", "_origin", "memory_id"], kind="stable").drop(columns=["_phase", "_origin"])
+    return sort_frame(table)
+
+
+def memory_balance_warnings(ev: pd.DataFrame) -> list[str]:
+    """Conditions are only comparable if they were run on the same worlds and configurations."""
+    warnings = []
+    for (fam, m), g in ev.groupby(["family", "model"]):
+        cells = {c: set(zip(gc.world, gc.config)) for c, gc in g.groupby("memory_id")}
+        if len(set(map(frozenset, cells.values()))) > 1:
+            detail = ", ".join(f"{c}: {len(v)} cells" for c, v in cells.items())
+            warnings.append(f"{family_label(fam)} · {model_label(m)}: the memory conditions were not run on the same "
+                            f"worlds × configurations ({detail}).")
+    return warnings
+
+
+def section_memory_eval(ev: pd.DataFrame, out: Path, tests: list) -> pd.DataFrame:
+    """Frozen-memory evaluation: compare the memory conditions per family and model."""
+    if ev.empty:
+        return pd.DataFrame()
+    summary = summarise(with_pooled_config(ev), ["family", "model", "config", "memory_id"], MEMORY_METRICS)
+    summary.to_csv(out / "memory_eval_summary.csv", index=False)
+
+    for m in models_in(ev):
+        g = ev[ev.model == m]
+        conditions = memory_conditions(g)
+        colors = memory_colors(g)
+        families = families_in(g)
+        metrics = [mt for mt in MEMORY_METRICS if not (mt == "gems_collected" and g.n_gems.max() == 0)]
+        s = summary[(summary.model == m) & (summary.config == "All")]
+        fig, axes = facet_grid(len(metrics), ncols=3, width=max(4.2, 1.6 * len(families) * len(conditions) / 2),
+                               height=3.6)
+        for ax, metric in zip(axes, metrics):
+            lookup = make_lookup(s, "family", "memory_id", metric=metric)
+            grouped_bars(ax, families, [family_label(f) for f in families], conditions, colors, lookup,
+                         annotate_n=True, rotate=20 if len(families) > 1 else 0)
+            ax.set_title(METRICS[metric][0])
+            set_rate_axis(ax, metric)
+            if metric == "gems_collected":
+                ax.set_ylim(0, max(1, g.n_gems.max()) * 1.15)
+        handles = patches([(memory_condition_label(g, c), colors[c]) for c in conditions])
+        limits = ", ".join(str(int(v)) for v in sorted(g.round_limit.dropna().unique()))
+        finish(fig, out / f"memory_eval_{slug(m)}.png",
+               f"Does the lesson memory help? Frozen memory · {model_label(m)}", handles,
+               f"All configurations pooled. Mean with 95% CI, n = episodes. Round limit {limits}.")
+
+        for fam in families:
+            gf = g[g.family == fam]
+            present = [c for c in conditions if c in set(gf.memory_id)]
+            for a, b in combinations(present, 2):
+                for metric in metrics:
+                    r = two_group_test(gf.loc[gf.memory_id == a, metric], gf.loc[gf.memory_id == b, metric],
+                                       METRICS[metric][1])
+                    tests.append({"analysis": "memory evaluation", "family": fam, "model": m, "config": "All",
+                                  "metric": metric, "condition_a": a, "condition_b": b, **r})
+    return summary
+
+
+def section_memory_training(tr: pd.DataFrame, out: Path, tests: list) -> pd.DataFrame:
+    """Learning curves of the training batches, in the order the episodes were played."""
+    if tr.empty:
+        return pd.DataFrame()
+    rows = []
+    for (m, mid), g in tr.groupby(["model", "memory_id"], sort=False):
+        # memory_version is the version the run saw; ties (skipped or failed reflections) keep their play order.
+        g = g.sort_values(["memory_version", "memory_time", "row_in_batch"], kind="stable").reset_index(drop=True)
+        g["episode"] = np.arange(1, len(g) + 1)
+        rows.append(g[["model", "memory_id", "episode", "family", "world", "config", "memory_version", "n_lessons",
+                       "reflection_status", *MEMORY_METRICS]])
+        window = int(min(10, max(3, len(g) // 5)))
+        families = families_in(g)
+        fam_colors = {f: SLOTS[i % len(SLOTS)] for i, f in enumerate(families)}
+
+        fig, axes = facet_grid(3, ncols=3, width=4.6, height=3.4)
+        for ax, metric in zip(axes[:2], ["score_ratio", "success"]):
+            y = g[metric].astype(float)
+            for fam in families:
+                sel = g.family == fam
+                ax.scatter(g.episode[sel], y[sel], s=12, color=fam_colors[fam], alpha=0.6, linewidth=0, zorder=2)
+            ax.plot(g.episode, y.rolling(window, min_periods=1).mean(), color=POOLED_COLOR, linewidth=2, zorder=3)
+            ax.set_title(METRICS[metric][0])
+            ax.set_xlabel("Training episode (play order)")
+            set_rate_axis(ax, metric)
+        ax = axes[2]
+        ax.step(g.episode, g.n_lessons, where="post", color=POOLED_COLOR, linewidth=2)
+        ax.set_title("Lessons in the memory")
+        ax.set_xlabel("Training episode (play order)")
+        ax.set_ylim(0, max(1, g.n_lessons.max()) * 1.15)
+        handles = patches([(family_label(f), fam_colors[f]) for f in families])
+        handles.append(Line2D([0], [0], color=POOLED_COLOR, linewidth=2, label=f"rolling mean ({window})"))
+        finish(fig, out / f"memory_training_{slug(mid)}_{slug(m)}.png",
+               f"Training curve · memory {mid} · {model_label(m)}", handles,
+               "Points: episodes, coloured by world type. The play order also changes the map and the configuration, "
+               "so a trend is not caused by the memory alone.")
+
+        for metric in ["score_ratio", "success"]:
+            x = g[["episode", metric]].dropna().astype(float)
+            rho = p = np.nan
+            if x[metric].nunique() > 1:
+                rho, p = stats.spearmanr(x.episode, x[metric])
+            tests.append({"analysis": "memory training", "family": ", ".join(families), "model": m,
+                          "config": "All", "metric": metric, "condition_a": mid, "test": "Spearman rho (episode)",
+                          "statistic": rho, "p_value": p, "n_a": len(x)})
+    curves = pd.concat(rows, ignore_index=True)
+    curves.to_csv(out / "memory_training_episodes.csv", index=False)
+    return curves
+
+
+def memory_report_lines(mem_quality: pd.DataFrame, tests_df: pd.DataFrame, warnings: list[str]) -> list[str]:
+    lines = ["## Cross-episode memory", ""]
+    if mem_quality.empty:
+        return lines + ["_No memory batches found (run `tests_runs.py --memory-id ...`)._", ""]
+    lines += ["Memory batches (`memory-<id>-<train|eval>-<time>`) are analysed only here. Conditions are compared on "
+              "the **eval** batches, where the memory is frozen. They are never compared with the main batches, "
+              "which used older code and settings: the no-memory baseline is a `--memory-id none` batch.", "",
+              "### Coverage", "",
+              md_table(mem_quality.assign(model=mem_quality.model.map(model_label))), ""]
+    if warnings:
+        lines += ["**Unbalanced comparisons:**", "", *[f"- {w}" for w in warnings], ""]
+
+    ev = tests_df[tests_df.analysis == "memory evaluation"] if "analysis" in tests_df else pd.DataFrame()
+    lines += ["### Frozen-memory evaluation (all configurations pooled)", ""]
+    if ev.empty:
+        lines += ["_Fewer than two memory conditions on the same family and model: nothing to compare._", ""]
+    else:
+        cols = ["family", "model", "condition_a", "condition_b", "metric", "n_a", "n_b", "mean_a", "mean_b",
+                "difference_b_minus_a", "test", "p_value", "p_holm"]
+        ev = ev.assign(model=ev.model.map(model_label), n_a=ev.n_a.astype(int), n_b=ev.n_b.astype(int))
+        lines += [md_table(ev[cols], ".3f"), "",
+                  "`p_holm`: Holm correction across every memory-evaluation test of the same model. Figures: "
+                  "`memory/memory_eval_<model>.png`, numbers per configuration in `memory/memory_eval_summary.csv`.",
+                  ""]
+
+    tr = tests_df[tests_df.analysis == "memory training"] if "analysis" in tests_df else pd.DataFrame()
+    lines += ["### Training curves", ""]
+    if tr.empty:
+        lines += ["_No training batches._", ""]
+    else:
+        tt = tr[["condition_a", "model", "family", "metric", "n_a", "statistic", "p_value"]].rename(
+            columns={"condition_a": "memory_id", "n_a": "episodes", "statistic": "spearman_rho"})
+        lines += [md_table(tt.assign(model=tt.model.map(model_label)), ".3f"), "",
+                  "Spearman ρ between the play order and the outcome. The order also changes the map and the "
+                  "configuration, so this is descriptive only. Figures: `memory/memory_training_<id>_<model>.png`.",
+                  ""]
+    return lines
+
+
+# --------------------------------------------------------------------------- #
 # Report
 # --------------------------------------------------------------------------- #
 
@@ -1011,7 +1229,8 @@ def md_table(df: pd.DataFrame, floatfmt: str = ".2f") -> str:
     return "\n".join([header, sep, *body]) + "\n"
 
 
-def write_report(out: Path, quality, overall, tests_df, effects, best, history_tests, main) -> None:
+def write_report(out: Path, quality, overall, tests_df, effects, best, history_tests, main,
+                 memory_lines: list[str]) -> None:
     lines = [
         "# LLE experiment analysis",
         "",
@@ -1086,6 +1305,7 @@ def write_report(out: Path, quality, overall, tests_df, effects, best, history_t
             columns={"statistic": "spearman_rho", "p_value": "spearman_p", "n_a": "n"})
         lines += [md_table(ht.assign(model=ht.model.map(model_label)), ".3f"), ""]
 
+    lines += memory_lines
     lines += ["## Output files", "",
               "- `api_usage/`: API time, calls and tokens by configuration (+ CSV).",
               "- `lle_outcomes/`: outcome metrics by configuration, deaths vs gems, round-limit analyses, outcome breakdowns.",
@@ -1094,6 +1314,7 @@ def write_report(out: Path, quality, overall, tests_df, effects, best, history_t
               "- `history_rounds/`: effect of the number of history rounds.",
               "- `factor_effects/`: main effect of each option.",
               "- `per_world/`: per-world difficulty heatmaps.",
+              "- `memory/`: cross-episode memory (coverage, frozen-memory evaluation, training curves).",
               "- `stats/statistical_tests.csv`: every test, with Holm-adjusted p-values per analysis × model.",
               "- `data/runs_clean.csv`: one row per run after cleaning (input to everything above).", ""]
     (out / "report.md").write_text("\n".join(lines), encoding="utf-8")
@@ -1111,7 +1332,7 @@ def main() -> None:
 
     out = args.output.expanduser().resolve()
     dirs = {name: out / name for name in ["data", "api_usage", "lle_outcomes", "overall", "comparisons",
-                                          "history_rounds", "factor_effects", "per_world", "stats"]}
+                                          "history_rounds", "factor_effects", "per_world", "stats", "memory"]}
     for d in dirs.values():
         d.mkdir(parents=True, exist_ok=True)
 
@@ -1122,10 +1343,12 @@ def main() -> None:
     quality.to_csv(dirs["data"] / "data_quality.csv", index=False)
 
     completed = runs[runs.completed]
+    memory_runs = completed[completed.memory_batch]
+    completed = completed[~completed.memory_batch]
     main_runs = completed[~completed.history_verification]
     history = completed[completed.history_verification]
     print(f"{len(runs)} runs ({len(main_runs)} main, {len(history)} history verification, "
-          f"{int((~runs.completed).sum())} failed and excluded)")
+          f"{len(memory_runs)} memory, {int((~runs.completed).sum())} failed and excluded)")
 
     tests: list[dict] = []
     print("API usage ...")
@@ -1142,6 +1365,16 @@ def main() -> None:
     effects = section_factor_effects(main_runs, dirs["factor_effects"], tests)
     section_per_world(main_runs, dirs["per_world"])
     section_history(history, dirs["history_rounds"], tests)
+    print("Cross-episode memory ...")
+    mem_quality = memory_data_quality(runs)
+    if not mem_quality.empty:
+        mem_quality.to_csv(dirs["memory"] / "memory_data_quality.csv", index=False)
+    mem_eval = memory_runs[memory_runs.memory_phase == "eval"]
+    warnings = memory_balance_warnings(mem_eval)
+    for w in warnings:
+        print(f"  Warning: {w}")
+    section_memory_eval(mem_eval, dirs["memory"], tests)
+    section_memory_training(memory_runs[memory_runs.memory_phase == "train"], dirs["memory"], tests)
 
     tests_df = pd.DataFrame(tests)
     tests_df["p_holm"] = np.nan
@@ -1158,7 +1391,8 @@ def main() -> None:
         on=["family", "model"]))
     best_table["model"] = best_table.model.map(model_label)
     history_tests = tests_df[tests_df.analysis == "history rounds"]
-    write_report(out, quality, overall, tests_df, effects, best_table, history_tests, main_runs)
+    write_report(out, quality, overall, tests_df, effects, best_table, history_tests, main_runs,
+                 memory_report_lines(mem_quality, tests_df, warnings))
     print(f"Done. Report: {out / 'report.md'}")
 
 

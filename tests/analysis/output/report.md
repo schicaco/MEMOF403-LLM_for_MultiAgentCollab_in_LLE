@@ -1,6 +1,6 @@
 # LLE experiment analysis
 
-Generated 2026-12-22 19:11 by `tests/analysis/analyse_results.py`.
+Generated 2026-12-24 10:38 by `tests/analysis/analyse_results.py`.
 
 Configurations: **Act** = available actions shown, **CoT** = chain of thought, **Com** = communication, **Base** = none of them. Models are never pooled. Error bars and intervals are 95% CIs (t-interval for means, Wilson for rates).
 
@@ -12,13 +12,13 @@ Configurations: **Act** = available actions shown, **CoT** = chain of thought, *
 | 2A2L1G_independent | gpt-oss 120b | False | 320 | 0 | 320 | 10 | 15 | 5 | 4 | 0 | 0 | 0 |
 | 2A1L_cooperative | gpt-oss 120b | False | 320 | 1 | 319 | 10 | 30 | 5 | 4 | 0 | 0 | 0 |
 | 2A1L1G_cooperative | gpt-oss 20b | False | 416 | 3 | 413 | 10 | 20, 30 | 5 | 8 | 34 | 0 | 0 |
-| 2A1L1G_cooperative | gpt-oss 120b | True | 120 | 0 | 120 | 10 | 20 | 0, 1, 2, 3, 4, 5 | 1 | 0 | 0 | 0 |
+| 2A1L1G_cooperative | gpt-oss 120b | True | 140 | 0 | 140 | 10 | 20 | 0, 1, 2, 3, 4, 5 | 2 | 0 | 0 | 0 |
 | 2A1L1G_cooperative | gpt-oss 120b | False | 590 | 89 | 501 | 10 | 30 | 5 | 8 | 1 | 0 | 0 |
 | 2A1L1G_cooperative | deepseek-v4.1-flash | False | 160 | 0 | 160 | 10 | 20 | 5 | 2 | 0 | 0 | 4 |
 | 2A2L1G_interdependent | gpt-oss 20b | False | 160 | 0 | 160 | 10 | 20 | 5 | 2 | 13 | 0 | 0 |
 | 2A2L1G_interdependent | gpt-oss 120b | False | 160 | 0 | 160 | 10 | 20 | 5 | 2 | 0 | 0 | 0 |
 | 2A2L1G_interdependent | deepseek-v4.1-flash | False | 160 | 0 | 160 | 10 | 20 | 5 | 2 | 0 | 0 | 0 |
-| 4A3L4G_interdependent | gpt-oss 120b | True | 48 | 0 | 48 | 1 | 78 | 0, 1, 2, 3, 4, 5 | 4 | 1 | 0 | 0 |
+| 4A3L4G_interdependent | gpt-oss 120b | True | 48 | 0 | 48 | 1 | 78 | 0, 1, 2, 3, 4 | 8 | 0 | 0 | 0 |
 | 4A3L4G_interdependent | gpt-oss 120b | False | 61 | 0 | 61 | 1 | 78 | 5 | 8 | 1 | 0 | 0 |
 | 4A3L4G_interdependent | deepseek-v4.1-flash | False | 16 | 1 | 15 | 1 | 78 | 5 | 2 | 0 | 0 | 0 |
 
@@ -180,55 +180,105 @@ Only configurations Act+Com and Act+CoT+Com were run with 0–5 history rounds. 
 
 | family | model | config | metric | n | spearman_rho | spearman_p | kruskal_p |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | score_ratio | 60 | -0.077 | 0.594 | 0.963 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | success | 60 | -0.099 | 0.492 | 0.871 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | exit_rate | 60 | -0.099 | 0.492 | 0.871 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | death_rate | 60 |  |  |  |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | gems_collected | 60 | -0.217 | 0.131 | 0.684 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | hit_round_limit | 60 | 0.032 | 0.824 | 0.985 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | mean_prompt_eval_count | 60 | 0.980 | 0.000 | 0.000 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | total_duration_min | 60 | -0.135 | 0.349 | 0.421 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | score_ratio | 60 | 0.074 | 0.609 | 0.857 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | success | 60 | 0.132 | 0.359 | 0.711 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | exit_rate | 60 | 0.068 | 0.637 | 0.744 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | death_rate | 60 | 0.119 | 0.410 | 0.684 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | gems_collected | 60 | -0.072 | 0.618 | 0.540 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | hit_round_limit | 60 | -0.185 | 0.198 | 0.652 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | mean_prompt_eval_count | 60 | 0.923 | 0.000 | 0.000 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | total_duration_min | 60 | -0.189 | 0.188 | 0.743 |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | score_ratio | 120 | 0.004 | 0.971 | 0.874 |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | success | 120 | 0.017 | 0.870 | 0.870 |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | exit_rate | 120 | -0.009 | 0.931 | 0.790 |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | death_rate | 120 | 0.083 | 0.412 | 0.692 |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | gems_collected | 120 | -0.144 | 0.152 | 0.621 |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | hit_round_limit | 120 | -0.079 | 0.436 | 0.928 |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | mean_prompt_eval_count | 120 | 0.951 | 0.000 | 0.000 |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | total_duration_min | 120 | -0.174 | 0.083 | 0.361 |
-| 4A3L4G_interdependent | gpt-oss 120b | Act+Com | score_ratio | 24 | -0.315 | 0.176 | 0.086 |
-| 4A3L4G_interdependent | gpt-oss 120b | Act+Com | success | 24 | -0.154 | 0.516 | 0.347 |
-| 4A3L4G_interdependent | gpt-oss 120b | Act+Com | exit_rate | 24 | -0.293 | 0.210 | 0.158 |
-| 4A3L4G_interdependent | gpt-oss 120b | Act+Com | death_rate | 24 | 0.217 | 0.359 | 0.385 |
-| 4A3L4G_interdependent | gpt-oss 120b | Act+Com | gems_collected | 24 | -0.397 | 0.083 | 0.085 |
-| 4A3L4G_interdependent | gpt-oss 120b | Act+Com | hit_round_limit | 24 | -0.198 | 0.403 | 0.331 |
-| 4A3L4G_interdependent | gpt-oss 120b | Act+Com | mean_prompt_eval_count | 24 | 0.975 | 0.000 | 0.000 |
-| 4A3L4G_interdependent | gpt-oss 120b | Act+Com | total_duration_min | 24 | -0.153 | 0.519 | 0.574 |
-| 4A3L4G_interdependent | gpt-oss 120b | Act+CoT+Com | score_ratio | 24 | 0.401 | 0.080 | 0.345 |
-| 4A3L4G_interdependent | gpt-oss 120b | Act+CoT+Com | success | 24 | -0.162 | 0.494 | 0.524 |
-| 4A3L4G_interdependent | gpt-oss 120b | Act+CoT+Com | exit_rate | 24 | 0.114 | 0.633 | 0.614 |
-| 4A3L4G_interdependent | gpt-oss 120b | Act+CoT+Com | death_rate | 24 | -0.231 | 0.327 | 0.905 |
-| 4A3L4G_interdependent | gpt-oss 120b | Act+CoT+Com | gems_collected | 24 | 0.415 | 0.069 | 0.288 |
-| 4A3L4G_interdependent | gpt-oss 120b | Act+CoT+Com | hit_round_limit | 24 | 0.231 | 0.326 | 0.402 |
-| 4A3L4G_interdependent | gpt-oss 120b | Act+CoT+Com | mean_prompt_eval_count | 23 | 0.981 | 0.000 | 0.001 |
-| 4A3L4G_interdependent | gpt-oss 120b | Act+CoT+Com | total_duration_min | 23 | 0.368 | 0.111 | 0.315 |
-| 4A3L4G_interdependent | gpt-oss 120b | All configs | score_ratio | 48 | -0.010 | 0.951 | 0.880 |
-| 4A3L4G_interdependent | gpt-oss 120b | All configs | success | 48 | -0.140 | 0.390 | 0.491 |
-| 4A3L4G_interdependent | gpt-oss 120b | All configs | exit_rate | 48 | -0.103 | 0.528 | 0.898 |
-| 4A3L4G_interdependent | gpt-oss 120b | All configs | death_rate | 48 | -0.014 | 0.930 | 0.656 |
-| 4A3L4G_interdependent | gpt-oss 120b | All configs | gems_collected | 48 | -0.009 | 0.954 | 0.964 |
-| 4A3L4G_interdependent | gpt-oss 120b | All configs | hit_round_limit | 48 | 0.042 | 0.795 | 0.364 |
-| 4A3L4G_interdependent | gpt-oss 120b | All configs | mean_prompt_eval_count | 47 | 0.979 | 0.000 | 0.000 |
-| 4A3L4G_interdependent | gpt-oss 120b | All configs | total_duration_min | 47 | 0.077 | 0.639 | 0.996 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | score_ratio | 70 | -0.327 | 0.006 | 0.134 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | success | 70 | -0.338 | 0.004 | 0.073 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | exit_rate | 70 | -0.383 | 0.001 | 0.034 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | death_rate | 70 | 0.260 | 0.030 | 0.032 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | gems_collected | 70 | -0.214 | 0.076 | 0.532 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | hit_round_limit | 70 | 0.205 | 0.089 | 0.328 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | mean_prompt_eval_count | 70 | 0.976 | 0.000 | 0.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | total_duration_min | 70 | 0.065 | 0.595 | 0.418 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | score_ratio | 70 | 0.154 | 0.205 | 0.684 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | success | 70 | 0.220 | 0.068 | 0.300 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | exit_rate | 70 | 0.196 | 0.104 | 0.341 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | death_rate | 70 | -0.084 | 0.490 | 0.832 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | gems_collected | 70 | -0.047 | 0.702 | 0.818 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | hit_round_limit | 70 | -0.152 | 0.210 | 0.689 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | mean_prompt_eval_count | 70 | 0.958 | 0.000 | 0.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | total_duration_min | 70 | -0.127 | 0.296 | 0.577 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | score_ratio | 140 | -0.085 | 0.320 | 0.742 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | success | 140 | -0.074 | 0.384 | 0.806 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | exit_rate | 140 | -0.099 | 0.244 | 0.628 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | death_rate | 140 | 0.050 | 0.561 | 0.837 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | gems_collected | 140 | -0.124 | 0.144 | 0.600 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | hit_round_limit | 140 | 0.031 | 0.716 | 0.978 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | mean_prompt_eval_count | 140 | 0.967 | 0.000 | 0.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | total_duration_min | 140 | -0.043 | 0.613 | 0.372 |
+| 4A3L4G_interdependent | gpt-oss 120b | Act+Com | score_ratio | 24 | -0.174 | 0.417 | 0.107 |
+| 4A3L4G_interdependent | gpt-oss 120b | Act+Com | success | 24 | 0.029 | 0.895 | 0.134 |
+| 4A3L4G_interdependent | gpt-oss 120b | Act+Com | exit_rate | 24 | -0.119 | 0.580 | 0.133 |
+| 4A3L4G_interdependent | gpt-oss 120b | Act+Com | death_rate | 24 | 0.050 | 0.818 | 0.690 |
+| 4A3L4G_interdependent | gpt-oss 120b | Act+Com | gems_collected | 24 | -0.286 | 0.175 | 0.154 |
+| 4A3L4G_interdependent | gpt-oss 120b | Act+Com | hit_round_limit | 24 | -0.232 | 0.274 | 0.299 |
+| 4A3L4G_interdependent | gpt-oss 120b | Act+Com | mean_prompt_eval_count | 24 | 0.969 | 0.000 | 0.000 |
+| 4A3L4G_interdependent | gpt-oss 120b | Act+Com | total_duration_min | 24 | -0.072 | 0.740 | 0.597 |
+| 4A3L4G_interdependent | gpt-oss 120b | Act+CoT+Com | score_ratio | 24 | 0.414 | 0.044 | 0.193 |
+| 4A3L4G_interdependent | gpt-oss 120b | Act+CoT+Com | success | 24 | -0.062 | 0.774 | 0.287 |
+| 4A3L4G_interdependent | gpt-oss 120b | Act+CoT+Com | exit_rate | 24 | 0.141 | 0.511 | 0.435 |
+| 4A3L4G_interdependent | gpt-oss 120b | Act+CoT+Com | death_rate | 24 | -0.200 | 0.348 | 0.814 |
+| 4A3L4G_interdependent | gpt-oss 120b | Act+CoT+Com | gems_collected | 24 | 0.420 | 0.041 | 0.172 |
+| 4A3L4G_interdependent | gpt-oss 120b | Act+CoT+Com | hit_round_limit | 24 | 0.191 | 0.372 | 0.511 |
+| 4A3L4G_interdependent | gpt-oss 120b | Act+CoT+Com | mean_prompt_eval_count | 24 | 0.973 | 0.000 | 0.000 |
+| 4A3L4G_interdependent | gpt-oss 120b | Act+CoT+Com | total_duration_min | 24 | 0.479 | 0.018 | 0.096 |
+| 4A3L4G_interdependent | gpt-oss 120b | All configs | score_ratio | 48 | 0.089 | 0.549 | 0.736 |
+| 4A3L4G_interdependent | gpt-oss 120b | All configs | success | 48 | 0.000 | 1.000 | 0.183 |
+| 4A3L4G_interdependent | gpt-oss 120b | All configs | exit_rate | 48 | 0.002 | 0.992 | 0.894 |
+| 4A3L4G_interdependent | gpt-oss 120b | All configs | death_rate | 48 | -0.078 | 0.598 | 0.714 |
+| 4A3L4G_interdependent | gpt-oss 120b | All configs | gems_collected | 48 | 0.061 | 0.682 | 0.962 |
+| 4A3L4G_interdependent | gpt-oss 120b | All configs | hit_round_limit | 48 | 0.000 | 1.000 | 0.356 |
+| 4A3L4G_interdependent | gpt-oss 120b | All configs | mean_prompt_eval_count | 48 | 0.971 | 0.000 | 0.000 |
+| 4A3L4G_interdependent | gpt-oss 120b | All configs | total_duration_min | 48 | 0.184 | 0.212 | 0.772 |
 
+
+## Cross-episode memory
+
+Memory batches (`memory-<id>-<train|eval>-<time>`) are analysed only here. Conditions are compared on the **eval** batches, where the memory is frozen. They are never compared with the main batches, which used older code and settings: the no-memory baseline is a `--memory-id none` batch.
+
+### Coverage
+
+| memory_phase | memory_id | memory_origin | model | family | rows | failed_server_error | completed | worlds | configs | round_limits | past_rounds | memory_versions | n_lessons | reflections_completed | reflections_failed | reflections_skipped |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| train | learned | learned | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 0–18 | 0–12 | 19 | 0 | 1 |
+| eval | none |  | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 |  | 0–0 | 0 | 0 | 0 |
+| eval | rules-only | rules-only | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 0–0 | 12–12 | 0 | 0 | 0 |
+| eval | learned | learned | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 19–19 | 12–12 | 0 | 0 | 0 |
+
+
+### Frozen-memory evaluation (all configurations pooled)
+
+| family | model | condition_a | condition_b | metric | n_a | n_b | mean_a | mean_b | difference_b_minus_a | test | p_value | p_holm |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2A1L1G_cooperative | gpt-oss 120b | none | rules-only | score_ratio | 20 | 20 | 0.487 | 0.537 | 0.050 | Mann-Whitney U | 0.784 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | rules-only | success | 20 | 20 | 0.200 | 0.250 | 0.050 | Fisher exact | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | rules-only | exit_rate | 20 | 20 | 0.550 | 0.625 | 0.075 | Mann-Whitney U | 0.395 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | rules-only | death_rate | 20 | 20 | 0.025 | 0.000 | -0.025 | Mann-Whitney U | 0.342 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | rules-only | gems_collected | 20 | 20 | 0.900 | 0.750 | -0.150 | Mann-Whitney U | 0.225 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | rules-only | hit_round_limit | 20 | 20 | 0.700 | 0.750 | 0.050 | Fisher exact | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned | score_ratio | 20 | 20 | 0.487 | 0.662 | 0.175 | Mann-Whitney U | 0.092 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned | success | 20 | 20 | 0.200 | 0.700 | 0.500 | Fisher exact | 0.004 | 0.058 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned | exit_rate | 20 | 20 | 0.550 | 0.750 | 0.200 | Mann-Whitney U | 0.030 | 0.424 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned | death_rate | 20 | 20 | 0.025 | 0.025 | 0.000 | Mann-Whitney U | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned | gems_collected | 20 | 20 | 0.900 | 0.700 | -0.200 | Mann-Whitney U | 0.123 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned | hit_round_limit | 20 | 20 | 0.700 | 0.100 | -0.600 | Fisher exact | 0.000 | 0.004 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | score_ratio | 20 | 20 | 0.537 | 0.662 | 0.125 | Mann-Whitney U | 0.194 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | success | 20 | 20 | 0.250 | 0.700 | 0.450 | Fisher exact | 0.010 | 0.156 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | exit_rate | 20 | 20 | 0.625 | 0.750 | 0.125 | Mann-Whitney U | 0.075 | 0.971 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | death_rate | 20 | 20 | 0.000 | 0.025 | 0.025 | Mann-Whitney U | 0.342 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | gems_collected | 20 | 20 | 0.750 | 0.700 | -0.050 | Mann-Whitney U | 0.740 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | hit_round_limit | 20 | 20 | 0.750 | 0.100 | -0.650 | Fisher exact | 0.000 | 0.001 |
+
+
+`p_holm`: Holm correction across every memory-evaluation test of the same model. Figures: `memory/memory_eval_<model>.png`, numbers per configuration in `memory/memory_eval_summary.csv`.
+
+### Training curves
+
+| memory_id | model | family | metric | episodes | spearman_rho | p_value |
+| --- | --- | --- | --- | --- | --- | --- |
+| learned | gpt-oss 120b | 2A1L1G_cooperative | score_ratio | 20 | 0.248 | 0.291 |
+| learned | gpt-oss 120b | 2A1L1G_cooperative | success | 20 | 0.195 | 0.410 |
+
+
+Spearman ρ between the play order and the outcome. The order also changes the map and the configuration, so this is descriptive only. Figures: `memory/memory_training_<id>_<model>.png`.
 
 ## Output files
 
@@ -239,5 +289,6 @@ Only configurations Act+Com and Act+CoT+Com were run with 0–5 history rounds. 
 - `history_rounds/`: effect of the number of history rounds.
 - `factor_effects/`: main effect of each option.
 - `per_world/`: per-world difficulty heatmaps.
+- `memory/`: cross-episode memory (coverage, frozen-memory evaluation, training curves).
 - `stats/statistical_tests.csv`: every test, with Holm-adjusted p-values per analysis × model.
 - `data/runs_clean.csv`: one row per run after cleaning (input to everything above).

@@ -1,0 +1,5 @@
+memory_phase,memory_id,memory_origin,model,family,rows,failed_server_error,completed,worlds,configs,round_limits,past_rounds,memory_versions,n_lessons,reflections_completed,reflections_failed,reflections_skipped
+train,learned,learned,gpt-oss:120b-cloud,2A1L1G_cooperative,20,0,20,5,1,20,5,0–18,0–12,19,0,1
+eval,none,,gpt-oss:120b-cloud,2A1L1G_cooperative,20,0,20,5,1,20,5,,0–0,0,0,0
+eval,rules-only,rules-only,gpt-oss:120b-cloud,2A1L1G_cooperative,20,0,20,5,1,20,5,0–0,12–12,0,0,0
+eval,learned,learned,gpt-oss:120b-cloud,2A1L1G_cooperative,20,0,20,5,1,20,5,19–19,12–12,0,0,0

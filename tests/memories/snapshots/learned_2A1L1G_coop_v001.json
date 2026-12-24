@@ -1,0 +1,24 @@
+{
+  "origin": "learned",
+  "version": 1,
+  "next_id": 3,
+  "max_lessons": 15,
+  "lessons": [
+    {
+      "id": 1,
+      "text": "Before moving, check if a teammate can step onto a laser of its own color to block the beam and open a safe path for you.",
+      "support": 1,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "When a laser row seems to block all routes, discuss alternative crossing strategies rather than assuming the path is impossible.",
+      "support": 1,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01"
+      ]
+    }
+  ]
+}
