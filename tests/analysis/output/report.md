@@ -1,6 +1,6 @@
 # LLE experiment analysis
 
-Generated 2026-12-24 10:38 by `tests/analysis/analyse_results.py`.
+Generated 2026-12-24 17:11 by `tests/analysis/analyse_results.py`.
 
 Configurations: **Act** = available actions shown, **CoT** = chain of thought, **Com** = communication, **Base** = none of them. Models are never pooled. Error bars and intervals are 95% CIs (t-interval for means, Wilson for rates).
 
@@ -239,12 +239,16 @@ Memory batches (`memory-<id>-<train|eval>-<time>`) are analysed only here. Condi
 | memory_phase | memory_id | memory_origin | model | family | rows | failed_server_error | completed | worlds | configs | round_limits | past_rounds | memory_versions | n_lessons | reflections_completed | reflections_failed | reflections_skipped |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | train | learned | learned | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 0–18 | 0–12 | 19 | 0 | 1 |
+| train | learned-coop-all | learned | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 19–38 | 12–15 | 20 | 0 | 0 |
 | eval | none |  | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 |  | 0–0 | 0 | 0 | 0 |
 | eval | rules-only | rules-only | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 0–0 | 12–12 | 0 | 0 | 0 |
 | eval | learned | learned | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 19–19 | 12–12 | 0 | 0 | 0 |
+| eval | none |  | gpt-oss 120b | 2A2L1G_interdependent | 40 | 1 | 39 | 10 | 1 | 20 | 2 |  | 0–0 | 0 | 0 | 0 |
+| eval | rules-only-coop-all | rules-only | gpt-oss 120b | 2A2L1G_interdependent | 40 | 0 | 40 | 10 | 1 | 20 | 2 | 0–0 | 15–15 | 0 | 0 | 0 |
+| eval | learned-coop-all | learned | gpt-oss 120b | 2A2L1G_interdependent | 40 | 0 | 40 | 10 | 1 | 20 | 5 | 39–39 | 15–15 | 0 | 0 | 0 |
 
 
-### Frozen-memory evaluation (all configurations pooled)
+### Frozen-memory evaluation (Configuration: Act+Com)
 
 | family | model | condition_a | condition_b | metric | n_a | n_b | mean_a | mean_b | difference_b_minus_a | test | p_value | p_holm |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -255,17 +259,35 @@ Memory batches (`memory-<id>-<train|eval>-<time>`) are analysed only here. Condi
 | 2A1L1G_cooperative | gpt-oss 120b | none | rules-only | gems_collected | 20 | 20 | 0.900 | 0.750 | -0.150 | Mann-Whitney U | 0.225 | 1.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | none | rules-only | hit_round_limit | 20 | 20 | 0.700 | 0.750 | 0.050 | Fisher exact | 1.000 | 1.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | none | learned | score_ratio | 20 | 20 | 0.487 | 0.662 | 0.175 | Mann-Whitney U | 0.092 | 1.000 |
-| 2A1L1G_cooperative | gpt-oss 120b | none | learned | success | 20 | 20 | 0.200 | 0.700 | 0.500 | Fisher exact | 0.004 | 0.058 |
-| 2A1L1G_cooperative | gpt-oss 120b | none | learned | exit_rate | 20 | 20 | 0.550 | 0.750 | 0.200 | Mann-Whitney U | 0.030 | 0.424 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned | success | 20 | 20 | 0.200 | 0.700 | 0.500 | Fisher exact | 0.004 | 0.124 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned | exit_rate | 20 | 20 | 0.550 | 0.750 | 0.200 | Mann-Whitney U | 0.030 | 0.938 |
 | 2A1L1G_cooperative | gpt-oss 120b | none | learned | death_rate | 20 | 20 | 0.025 | 0.025 | 0.000 | Mann-Whitney U | 1.000 | 1.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | none | learned | gems_collected | 20 | 20 | 0.900 | 0.700 | -0.200 | Mann-Whitney U | 0.123 | 1.000 |
-| 2A1L1G_cooperative | gpt-oss 120b | none | learned | hit_round_limit | 20 | 20 | 0.700 | 0.100 | -0.600 | Fisher exact | 0.000 | 0.004 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned | hit_round_limit | 20 | 20 | 0.700 | 0.100 | -0.600 | Fisher exact | 0.000 | 0.009 |
 | 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | score_ratio | 20 | 20 | 0.537 | 0.662 | 0.125 | Mann-Whitney U | 0.194 | 1.000 |
-| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | success | 20 | 20 | 0.250 | 0.700 | 0.450 | Fisher exact | 0.010 | 0.156 |
-| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | exit_rate | 20 | 20 | 0.625 | 0.750 | 0.125 | Mann-Whitney U | 0.075 | 0.971 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | success | 20 | 20 | 0.250 | 0.700 | 0.450 | Fisher exact | 0.010 | 0.343 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | exit_rate | 20 | 20 | 0.625 | 0.750 | 0.125 | Mann-Whitney U | 0.075 | 1.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | death_rate | 20 | 20 | 0.000 | 0.025 | 0.025 | Mann-Whitney U | 0.342 | 1.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | gems_collected | 20 | 20 | 0.750 | 0.700 | -0.050 | Mann-Whitney U | 0.740 | 1.000 |
-| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | hit_round_limit | 20 | 20 | 0.750 | 0.100 | -0.650 | Fisher exact | 0.000 | 0.001 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | hit_round_limit | 20 | 20 | 0.750 | 0.100 | -0.650 | Fisher exact | 0.000 | 0.002 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | rules-only-coop-all | score_ratio | 39 | 40 | 0.455 | 0.500 | 0.045 | Mann-Whitney U | 0.642 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | rules-only-coop-all | success | 39 | 40 | 0.282 | 0.300 | 0.018 | Fisher exact | 1.000 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | rules-only-coop-all | exit_rate | 39 | 40 | 0.551 | 0.625 | 0.074 | Mann-Whitney U | 0.349 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | rules-only-coop-all | death_rate | 39 | 40 | 0.026 | 0.000 | -0.026 | Mann-Whitney U | 0.155 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | rules-only-coop-all | gems_collected | 39 | 40 | 0.821 | 0.850 | 0.029 | Mann-Whitney U | 0.731 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | rules-only-coop-all | hit_round_limit | 39 | 40 | 0.641 | 0.675 | 0.034 | Fisher exact | 0.815 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | score_ratio | 39 | 40 | 0.455 | 0.600 | 0.145 | Mann-Whitney U | 0.057 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | success | 39 | 40 | 0.282 | 0.525 | 0.243 | Fisher exact | 0.039 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | exit_rate | 39 | 40 | 0.551 | 0.713 | 0.161 | Mann-Whitney U | 0.032 | 0.973 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | death_rate | 39 | 40 | 0.026 | 0.000 | -0.026 | Mann-Whitney U | 0.155 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | gems_collected | 39 | 40 | 0.821 | 0.825 | 0.004 | Mann-Whitney U | 0.965 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | hit_round_limit | 39 | 40 | 0.641 | 0.400 | -0.241 | Fisher exact | 0.043 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | score_ratio | 40 | 40 | 0.500 | 0.600 | 0.100 | Mann-Whitney U | 0.148 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | success | 40 | 40 | 0.300 | 0.525 | 0.225 | Fisher exact | 0.069 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | exit_rate | 40 | 40 | 0.625 | 0.713 | 0.088 | Mann-Whitney U | 0.124 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | death_rate | 40 | 40 | 0.000 | 0.000 | 0.000 | Mann-Whitney U | 1.000 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | gems_collected | 40 | 40 | 0.850 | 0.825 | -0.025 | Mann-Whitney U | 0.769 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | hit_round_limit | 40 | 40 | 0.675 | 0.400 | -0.275 | Fisher exact | 0.024 | 0.778 |
 
 
 `p_holm`: Holm correction across every memory-evaluation test of the same model. Figures: `memory/memory_eval_<model>.png`, numbers per configuration in `memory/memory_eval_summary.csv`.
@@ -276,6 +298,8 @@ Memory batches (`memory-<id>-<train|eval>-<time>`) are analysed only here. Condi
 | --- | --- | --- | --- | --- | --- | --- |
 | learned | gpt-oss 120b | 2A1L1G_cooperative | score_ratio | 20 | 0.248 | 0.291 |
 | learned | gpt-oss 120b | 2A1L1G_cooperative | success | 20 | 0.195 | 0.410 |
+| learned-coop-all | gpt-oss 120b | 2A1L1G_cooperative | score_ratio | 20 | -0.466 | 0.038 |
+| learned-coop-all | gpt-oss 120b | 2A1L1G_cooperative | success | 20 | 0.020 | 0.934 |
 
 
 Spearman ρ between the play order and the outcome. The order also changes the map and the configuration, so this is descriptive only. Figures: `memory/memory_training_<id>_<model>.png`.

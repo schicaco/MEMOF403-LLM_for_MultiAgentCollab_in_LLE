@@ -1109,7 +1109,7 @@ def section_memory_eval(ev: pd.DataFrame, out: Path, tests: list) -> pd.DataFram
         limits = ", ".join(str(int(v)) for v in sorted(g.round_limit.dropna().unique()))
         finish(fig, out / f"memory_eval_{slug(m)}.png",
                f"Does the lesson memory help? Frozen memory · {model_label(m)}", handles,
-               f"All configurations pooled. Mean with 95% CI, n = episodes. Round limit {limits}.")
+               f"{configs_text(g.config)}. Mean with 95% CI, n = episodes. Round limit {limits}.")
 
         for fam in families:
             gf = g[g.family == fam]
@@ -1173,7 +1173,16 @@ def section_memory_training(tr: pd.DataFrame, out: Path, tests: list) -> pd.Data
     return curves
 
 
-def memory_report_lines(mem_quality: pd.DataFrame, tests_df: pd.DataFrame, warnings: list[str]) -> list[str]:
+def configs_text(config: pd.Series) -> str:
+    """'Configuration: Act+Com' when one configuration is present, else the list of pooled ones."""
+    configs = [c for c in CONFIG_LABELS if c in set(config)]
+    if len(configs) == 1:
+        return f"Configuration: {configs[0]}"
+    return f"Configurations pooled: {', '.join(configs)}"
+
+
+def memory_report_lines(mem_quality: pd.DataFrame, tests_df: pd.DataFrame, warnings: list[str],
+                        eval_config: pd.Series) -> list[str]:
     lines = ["## Cross-episode memory", ""]
     if mem_quality.empty:
         return lines + ["_No memory batches found (run `tests_runs.py --memory-id ...`)._", ""]
@@ -1186,7 +1195,8 @@ def memory_report_lines(mem_quality: pd.DataFrame, tests_df: pd.DataFrame, warni
         lines += ["**Unbalanced comparisons:**", "", *[f"- {w}" for w in warnings], ""]
 
     ev = tests_df[tests_df.analysis == "memory evaluation"] if "analysis" in tests_df else pd.DataFrame()
-    lines += ["### Frozen-memory evaluation (all configurations pooled)", ""]
+    heading = f" ({configs_text(eval_config)})" if not eval_config.empty else ""
+    lines += [f"### Frozen-memory evaluation{heading}", ""]
     if ev.empty:
         lines += ["_Fewer than two memory conditions on the same family and model: nothing to compare._", ""]
     else:
@@ -1392,7 +1402,7 @@ def main() -> None:
     best_table["model"] = best_table.model.map(model_label)
     history_tests = tests_df[tests_df.analysis == "history rounds"]
     write_report(out, quality, overall, tests_df, effects, best_table, history_tests, main_runs,
-                 memory_report_lines(mem_quality, tests_df, warnings))
+                 memory_report_lines(mem_quality, tests_df, warnings, mem_eval.config))
     print(f"Done. Report: {out / 'report.md'}")
 
 

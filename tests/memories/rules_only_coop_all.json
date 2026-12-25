@@ -1,0 +1,128 @@
+{
+  "origin": "rules-only",
+  "version": 0,
+  "next_id": 16,
+  "max_lessons": 15,
+  "lessons": [
+    {
+      "id": 1,
+      "text": "Before each move, verify that the intended destination is not a laser beam of another color.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "Always announce your planned direction to the team at the start of the round.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 3,
+      "text": "If you are on a beam of your own color, consider staying to block that beam for teammates.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 4,
+      "text": "Coordinate with teammates to ensure at least one player reaches each exit before the final round.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 5,
+      "text": "When a teammate signals they are near an exit, avoid moving onto the same tile to prevent blocking.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 6,
+      "text": "If a laser source could fire into your path, wait for a teammate to block the beam before proceeding.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 7,
+      "text": "Share any discovered safe corridors that are free of opposing laser beams with the team each round.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 8,
+      "text": "Before stepping onto a new tile, confirm that no other player plans to occupy it in the same round.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 9,
+      "text": "Prioritize moving players who are farthest from any exit toward safe zones to balance the team.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 10,
+      "text": "If you notice a teammate is stuck behind a laser, offer to stand on your own beam to create a safe passage.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 11,
+      "text": "Keep track of how many players are still alive and adjust your strategy to maximize exits before any loss.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 12,
+      "text": "When an exit becomes reachable, signal the team so others can avoid blocking the path.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 13,
+      "text": "Avoid moving into a cell adjacent to a laser source unless you can immediately block the beam.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 14,
+      "text": "If you are the only player left, aim for the nearest exit while ensuring you do not cross another color's beam.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    },
+    {
+      "id": 15,
+      "text": "Regularly confirm that all teammates have received and understood the latest movement plans.",
+      "support": 1,
+      "sources": [
+        "ADD:rules-only"
+      ]
+    }
+  ]
+}

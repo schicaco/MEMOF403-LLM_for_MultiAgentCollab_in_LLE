@@ -20,7 +20,7 @@ from src.memory import MAX_OPS, Coach, LessonMemory
 # Default parameters for the test runs
 N_RUNS = 4
 LIMIT_ROUNDS = 20
-HISTORY_ROUNDS = 5
+HISTORY_ROUNDS = 2
 
 # LLM model 
 DEFAULT_MODEL = "gpt-oss:120b-cloud"

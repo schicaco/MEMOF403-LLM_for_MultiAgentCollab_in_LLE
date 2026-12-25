@@ -1,0 +1,219 @@
+{
+  "origin": "learned",
+  "version": 36,
+  "next_id": 24,
+  "max_lessons": 15,
+  "lessons": [
+    {
+      "id": 1,
+      "text": "Before moving, check if a teammate can step onto a laser of its own color to block the beam and open a safe path for you.",
+      "support": 17,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world2/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world2/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world3/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world4/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world4/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world4/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world4/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world5/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world5/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world5/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world6/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world7/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world8/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world8/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "When a laser row seems to block all routes, discuss alternative crossing strategies rather than assuming the path is impossible.",
+      "support": 22,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world2/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world2/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world3/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world3/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world3/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world4/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world4/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world4/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world4/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world5/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world5/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world7/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world8/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world9/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01"
+      ]
+    },
+    {
+      "id": 4,
+      "text": "When multiple exits are available, agree on which player will use which exit to avoid two players trying to occupy the same exit tile.",
+      "support": 19,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world2/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world2/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world3/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world3/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world4/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world4/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world5/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world5/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world5/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world5/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world6/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world6/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world6/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world6/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world7/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world8/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01"
+      ]
+    },
+    {
+      "id": 6,
+      "text": "When a teammate has secured a laser block, move through the cleared path in the next round instead of staying idle.",
+      "support": 11,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world2/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world2/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world2/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world4/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world5/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world5/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world5/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world5/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world7/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04"
+      ]
+    },
+    {
+      "id": 8,
+      "text": "If you are the only player who can block a dangerous laser, stay on the blocking cell until your teammate has safely crossed, then move away.",
+      "support": 5,
+      "sources": [
+        "ADD:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world2/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world4/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world7/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world8/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03"
+      ]
+    },
+    {
+      "id": 9,
+      "text": "When you have a clear, safe path to an exit, move each round without waiting for further confirmation, pausing only if a teammate’s current position blocks your next cell.",
+      "support": 5,
+      "sources": [
+        "ADD:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world2/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "EDIT:world3/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world4/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world6/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world6/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03"
+      ]
+    },
+    {
+      "id": 11,
+      "text": "Before leaving a cell that blocks a laser, announce when you will move off and wait for teammates to confirm they have safely crossed the now‑exposed beam.",
+      "support": 2,
+      "sources": [
+        "ADD:world1/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "EDIT:world3/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "EDIT:world7/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "EDIT:world8/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world8/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04"
+      ]
+    },
+    {
+      "id": 12,
+      "text": "If a diamond can be reached safely without crossing an active enemy laser, ensure a teammate collects it before any player moves onto an exit tile, even if it delays exiting.",
+      "support": 8,
+      "sources": [
+        "ADD:world2/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "EDIT:world2/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world3/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world4/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world4/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "EDIT:world5/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world6/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world6/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03",
+        "AGREE:world6/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04",
+        "AGREE:world8/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01"
+      ]
+    },
+    {
+      "id": 14,
+      "text": "After a laser block is removed, verify that no teammate needs to traverse the re‑activated beam cells before proceeding.",
+      "support": 1,
+      "sources": [
+        "ADD:world3/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02"
+      ]
+    },
+    {
+      "id": 15,
+      "text": "If you are safe on a goal tile and have no blocking role, move toward an exit in the next round instead of remaining idle.",
+      "support": 1,
+      "sources": [
+        "ADD:world4/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "EDIT:world7/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "EDIT:world7/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02"
+      ]
+    },
+    {
+      "id": 17,
+      "text": "After a teammate says they will block a laser, wait for their confirmation that they are now on the blocking cell before you move across the formerly dangerous beam.",
+      "support": 2,
+      "sources": [
+        "ADD:world6/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world8/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04"
+      ]
+    },
+    {
+      "id": 18,
+      "text": "When you are on an exit tile, keep sending a brief status each round (e.g., \"still safe on exit\") until all teammates have also reached an exit.",
+      "support": 2,
+      "sources": [
+        "ADD:world7/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world8/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03"
+      ]
+    },
+    {
+      "id": 21,
+      "text": "When you need to block a laser, check whether the blocking position lies on a path to a diamond and, if safe, collect the diamond before or while blocking to avoid missing points.",
+      "support": 1,
+      "sources": [
+        "ADD:world8/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01"
+      ]
+    },
+    {
+      "id": 22,
+      "text": "When you are the laser blocker, stay on the blocking cell until every teammate has reached an exit, not just crossed the beam, to avoid re‑activating the laser while anyone is still en route.",
+      "support": 1,
+      "sources": [
+        "ADD:world8/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-04"
+      ]
+    },
+    {
+      "id": 23,
+      "text": "Before moving onto an exit, confirm with teammates that everyone can reach an exit in the same round, and coordinate moves so all exits are occupied simultaneously to earn the all‑players bonus.",
+      "support": 1,
+      "sources": [
+        "ADD:world9/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01"
+      ]
+    }
+  ]
+}
