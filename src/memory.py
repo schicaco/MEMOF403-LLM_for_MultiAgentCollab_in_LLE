@@ -30,7 +30,7 @@ from src.configs import (
     RULES_ONLY_USER_PROMPT,
 )
 
-MEMORIES_DIR = Path(__file__).resolve().parents[1] / "tests" / "memories"
+MEMORIES_DIR = Path(__file__).resolve().parents[1] / "memories"
 MAX_LESSONS = 15
 MAX_OPS = 4
 _COMM_RULE = ", except through the messages they send (delivered next round)"
@@ -133,7 +133,7 @@ class LessonMemory:
 
     @staticmethod
     def resolve_path(value):
-        """A bare name ("test_mem" or "test_mem.json") means tests/memories/<name>.json in the project.
+        """A bare name ("test_mem" or "test_mem.json") means memories/<name>.json in the project.
         A path with a directory, or an absolute path, is used as given."""
         path = Path(value)
         if path.is_absolute() or "/" in str(value):  # str(value): Path drops a leading "./"
@@ -359,7 +359,7 @@ def main():
 
     fake = sub.add_parser("rules-only", help="write the rules-only (no experience) control memory")
     fake.add_argument("output", type=LessonMemory.resolve_path,
-                      help="bare name = tests/memories/<name>.json; or a path")
+                      help="bare name = memories/<name>.json; or a path")
     fake.add_argument("--model", required=True)
     fake.add_argument("--n-lessons", type=int, default=None,
                       help="number of lessons; default: as many as --match has")
@@ -368,11 +368,11 @@ def main():
     fake.add_argument("--no-communication", action="store_true")
 
     show = sub.add_parser("show", help="print a memory as the agents would see it")
-    show.add_argument("memory", type=LessonMemory.resolve_path, help="bare name = tests/memories/<name>.json; or a path")
+    show.add_argument("memory", type=LessonMemory.resolve_path, help="bare name = memories/<name>.json; or a path")
 
     once = sub.add_parser("run", help="play one episode with a memory, then reflect on it")
     once.add_argument("--memory", type=LessonMemory.resolve_path, default=None,
-                      help="memory JSON shown to the agents; bare name = tests/memories/<name>.json (default: empty memory)")
+                      help="memory JSON shown to the agents; bare name = memories/<name>.json (default: empty memory)")
     once.add_argument("--learn", action="store_true",
                       help="save the reflection to --memory (snapshot and log too); default: dry run")
     once.add_argument("--no-reflect", action="store_true", help="only play the episode")
