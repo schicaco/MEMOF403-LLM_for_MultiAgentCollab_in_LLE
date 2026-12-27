@@ -38,8 +38,8 @@ RUN_TEMPERATURE: float | None = None
 _API_METRICS = ("total_duration", "prompt_eval_count", "eval_count")
 
 
-def _model_slug(model: str) -> str:
-    return re.sub(r"[^A-Za-z0-9._-]+", "_", model).strip("_")
+def _path_safe(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", name).strip("_")
 
 
 def _append_csv(
@@ -117,6 +117,7 @@ def run_tests(
     max_ops: int = MAX_OPS,
     history_rounds_only: bool = False,
 ) -> list[dict[str, object]]:
+   
     """Run each Boolean configuration `n_runs` times with the LLM `model`.
 
     `world` must be an LLE environment, as returned by the documented
@@ -142,18 +143,27 @@ def run_tests(
         raise ValueError("memory batches need a memory_id")
     if history_rounds_only and not verify_history_rounds:
         raise ValueError("history_rounds_only needs verify_history_rounds")
-    coach = Coach(coach_model or model, max_ops) if learn else None
 
-    map_slug = _model_slug(map_name)
-    maps_dir = Path(maps_directory).expanduser().resolve().name
-    batch_dir = ( Path(output_root).expanduser().resolve() / maps_dir / map_slug / _model_slug(model))
+    coach = None 
+    if learn:
+        coach = Coach(coach_model or model, max_ops)
+
+    map_folder = _path_safe(map_name) # ex: world0, world1, etc.
+    model_folder = _path_safe(model)
+    maps_family_folder = Path(maps_directory).expanduser().resolve().name # ex : 2A1L_interdependent, 2A1L1G_cooperative, etc.
+    
+    # The batch directory is where all results for this map, model, and memory condition go.
+    batch_dir = ( Path(output_root).expanduser().resolve() / maps_family_folder / map_folder / model_folder)
 
     if verify_history_rounds:
         batch_id = datetime.now().strftime("%Y%m%dT%H%M%S.%f")
         batch_dir /= f"history-rounds-verification-{batch_id}"
     if memory_id:
         batch_id = datetime.now().strftime("%Y%m%dT%H%M%S.%f")
-        batch_dir /= f"memory-{_model_slug(memory_id)}-{'train' if learn else 'eval'}-{batch_id}"
+        batch_dir /= f"memory-{_path_safe(memory_id)}-{'train' if learn else 'eval'}-{batch_id}"
+    if not verify_history_rounds and not memory_id:
+        # Configuration-comparison batch (all 8 or the --config subset)
+        batch_dir /= "configurations"
     batch_dir.mkdir(parents=True, exist_ok=False)
 
     _save_world(world, batch_dir)
@@ -165,202 +175,200 @@ def run_tests(
     api_metrics_fields = API_METRICS_FIELDS
 
 
-    history_round_values = (
-        range(history_rounds_max + 1)
-        if verify_history_rounds and not history_rounds_only
-        else (history_rounds_max,)
-    )
+    history_round_values = ( range(history_rounds_max + 1) if verify_history_rounds and not history_rounds_only  else (history_rounds_max,)    )
+
     # History-rounds verification only tests actions=True, communication=True,
     # with CoT on and off; the normal mode runs all 8 configurations.
     if configurations is None:
-        configurations = (
-            [(True, False, True), (True, True, True)]
-            if verify_history_rounds
-            else list(product((False, True), repeat=3))
-        )
-    for history_rounds, (
-        show_available_actions,
-        chain_of_thoughts,
-        communication,
-    ) in product(history_round_values, configurations):
-        configuration = {
-            "show_available_actions": show_available_actions,
-            "chain_of_thoughts": chain_of_thoughts,
-            "communication": communication,
-        }
-        configuration_slug = (
-            f"actions-{int(show_available_actions)}_"
-            f"cot-{int(chain_of_thoughts)}_"
-            f"communication-{int(communication)}"
-        )
-        for repetition in range(1, n_runs + 1):
-            history_segment = (
-                f"history-{history_rounds}/" if verify_history_rounds else ""
-            )
-            run_id = (
-                f"{map_slug}/{_model_slug(model)}/{history_segment}"
-                f"{configuration_slug}/"
-                f"run-{repetition:02d}"
-            )
-            run_dir = batch_dir
-            if verify_history_rounds:
-                run_dir /= f"history-{history_rounds}"
-            run_dir = run_dir / configuration_slug / f"run-{repetition:02d}"
-            run_dir.mkdir(parents=True, exist_ok=True)
+        if verify_history_rounds:
+            configurations = [(True, False, True), (True, True, True)]
+        else:
+            configurations = list(product((False, True), repeat=3))
 
-            history_path = run_dir / "history.csv"
-            prompt_history_path = run_dir / "prompt_history.csv"
-            log_path = run_dir / "chat_log.csv"
-            metadata: dict[str, object] = {
-                "map_name": map_name,
-                "configuration": configuration,
-                "repetition": repetition,
-                "history_rounds": history_rounds,
-                "model": model,
-                "seed": RUN_SEED,
-                "output_paths": {
+
+    for history_rounds in history_round_values:
+        for show_available_actions, chain_of_thoughts, communication in configurations:
+            
+            configuration = {"show_available_actions": show_available_actions,"chain_of_thoughts": chain_of_thoughts,"communication": communication}
+            
+            configuration_folder = (f"actions-{int(show_available_actions)}_" f"cot-{int(chain_of_thoughts)}_" f"communication-{int(communication)}") #ex : actions-1_cot-0_communication-1
+            
+            for repetition in range(1, n_runs + 1):
+
+                history_segment = ""
+                if verify_history_rounds:
+                    history_segment = f"history-{history_rounds}/"
+
+                run_id = (
+                    f"{map_folder}/{model_folder}/{history_segment}"
+                    f"{configuration_folder}/"
+                    f"run-{repetition:02d}"
+                )
+
+                run_dir = batch_dir
+                if verify_history_rounds:
+                    run_dir /= f"history-{history_rounds}"
+
+                run_dir = run_dir / configuration_folder / f"run-{repetition:02d}"
+                run_dir.mkdir(parents=True, exist_ok=True)
+
+                history_path = run_dir / "history.csv"
+                prompt_history_path = run_dir / "prompt_history.csv"
+                log_path = run_dir / "chat_log.csv"
+                
+                metadata: dict[str, object] = {
+                    "map_name": map_name,
+                    "configuration": configuration,
+                    "repetition": repetition,
+                    "history_rounds": history_rounds,
+                    "model": model,
+                    "seed": RUN_SEED,
+                    "output_paths": {
+                        "run_directory": str(run_dir),
+                        "world": str(batch_dir / "world.txt"),
+                        "history": str(history_path),
+                        "prompt_history": str(prompt_history_path),
+                        "api_calls": str(log_path),
+                        "run_results": str(run_results_path),
+                        "api_metrics": str(api_metrics_path),
+                    },
+                }
+
+                run_record: dict[str, object] = {
+                    "run_id": run_id,
+                    "status": "failed",
+                    "metadata": metadata,
+                    "result": None,
+                }
+
+                # Memory state the agents see in this run (before any update from this run)
+                memory_fields = {
+                    "memory_id": memory_id,
+                    "memory_origin": memory.origin if memory is not None else "",
+                    "memory_learning": learn,
+                    "memory_version": memory.version if memory is not None else "",
+                    "n_lessons": len(memory.lessons) if memory is not None else 0,
+                    "reflection_status": "",
+                }
+
+                lessons_block = ""
+                if memory is not None: 
+                    lessons_block = memory.as_prompt_block()
+
+                try:
+                    world.reset()
+                    experiment = Environment(world,model,communication,show_available_actions,chain_of_thoughts,RUN_SEED,RUN_TEMPERATURE,lessons_block)
+
+                    result = experiment.run_experiment(
+                        history_path=str(history_path),
+                        prompt_history=str(prompt_history_path),
+                        log_path=str(log_path),
+                        n_hist_rounds=history_rounds,
+                        limit_rounds=limit_rounds,
+                    )
+                except Exception as exc:
+                    run_record["failure"] = {
+                        "type": type(exc).__name__,
+                        "message": str(exc),
+                    }
+                else:
+                    run_record["status"] = "completed"
+                    run_record["result"] = result
+                    if learn:
+                        # Runs ending on a parse failure or an invalid action say nothing
+                        # about strategy: they are not reflected on.
+                        if result["parse_failure"] or result["invalid_action_taken"]:
+                            memory_fields["reflection_status"] = "skipped"
+                        else:
+                            reflection = coach.learn_from_run(
+                                experiment, result, memory, memory_path, run_id
+                            )
+                            memory_fields["reflection_status"] = (
+                                "failed" if "error" in reflection else "completed"
+                            )
+
+                metrics_record: dict[str, object] = {
+                    "run_id": run_id,
+                    "metadata": metadata,
+                }
+                try:
+                    metrics_record.update(_read_api_metrics(log_path))
+                    metrics_record["status"] = "completed"
+                except Exception as exc:
+                    metrics_record.update(
+                        {
+                            "api_call_count": None,
+                            "mean_total_duration": None,
+                            "mean_prompt_eval_count": None,
+                            "mean_eval_count": None,
+                            "duration_units": "as recorded in the API-call log; no conversion applied",
+                            "status": "failed",
+                            "failure": {
+                                "type": type(exc).__name__,
+                                "message": str(exc),
+                            },
+                        }
+                    )
+
+                run_record["metrics_status"] = metrics_record["status"]
+                result_values = run_record["result"] if isinstance(run_record["result"], dict) else {}
+                failure = run_record.get("failure")
+                failure = failure if isinstance(failure, dict) else {}
+
+                run_csv_record = {
+                    "run_id": run_id,
+                    "status": run_record["status"],
+                    "show_available_actions": show_available_actions,
+                    "chain_of_thoughts": chain_of_thoughts,
+                    "communication": communication,
+                    "repetition": repetition,
+                    "history_rounds": history_rounds,
+                    # Set since the ChatAgent history fix: history_rounds = k shows exactly k past rounds.
+                    # Older results lack this column (there, k showed k-1 past rounds and 0 showed all).
+                    "past_rounds_shown": history_rounds,
+                    "model": model,
+                    "seed": RUN_SEED,
                     "run_directory": str(run_dir),
-                    "world": str(batch_dir / "world.txt"),
                     "history": str(history_path),
                     "prompt_history": str(prompt_history_path),
                     "api_calls": str(log_path),
                     "run_results": str(run_results_path),
                     "api_metrics": str(api_metrics_path),
-                },
-            }
-
-            run_record: dict[str, object] = {
-                "run_id": run_id,
-                "status": "failed",
-                "metadata": metadata,
-                "result": None,
-            }
-
-            # Memory state the agents see in this run (before any update from this run)
-            memory_fields = {
-                "memory_id": memory_id,
-                "memory_origin": memory.origin if memory is not None else "",
-                "memory_learning": learn,
-                "memory_version": memory.version if memory is not None else "",
-                "n_lessons": len(memory.lessons) if memory is not None else 0,
-                "reflection_status": "",
-            }
-            lessons_block = memory.as_prompt_block() if memory is not None else ""
-
-            try:
-                world.reset()
-                experiment = Environment(world,model,communication,show_available_actions,chain_of_thoughts,RUN_SEED,RUN_TEMPERATURE,lessons_block)
-               
-                result = experiment.run_experiment(
-                    history_path=str(history_path),
-                    prompt_history=str(prompt_history_path),
-                    log_path=str(log_path),
-                    n_hist_rounds=history_rounds,
-                    limit_rounds=limit_rounds,
-                )
-            except Exception as exc:
-                run_record["failure"] = {
-                    "type": type(exc).__name__,
-                    "message": str(exc),
+                    "metrics_status": run_record["metrics_status"],
+                    "failure_type": failure.get("type", ""),
+                    "failure_message": failure.get("message", ""),
                 }
-            else:
-                run_record["status"] = "completed"
-                run_record["result"] = result
-                if learn:
-                    # Runs ending on a parse failure or an invalid action say nothing
-                    # about strategy: they are not reflected on.
-                    if result["parse_failure"] or result["invalid_action_taken"]:
-                        memory_fields["reflection_status"] = "skipped"
-                    else:
-                        reflection = coach.learn_from_run(
-                            experiment, result, memory, memory_path, run_id
-                        )
-                        memory_fields["reflection_status"] = (
-                            "failed" if "error" in reflection else "completed"
-                        )
+                run_csv_record.update(memory_fields)
+                run_csv_record.update(result_values)
+                _append_csv(run_results_path, run_csv_record, run_result_fields)
 
-            metrics_record: dict[str, object] = {
-                "run_id": run_id,
-                "metadata": metadata,
-            }
-            try:
-                metrics_record.update(_read_api_metrics(log_path))
-                metrics_record["status"] = "completed"
-            except Exception as exc:
-                metrics_record.update(
-                    {
-                        "api_call_count": None,
-                        "mean_total_duration": None,
-                        "mean_prompt_eval_count": None,
-                        "mean_eval_count": None,
-                        "duration_units": "as recorded in the API-call log; no conversion applied",
-                        "status": "failed",
-                        "failure": {
-                            "type": type(exc).__name__,
-                            "message": str(exc),
-                        },
-                    }
+                metrics_failure = metrics_record.get("failure")
+                metrics_failure = (
+                    metrics_failure if isinstance(metrics_failure, dict) else {}
                 )
-
-            run_record["metrics_status"] = metrics_record["status"]
-            result_values = run_record["result"] if isinstance(run_record["result"], dict) else {}
-            failure = run_record.get("failure")
-            failure = failure if isinstance(failure, dict) else {}
-
-            run_csv_record = {
-                "run_id": run_id,
-                "status": run_record["status"],
-                "show_available_actions": show_available_actions,
-                "chain_of_thoughts": chain_of_thoughts,
-                "communication": communication,
-                "repetition": repetition,
-                "history_rounds": history_rounds,
-                # Set since the ChatAgent history fix: history_rounds = k shows exactly k past rounds.
-                # Older results lack this column (there, k showed k-1 past rounds and 0 showed all).
-                "past_rounds_shown": history_rounds,
-                "model": model,
-                "seed": RUN_SEED,
-                "run_directory": str(run_dir),
-                "history": str(history_path),
-                "prompt_history": str(prompt_history_path),
-                "api_calls": str(log_path),
-                "run_results": str(run_results_path),
-                "api_metrics": str(api_metrics_path),
-                "metrics_status": run_record["metrics_status"],
-                "failure_type": failure.get("type", ""),
-                "failure_message": failure.get("message", ""),
-            }
-            run_csv_record.update(memory_fields)
-            run_csv_record.update(result_values)
-            _append_csv(run_results_path, run_csv_record, run_result_fields)
-
-            metrics_failure = metrics_record.get("failure")
-            metrics_failure = (
-                metrics_failure if isinstance(metrics_failure, dict) else {}
-            )
-            api_csv_record = {
-                "run_id": run_id,
-                "status": metrics_record["status"],
-                "show_available_actions": show_available_actions,
-                "chain_of_thoughts": chain_of_thoughts,
-                "communication": communication,
-                "repetition": repetition,
-                "history_rounds": history_rounds,
-                "model": model,
-                "seed": RUN_SEED,
-                "run_directory": str(run_dir),
-                "api_call_count": metrics_record.get("api_call_count"),
-                "mean_total_duration": metrics_record.get("mean_total_duration"),
-                "mean_prompt_eval_count": metrics_record.get(
-                    "mean_prompt_eval_count"
-                ),
-                "mean_eval_count": metrics_record.get("mean_eval_count"),
-                "duration_units": metrics_record.get("duration_units"),
-                "failure_type": metrics_failure.get("type", ""),
-                "failure_message": metrics_failure.get("message", ""),
-            }
-            _append_csv(api_metrics_path, api_csv_record, api_metrics_fields)
-            run_records.append(run_record)
+                api_csv_record = {
+                    "run_id": run_id,
+                    "status": metrics_record["status"],
+                    "show_available_actions": show_available_actions,
+                    "chain_of_thoughts": chain_of_thoughts,
+                    "communication": communication,
+                    "repetition": repetition,
+                    "history_rounds": history_rounds,
+                    "model": model,
+                    "seed": RUN_SEED,
+                    "run_directory": str(run_dir),
+                    "api_call_count": metrics_record.get("api_call_count"),
+                    "mean_total_duration": metrics_record.get("mean_total_duration"),
+                    "mean_prompt_eval_count": metrics_record.get(
+                        "mean_prompt_eval_count"
+                    ),
+                    "mean_eval_count": metrics_record.get("mean_eval_count"),
+                    "duration_units": metrics_record.get("duration_units"),
+                    "failure_type": metrics_failure.get("type", ""),
+                    "failure_message": metrics_failure.get("message", ""),
+                }
+                _append_csv(api_metrics_path, api_csv_record, api_metrics_fields)
+                run_records.append(run_record)
 
     return run_records
 
