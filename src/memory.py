@@ -90,7 +90,13 @@ class LessonMemory:
         return "\n".join(f"[{l.id}] (support {l.support}) {l.text}" for l in self.lessons)
 
     def as_prompt_block(self):
-        """Text inserted into the agents' background prompt ('' when the memory is empty)."""
+        """
+        Text inserted into the agents' background prompt ('' when the memory is empty).
+        ex : 'Lessons from previous games on other maps (written by a coach who reviewed them; this map may differ, so check that a lesson applies before following it):
+        - <lesson with highest support>
+        - <next one>
+        ...'
+        """
         if not self.lessons:
             return ""
         ranked = sorted(self.lessons, key=lambda l: (-l.support, l.id))
@@ -414,7 +420,3 @@ def main():
         memory = LessonMemory.load(args.memory)
         print(f"origin={memory.origin} version={memory.version} lessons={len(memory.lessons)}")
         print(memory.as_coach_list())
-
-
-if __name__ == "__main__":
-    main()
