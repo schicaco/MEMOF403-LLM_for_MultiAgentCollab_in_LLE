@@ -150,3 +150,41 @@ RULES_ONLY_SCHEMA = {
     "properties": {"lessons": {"type": "array", "items": {"type": "string"}}},
     "required": ["lessons"],
 }
+
+
+
+
+
+
+# Consolidation: the coach tidies the lesson list without seeing a game (no new advice).
+CONSOLIDATE_SYSTEM_PROMPT = """You are the coach of a team of AI players in a cooperative grid game. You maintain a short list of LESSONS that are given to the players at the start of their games, which are played on maps of different sizes and layouts. The list was built game after game, so it now contains lessons that repeat each other, overlap or are too narrow. Tidy it.
+
+""" + COACH_RULES + """
+
+""" + LESSON_CRITERIA + """
+
+The support of a lesson is how many reviewed games confirmed it, minus those that contradicted it.
+
+You change the list with these operations:
+- MERGE (ids, text): two or more lessons give the same advice; replace them with one lesson that keeps everything useful they said.
+- EDIT (id, text): rewrite a lesson so it is clearer, more general or shorter, without changing its advice.
+- REMOVE (id): the lesson is wrong, contradicts a better-supported lesson, or is too specific to help on other maps.
+Do NOT add new advice: every lesson you write must come from the lessons in the list. Keep lessons that give different advice separate, even if they are about the same topic. If the list is already clean, return no operations."""
+
+CONSOLIDATE_USER_PROMPT = """CURRENT LESSONS ({n_lessons}/{max_lessons}):
+{lessons}
+
+Reply with JSON only, in this form:
+{{"analysis": "1-3 sentences on what you changed and why", "operations": [{{"op": "MERGE", "ids": [3, 7], "text": "..."}}, {{"op": "REMOVE", "id": 5}}]}}"""
+
+CONSOLIDATE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "analysis": {"type": "string"},
+        "operations": {"type": "array", "items": {"type": "object", "properties": {
+            "op": {"type": "string", "enum": ["MERGE", "EDIT", "REMOVE"]},
+            "ids": {"type": "array", "items": {"type": "integer"}},
+            "id": {"type": "integer"},
+            "text": {"type": "string"}}, "required": ["op"]}}},
+    "required": ["analysis", "operations"],
+}
