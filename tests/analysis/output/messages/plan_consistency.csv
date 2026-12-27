@@ -1,0 +1,705 @@
+batch_kind,family,model,config,past_rounds,runs_with_pairs,plan_pairs,metric,mean,ci_low,ci_high
+main,2A1L_independent,gpt-oss:120b-cloud,All configs,4.0,148,667,moving_kept,0.46867882492882496,0.42269704885989784,0.514660600997752
+main,2A1L_independent,gpt-oss:120b-cloud,All configs,4.0,148,667,plan_kept,0.5149143461643462,0.47087449269718973,0.5589541996315026
+main,2A1L_independent,gpt-oss:120b-cloud,All configs,4.0,148,667,reversal,0.08084513084513084,0.049838972473128934,0.11185128921713275
+main,2A1L_independent,gpt-oss:120b-cloud,All configs,4.0,148,667,stay_elsewhere,0.0,0.0,0.0
+main,2A1L_independent,gpt-oss:120b-cloud,All configs,4.0,148,667,switch,0.017060810810810813,0.001969710828731465,0.03215191079289016
+main,2A1L_independent,gpt-oss:120b-cloud,All configs,4.0,148,667,target_kept_mixed,0.011062848562848563,0.0037270117168382647,0.01839868540885886
+main,2A1L_independent,gpt-oss:120b-cloud,All configs,4.0,148,667,turn,0.38717971217971214,0.3454195114754464,0.42893991288397787
+main,2A1L_independent,gpt-oss:120b-cloud,All configs,4.0,148,667,waiting_kept,0.03517267267267268,0.009481680263041518,0.060863665082303835
+main,2A1L_independent,gpt-oss:120b-cloud,Com,4.0,38,188,moving_kept,0.5120898838004101,0.4455041233744777,0.5786756442263424
+main,2A1L_independent,gpt-oss:120b-cloud,Com,4.0,38,188,plan_kept,0.5334349130401762,0.4683885155483615,0.5984813105319909
+main,2A1L_independent,gpt-oss:120b-cloud,Com,4.0,38,188,reversal,0.046198830409356725,0.016343746356374027,0.07605391446233942
+main,2A1L_independent,gpt-oss:120b-cloud,Com,4.0,38,188,stay_elsewhere,0.0,0.0,0.0
+main,2A1L_independent,gpt-oss:120b-cloud,Com,4.0,38,188,switch,0.012719298245614033,0.0,0.028801390179839667
+main,2A1L_independent,gpt-oss:120b-cloud,Com,4.0,38,188,target_kept_mixed,0.010818713450292398,0.0,0.023311987777357896
+main,2A1L_independent,gpt-oss:120b-cloud,Com,4.0,38,188,turn,0.40764695830485304,0.3358530517009279,0.4794408649087782
+main,2A1L_independent,gpt-oss:120b-cloud,Com,4.0,38,188,waiting_kept,0.010526315789473684,0.0,0.031854657505569574
+main,2A1L_independent,gpt-oss:120b-cloud,CoT+Com,4.0,37,180,moving_kept,0.41499356499356493,0.3293289282564962,0.5006582017306337
+main,2A1L_independent,gpt-oss:120b-cloud,CoT+Com,4.0,37,180,plan_kept,0.42287644787644785,0.33770645124231513,0.5080464445105806
+main,2A1L_independent,gpt-oss:120b-cloud,CoT+Com,4.0,37,180,reversal,0.0268018018018018,0.0,0.057582669715146764
+main,2A1L_independent,gpt-oss:120b-cloud,CoT+Com,4.0,37,180,stay_elsewhere,0.0,0.0,0.0
+main,2A1L_independent,gpt-oss:120b-cloud,CoT+Com,4.0,37,180,switch,0.016891891891891893,0.00036982738305837287,0.03341395640072541
+main,2A1L_independent,gpt-oss:120b-cloud,CoT+Com,4.0,37,180,target_kept_mixed,0.007882882882882882,0.0,0.019149042951129337
+main,2A1L_independent,gpt-oss:120b-cloud,CoT+Com,4.0,37,180,turn,0.5334298584298584,0.4490520185244187,0.617807698335298
+main,2A1L_independent,gpt-oss:120b-cloud,CoT+Com,4.0,37,180,waiting_kept,0.0,0.0,0.0
+main,2A1L_independent,gpt-oss:120b-cloud,Act+Com,4.0,33,78,moving_kept,0.5176767676767676,0.37071876912181234,0.6646347662317229
+main,2A1L_independent,gpt-oss:120b-cloud,Act+Com,4.0,33,78,plan_kept,0.6085858585858586,0.4730789721011153,0.7440927450706019
+main,2A1L_independent,gpt-oss:120b-cloud,Act+Com,4.0,33,78,reversal,0.1691919191919192,0.049966229459281225,0.28841760892455715
+main,2A1L_independent,gpt-oss:120b-cloud,Act+Com,4.0,33,78,stay_elsewhere,0.0,0.0,0.0
+main,2A1L_independent,gpt-oss:120b-cloud,Act+Com,4.0,33,78,switch,0.0404040404040404,0.0,0.10485530717025138
+main,2A1L_independent,gpt-oss:120b-cloud,Act+Com,4.0,33,78,target_kept_mixed,0.0101010101010101,0.0,0.030676094378384863
+main,2A1L_independent,gpt-oss:120b-cloud,Act+Com,4.0,33,78,turn,0.18181818181818182,0.10074257523128853,0.2628937884050751
+main,2A1L_independent,gpt-oss:120b-cloud,Act+Com,4.0,33,78,waiting_kept,0.0808080808080808,0.0,0.169603336776615
+main,2A1L_independent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,221,moving_kept,0.43667388167388166,0.36267159062166554,0.5106761727260978
+main,2A1L_independent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,221,plan_kept,0.5051758658008658,0.438150852133171,0.5722008794685607
+main,2A1L_independent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,221,reversal,0.09086309523809524,0.0477025739053663,0.13402361657082418
+main,2A1L_independent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,221,stay_elsewhere,0.0,0.0,0.0
+main,2A1L_independent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,221,switch,0.0020833333333333333,0.0,0.006297272750076584
+main,2A1L_independent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,221,target_kept_mixed,0.015029761904761903,0.0,0.030933529110895877
+main,2A1L_independent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,221,turn,0.4018777056277056,0.33387665372187303,0.46987875753353814
+main,2A1L_independent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,221,waiting_kept,0.05347222222222222,0.0,0.11326591113510517
+main,2A2L1G_independent,gpt-oss:120b-cloud,All configs,4.0,142,789,moving_kept,0.4767834962377216,0.42867685162451863,0.5248901408509246
+main,2A2L1G_independent,gpt-oss:120b-cloud,All configs,4.0,142,789,plan_kept,0.49766012547702687,0.44895446581360116,0.5463657851404526
+main,2A2L1G_independent,gpt-oss:120b-cloud,All configs,4.0,142,789,reversal,0.07933878523667257,0.054449222631975,0.10422834784137014
+main,2A2L1G_independent,gpt-oss:120b-cloud,All configs,4.0,142,789,stay_elsewhere,0.0,0.0,0.0
+main,2A2L1G_independent,gpt-oss:120b-cloud,All configs,4.0,142,789,switch,0.021789605152281212,0.00878946497709791,0.03478974532746451
+main,2A2L1G_independent,gpt-oss:120b-cloud,All configs,4.0,142,789,target_kept_mixed,0.010857598973796156,0.003919153629886659,0.017796044317705654
+main,2A2L1G_independent,gpt-oss:120b-cloud,All configs,4.0,142,789,turn,0.4012114841340193,0.35518470275292774,0.44723826551511087
+main,2A2L1G_independent,gpt-oss:120b-cloud,All configs,4.0,142,789,waiting_kept,0.010019030265509139,0.0,0.02308214093789404
+main,2A2L1G_independent,gpt-oss:120b-cloud,Com,4.0,39,247,moving_kept,0.3867775742775743,0.3080304968859371,0.46552465166921153
+main,2A2L1G_independent,gpt-oss:120b-cloud,Com,4.0,39,247,plan_kept,0.3900895400895401,0.311335418840801,0.4688436613382792
+main,2A2L1G_independent,gpt-oss:120b-cloud,Com,4.0,39,247,reversal,0.10127696377696378,0.05275536971675108,0.1497985578371765
+main,2A2L1G_independent,gpt-oss:120b-cloud,Com,4.0,39,247,stay_elsewhere,0.0,0.0,0.0
+main,2A2L1G_independent,gpt-oss:120b-cloud,Com,4.0,39,247,switch,0.01613247863247863,0.0,0.03679892866857487
+main,2A2L1G_independent,gpt-oss:120b-cloud,Com,4.0,39,247,target_kept_mixed,0.0033119658119658115,0.0,0.00799268978162097
+main,2A2L1G_independent,gpt-oss:120b-cloud,Com,4.0,39,247,turn,0.4925010175010175,0.41813648390358926,0.5668655510984457
+main,2A2L1G_independent,gpt-oss:120b-cloud,Com,4.0,39,247,waiting_kept,0.0,0.0,0.0
+main,2A2L1G_independent,gpt-oss:120b-cloud,CoT+Com,4.0,35,200,moving_kept,0.4970995670995672,0.40777131872917305,0.5864278154699614
+main,2A2L1G_independent,gpt-oss:120b-cloud,CoT+Com,4.0,35,200,plan_kept,0.5006709956709958,0.41164136594456874,0.589700625397423
+main,2A2L1G_independent,gpt-oss:120b-cloud,CoT+Com,4.0,35,200,reversal,0.03235827664399093,0.00543510568579152,0.05928144760219034
+main,2A2L1G_independent,gpt-oss:120b-cloud,CoT+Com,4.0,35,200,stay_elsewhere,0.0,0.0,0.0
+main,2A2L1G_independent,gpt-oss:120b-cloud,CoT+Com,4.0,35,200,switch,0.022857142857142857,0.0,0.05387800009622526
+main,2A2L1G_independent,gpt-oss:120b-cloud,CoT+Com,4.0,35,200,target_kept_mixed,0.0,0.0,0.0
+main,2A2L1G_independent,gpt-oss:120b-cloud,CoT+Com,4.0,35,200,turn,0.44411358482787056,0.35579121523666274,0.5324359544190784
+main,2A2L1G_independent,gpt-oss:120b-cloud,CoT+Com,4.0,35,200,waiting_kept,0.0035714285714285713,0.0,0.01082944467613471
+main,2A2L1G_independent,gpt-oss:120b-cloud,Act+Com,4.0,28,73,moving_kept,0.6001984126984128,0.4356854773660628,0.7647113480307628
+main,2A2L1G_independent,gpt-oss:120b-cloud,Act+Com,4.0,28,73,plan_kept,0.6121031746031746,0.44504651422951746,0.7791598349768318
+main,2A2L1G_independent,gpt-oss:120b-cloud,Act+Com,4.0,28,73,reversal,0.08432539682539683,0.0,0.17185388115937722
+main,2A2L1G_independent,gpt-oss:120b-cloud,Act+Com,4.0,28,73,stay_elsewhere,0.0,0.0,0.0
+main,2A2L1G_independent,gpt-oss:120b-cloud,Act+Com,4.0,28,73,switch,0.02976190476190476,0.0,0.073038209470643
+main,2A2L1G_independent,gpt-oss:120b-cloud,Act+Com,4.0,28,73,target_kept_mixed,0.011904761904761904,0.0,0.03633131567238434
+main,2A2L1G_independent,gpt-oss:120b-cloud,Act+Com,4.0,28,73,turn,0.27380952380952384,0.13164813117615226,0.4159709164428954
+main,2A2L1G_independent,gpt-oss:120b-cloud,Act+Com,4.0,28,73,waiting_kept,0.0,0.0,0.0
+main,2A2L1G_independent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,269,moving_kept,0.4603722666222666,0.39386475526643794,0.5268797779780953
+main,2A2L1G_independent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,269,plan_kept,0.5197968004218004,0.4515322339383894,0.5880613669052115
+main,2A2L1G_independent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,269,reversal,0.09556637806637806,0.0549053821694085,0.13622737396334764
+main,2A2L1G_independent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,269,stay_elsewhere,0.0,0.0,0.0
+main,2A2L1G_independent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,269,switch,0.020790598290598292,0.005033784324047785,0.036547412257148804
+main,2A2L1G_independent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,269,target_kept_mixed,0.026981976356976356,0.009631289023280462,0.04433266369067225
+main,2A2L1G_independent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,269,turn,0.36384622322122323,0.29005017924652743,0.43764226719591903
+main,2A2L1G_independent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,269,waiting_kept,0.03244255744255744,0.0,0.079119265688844
+main,2A1L_cooperative,gpt-oss:120b-cloud,All configs,4.0,154,1783,moving_kept,0.2840925242125938,0.24716308204585472,0.3210219663793329
+main,2A1L_cooperative,gpt-oss:120b-cloud,All configs,4.0,154,1783,plan_kept,0.6576158893333646,0.6227904947057715,0.6924412839609576
+main,2A1L_cooperative,gpt-oss:120b-cloud,All configs,4.0,154,1783,reversal,0.061278301686608555,0.046825431920344926,0.07573117145287218
+main,2A1L_cooperative,gpt-oss:120b-cloud,All configs,4.0,154,1783,stay_elsewhere,0.0007639419404125286,0.0,0.0022731782391178373
+main,2A1L_cooperative,gpt-oss:120b-cloud,All configs,4.0,154,1783,switch,0.12896008319436905,0.10502544158369241,0.15289472480504568
+main,2A1L_cooperative,gpt-oss:120b-cloud,All configs,4.0,154,1783,target_kept_mixed,0.07138364923882105,0.059423632962488274,0.08334366551515383
+main,2A1L_cooperative,gpt-oss:120b-cloud,All configs,4.0,154,1783,turn,0.1513817838452453,0.12599873792191804,0.17676482976857258
+main,2A1L_cooperative,gpt-oss:120b-cloud,All configs,4.0,154,1783,waiting_kept,0.3021397158819497,0.25114072786659813,0.3531387038973013
+main,2A1L_cooperative,gpt-oss:120b-cloud,Com,4.0,37,397,moving_kept,0.28639792953260446,0.20522340218616614,0.3675724568790428
+main,2A1L_cooperative,gpt-oss:120b-cloud,Com,4.0,37,397,plan_kept,0.6537509362122366,0.585041974866248,0.7224598975582252
+main,2A1L_cooperative,gpt-oss:120b-cloud,Com,4.0,37,397,reversal,0.0666659624322163,0.03557840653292012,0.09775351833151248
+main,2A1L_cooperative,gpt-oss:120b-cloud,Com,4.0,37,397,stay_elsewhere,0.0,0.0,0.0
+main,2A1L_cooperative,gpt-oss:120b-cloud,Com,4.0,37,397,switch,0.10561934386237792,0.07667671275869381,0.13456197496606204
+main,2A1L_cooperative,gpt-oss:120b-cloud,Com,4.0,37,397,target_kept_mixed,0.07488086665331248,0.04895179985860024,0.10080993344802472
+main,2A1L_cooperative,gpt-oss:120b-cloud,Com,4.0,37,397,turn,0.17396375749316925,0.1037752412298453,0.2441522737564932
+main,2A1L_cooperative,gpt-oss:120b-cloud,Com,4.0,37,397,waiting_kept,0.2924721400263196,0.19015391638298318,0.39479036366965603
+main,2A1L_cooperative,gpt-oss:120b-cloud,CoT+Com,4.0,38,473,moving_kept,0.33364586739912633,0.24375400351905596,0.4235377312791967
+main,2A1L_cooperative,gpt-oss:120b-cloud,CoT+Com,4.0,38,473,plan_kept,0.6706602109394598,0.5961419031530285,0.7451785187258911
+main,2A1L_cooperative,gpt-oss:120b-cloud,CoT+Com,4.0,38,473,reversal,0.049524488669225514,0.02521852974990361,0.07383044758854741
+main,2A1L_cooperative,gpt-oss:120b-cloud,CoT+Com,4.0,38,473,stay_elsewhere,0.0,0.0,0.0
+main,2A1L_cooperative,gpt-oss:120b-cloud,CoT+Com,4.0,38,473,switch,0.10742276186507897,0.06949445708668592,0.14535106664347203
+main,2A1L_cooperative,gpt-oss:120b-cloud,CoT+Com,4.0,38,473,target_kept_mixed,0.06738708849675118,0.04732892881591863,0.08744524817758373
+main,2A1L_cooperative,gpt-oss:120b-cloud,CoT+Com,4.0,38,473,turn,0.17239253852623573,0.128752641016476,0.21603243603599548
+main,2A1L_cooperative,gpt-oss:120b-cloud,CoT+Com,4.0,38,473,waiting_kept,0.26962725504358226,0.16570766813837495,0.37354684194878957
+main,2A1L_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,39,334,moving_kept,0.2740264121843069,0.1985142390031563,0.3495385853654575
+main,2A1L_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,39,334,plan_kept,0.6308284064863011,0.5461850503928349,0.7154717625797673
+main,2A1L_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,39,334,reversal,0.06058977572135467,0.028399903020194198,0.09277964842251514
+main,2A1L_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,39,334,stay_elsewhere,0.0,0.0,0.0
+main,2A1L_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,39,334,switch,0.16960751237067026,0.0911435614564545,0.24807146328488602
+main,2A1L_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,39,334,target_kept_mixed,0.048402523402523406,0.025334495140290944,0.07147055166475587
+main,2A1L_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,39,334,turn,0.13897430542167383,0.08835555826024875,0.1895930525830989
+main,2A1L_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,39,334,waiting_kept,0.30839947089947095,0.18834791644335955,0.4284510253555823
+main,2A1L_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,579,moving_kept,0.24469880749195766,0.1907359667876156,0.2986616481962997
+main,2A1L_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,579,plan_kept,0.6749166612205043,0.6175851861594602,0.7322481362815484
+main,2A1L_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,579,reversal,0.0681321506795578,0.037285708989092885,0.09897859237002271
+main,2A1L_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,579,stay_elsewhere,0.0029411764705882353,0.0,0.008890267411872824
+main,2A1L_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,579,switch,0.13137947889239282,0.10041406150553225,0.1623448962792534
+main,2A1L_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,579,target_kept_mixed,0.09435205352577307,0.06760223241413751,0.12110187463740862
+main,2A1L_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,579,turn,0.12263053273695687,0.08163771853572813,0.16362334693818562
+main,2A1L_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,40,579,waiting_kept,0.33586580020277357,0.24269076222754257,0.42904083817800454
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,All configs,4.0,107,404,moving_kept,0.14848644551054782,0.08948341136215494,0.2074894796589407
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,All configs,4.0,107,404,plan_kept,0.681542836842886,0.6079534798274573,0.7551321938583146
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,All configs,4.0,107,404,reversal,0.07669078885261865,0.03293270825370044,0.12044886945153686
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,All configs,4.0,107,404,stay_elsewhere,0.0,0.0,0.0
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,All configs,4.0,107,404,switch,0.10473418749365626,0.06324201893545864,0.14622635605185388
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,All configs,4.0,107,404,target_kept_mixed,0.0991311470406404,0.05671815612144057,0.14154413795984022
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,All configs,4.0,107,404,turn,0.13703218681083906,0.08039808939767674,0.1936662842240014
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,All configs,4.0,107,404,waiting_kept,0.4339252442916978,0.3548420725598148,0.5130084160235808
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Com,4.0,15,20,moving_kept,0.2888888888888889,0.038623249731188636,0.5391545280465893
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Com,4.0,15,20,plan_kept,0.4222222222222222,0.1478333061371211,0.6966111383073234
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Com,4.0,15,20,reversal,0.1111111111111111,0.0,0.2771967320500527
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Com,4.0,15,20,stay_elsewhere,0.0,0.0,0.0
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Com,4.0,15,20,switch,0.17777777777777776,0.0,0.38553129840188927
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Com,4.0,15,20,target_kept_mixed,0.0,0.0,0.0
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Com,4.0,15,20,turn,0.2888888888888889,0.038623249731188636,0.5391545280465893
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Com,4.0,15,20,waiting_kept,0.13333333333333333,0.0,0.3281901047887624
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,CoT+Com,4.0,37,116,moving_kept,0.1013104013104013,0.024781169535377,0.1778396330854256
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,CoT+Com,4.0,37,116,plan_kept,0.5994266994266993,0.4593818446191459,0.7394715542342528
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,CoT+Com,4.0,37,116,reversal,0.11998361998361999,0.02462894346958301,0.21533829649765696
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,CoT+Com,4.0,37,116,stay_elsewhere,0.0,0.0,0.0
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,CoT+Com,4.0,37,116,switch,0.05405405405405406,0.013569108226388363,0.09453899988171975
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,CoT+Com,4.0,37,116,target_kept_mixed,0.07253422253422254,0.011650899334062853,0.13341754573438222
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,CoT+Com,4.0,37,116,turn,0.22653562653562656,0.1078305980495286,0.3452406550217245
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,CoT+Com,4.0,37,116,waiting_kept,0.42558207558207556,0.2860286856185543,0.5651354655455968
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Act+Com,4.0,11,20,moving_kept,0.4090909090909091,0.07935024877559899,0.7388315694062193
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Act+Com,4.0,11,20,plan_kept,0.9242424242424242,0.8082741165565887,1.0
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Act+Com,4.0,11,20,reversal,0.0,0.0,0.0
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Act+Com,4.0,11,20,stay_elsewhere,0.0,0.0,0.0
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Act+Com,4.0,11,20,switch,0.07575757575757575,0.0,0.1917258834434113
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Act+Com,4.0,11,20,target_kept_mixed,0.1212121212121212,0.0,0.2636443653767741
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Act+Com,4.0,11,20,turn,0.0,0.0,0.0
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Act+Com,4.0,11,20,waiting_kept,0.3939393939393939,0.09236132111165385,0.695517466767134
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Act+CoT+Com,4.0,44,248,moving_kept,0.07514162472296443,0.018005492122892673,0.13227775732303618
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Act+CoT+Com,4.0,44,248,plan_kept,0.7783249014409303,0.6951084476225113,0.8615413552593492
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Act+CoT+Com,4.0,44,248,reversal,0.047723950026581606,0.0,0.0970652424593067
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Act+CoT+Com,4.0,44,248,stay_elsewhere,0.0,0.0,0.0
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Act+CoT+Com,4.0,44,248,switch,0.12969450140502772,0.06483772154052227,0.1945512812695332
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Act+CoT+Com,4.0,44,248,target_kept_mixed,0.1497712083238399,0.06620126797314473,0.23334114867453504
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Act+CoT+Com,4.0,44,248,turn,0.04425664712746053,0.008194304945272873,0.08031898930964819
+main,2A1L1G_cooperative,gpt-oss:20b-cloud,Act+CoT+Com,4.0,44,248,waiting_kept,0.5534120683941258,0.4399641318866588,0.6668600049015929
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,4.0,239,2982,moving_kept,0.21176060134456354,0.18304573054801176,0.2404754721411153
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,4.0,239,2982,plan_kept,0.6965951204135126,0.6668340747617792,0.7263561660652459
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,4.0,239,2982,reversal,0.051641242119765667,0.040346989516489,0.06293549472304233
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,4.0,239,2982,stay_elsewhere,0.001698653811169729,0.0,0.003885687103239881
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,4.0,239,2982,switch,0.10436058836251288,0.08552057711234931,0.12320059961267646
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,4.0,239,2982,target_kept_mixed,0.07980720736602424,0.06462842614372127,0.09498598858832721
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,4.0,239,2982,turn,0.1457043952930391,0.12454704007377362,0.1668617505123046
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,4.0,239,2982,waiting_kept,0.40502731170292483,0.3617596009856714,0.44829502242017827
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Com,4.0,62,915,moving_kept,0.2533117772650608,0.19877071702355778,0.3078528375065639
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Com,4.0,62,915,plan_kept,0.6138987114317364,0.5586333263446649,0.6691640965188078
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Com,4.0,62,915,reversal,0.059662210109668413,0.041156573707556265,0.07816784651178056
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Com,4.0,62,915,stay_elsewhere,0.0017093267882187938,0.0,0.004145903381259842
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Com,4.0,62,915,switch,0.12344016372941502,0.08636563507607808,0.16051469238275196
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Com,4.0,62,915,target_kept_mixed,0.05936254707610352,0.04535588876027457,0.07336920539193247
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Com,4.0,62,915,turn,0.20128958794096152,0.16120979087276432,0.24136938500915872
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Com,4.0,62,915,waiting_kept,0.301224387090572,0.22422497246815787,0.3782238017129861
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,CoT+Com,4.0,54,799,moving_kept,0.2421744602592556,0.17524077585119713,0.30910814466731407
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,CoT+Com,4.0,54,799,plan_kept,0.7387719108039436,0.6814182178476522,0.7961256037602349
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,CoT+Com,4.0,54,799,reversal,0.057001313068564534,0.02660841403708989,0.08739421210003917
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,CoT+Com,4.0,54,799,stay_elsewhere,0.0,0.0,0.0
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,CoT+Com,4.0,54,799,switch,0.07821427017862533,0.05628978356998397,0.10013875678726668
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,CoT+Com,4.0,54,799,target_kept_mixed,0.0681244352829993,0.050445912790624006,0.0858029577753746
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,CoT+Com,4.0,54,799,turn,0.12601250594886645,0.08817950962506213,0.16384550227267078
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,CoT+Com,4.0,54,799,waiting_kept,0.42847301526168885,0.3347601872588423,0.5221858432645354
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,61,371,moving_kept,0.16846687010621436,0.10427278122891753,0.2326609589835112
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,61,371,plan_kept,0.7240528650605796,0.6510718887231695,0.7970338413979898
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,61,371,reversal,0.03066082369361058,0.010359948066530227,0.05096169932069093
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,61,371,stay_elsewhere,0.0,0.0,0.0
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,61,371,switch,0.13523511739519453,0.07764514945947437,0.1928250853309147
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,61,371,target_kept_mixed,0.09001264191717423,0.047395091368031175,0.1326301924663173
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,61,371,turn,0.11005119385061526,0.059309927659963554,0.16079246004126696
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,61,371,waiting_kept,0.46557335303719105,0.3688185484357163,0.5623281576386658
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,62,897,moving_kept,0.18631538065222644,0.1402894544010873,0.23234130690336557
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,62,897,plan_kept,0.715542027708928,0.6663075718575294,0.7647764835603267
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,62,897,reversal,0.05959384981954554,0.03717681216765702,0.08201088747143406
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,62,897,stay_elsewhere,0.004838709677419355,0.0,0.013035423157755808
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,62,897,switch,0.07767705994619702,0.05803604909869511,0.09731807079369892
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,62,897,target_kept_mixed,0.10038635450857712,0.0641529947571303,0.13661971426002395
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,62,897,turn,0.14234835284790995,0.1041860686214949,0.180510637074325
+main,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,62,897,waiting_kept,0.42884029254812456,0.3487682823403833,0.5089123027558657
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,moving_kept,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,plan_kept,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,reversal,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,stay_elsewhere,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,switch,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,target_kept_mixed,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,turn,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,waiting_kept,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,moving_kept,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,plan_kept,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,reversal,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,stay_elsewhere,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,switch,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,target_kept_mixed,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,turn,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,waiting_kept,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,moving_kept,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,plan_kept,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,reversal,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,stay_elsewhere,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,switch,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,target_kept_mixed,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,turn,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,waiting_kept,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,moving_kept,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,plan_kept,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,reversal,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,stay_elsewhere,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,switch,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,target_kept_mixed,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,turn,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,waiting_kept,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,moving_kept,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,plan_kept,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,reversal,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,stay_elsewhere,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,switch,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,target_kept_mixed,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,turn,,,
+main,2A1L1G_cooperative,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,waiting_kept,,,
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,All configs,4.0,36,148,moving_kept,0.09785353535353535,0.02581109648508928,0.1698959742219814
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,All configs,4.0,36,148,plan_kept,0.70361420986421,0.5790331013549879,0.8281953183734321
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,All configs,4.0,36,148,reversal,0.035279882154882154,0.0,0.07629510606820616
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,All configs,4.0,36,148,stay_elsewhere,0.001736111111111111,0.0,0.005260604042101289
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,All configs,4.0,36,148,switch,0.16522748085248085,0.062202860775288735,0.26825210092967294
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,All configs,4.0,36,148,target_kept_mixed,0.04551848614348614,0.007652521768808346,0.08338445051816394
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,All configs,4.0,36,148,turn,0.09414231601731601,0.011034555844114044,0.17725007619051797
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,All configs,4.0,36,148,waiting_kept,0.5602421883671884,0.4169432219536159,0.703541154780761
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Com,4.0,1,1,moving_kept,0.0,,
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Com,4.0,1,1,plan_kept,0.0,,
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Com,4.0,1,1,reversal,0.0,,
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Com,4.0,1,1,stay_elsewhere,0.0,,
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Com,4.0,1,1,switch,0.0,,
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Com,4.0,1,1,target_kept_mixed,0.0,,
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Com,4.0,1,1,turn,1.0,,
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Com,4.0,1,1,waiting_kept,0.0,,
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,CoT+Com,4.0,15,50,moving_kept,0.13262626262626262,0.005716832002395811,0.25953569325012943
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,CoT+Com,4.0,15,50,plan_kept,0.6995959595959597,0.500221955860691,0.8989699633312284
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,CoT+Com,4.0,15,50,reversal,0.06717171717171717,0.0,0.16618300660941598
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,CoT+Com,4.0,15,50,stay_elsewhere,0.0,0.0,0.0
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,CoT+Com,4.0,15,50,switch,0.11383838383838384,0.0,0.2295112573142127
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,CoT+Com,4.0,15,50,target_kept_mixed,0.05606060606060606,0.0,0.13348011858204137
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,CoT+Com,4.0,15,50,turn,0.1193939393939394,0.0,0.27352046082876513
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,CoT+Com,4.0,15,50,waiting_kept,0.510909090909091,0.2500344889204877,0.7717836928976942
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Act+Com,4.0,5,8,moving_kept,0.06666666666666667,0.0,0.2517630070131862
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Act+Com,4.0,5,8,plan_kept,0.4333333333333333,0.0,0.9729772615695678
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Act+Com,4.0,5,8,reversal,0.0,0.0,0.0
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Act+Com,4.0,5,8,stay_elsewhere,0.0,0.0,0.0
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Act+Com,4.0,5,8,switch,0.5666666666666667,0.027022738430432125,1.0
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Act+Com,4.0,5,8,target_kept_mixed,0.0,0.0,0.0
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Act+Com,4.0,5,8,turn,0.0,0.0,0.0
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Act+Com,4.0,5,8,waiting_kept,0.36666666666666664,0.0,0.8819530704024707
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Act+CoT+Com,4.0,15,89,moving_kept,0.08,0.0,0.20604288256608955
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Act+CoT+Com,4.0,15,89,plan_kept,0.8446336996336996,0.695453851941979,0.9938135473254203
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Act+CoT+Com,4.0,15,89,reversal,0.0175,0.0,0.04684538350042852
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Act+CoT+Com,4.0,15,89,stay_elsewhere,0.004166666666666667,0.0,0.013103277866324183
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Act+CoT+Com,4.0,15,89,switch,0.0938186813186813,0.0,0.23650687307977725
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Act+CoT+Com,4.0,15,89,target_kept_mixed,0.05318376068376069,0.0,0.11045911498449781
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Act+CoT+Com,4.0,15,89,turn,0.03988095238095238,0.0,0.08864530574500151
+main,2A2L1G_interdependent,gpt-oss:20b-cloud,Act+CoT+Com,4.0,15,89,waiting_kept,0.7114499389499389,0.5241459318306446,0.8987539460692332
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,All configs,4.0,76,978,moving_kept,0.24849906077270742,0.19078617224510752,0.3062119493003073
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,All configs,4.0,76,978,plan_kept,0.7102779818859939,0.6554099008662695,0.7651460629057183
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,All configs,4.0,76,978,reversal,0.05065642859667965,0.026310654745674192,0.0750022024476851
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,All configs,4.0,76,978,stay_elsewhere,0.0,0.0,0.0
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,All configs,4.0,76,978,switch,0.057089826882783544,0.038192864632658974,0.07598678913290811
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,All configs,4.0,76,978,target_kept_mixed,0.04360137647869845,0.028730864780709423,0.058471888176687484
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,All configs,4.0,76,978,turn,0.18197576263454293,0.1324895914263198,0.23146193384276606
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,All configs,4.0,76,978,waiting_kept,0.418177544634588,0.3319178856010394,0.5044372036681366
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Com,4.0,18,304,moving_kept,0.2516828607218184,0.14541313896647778,0.357952582477159
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Com,4.0,18,304,plan_kept,0.7645750574865642,0.7022521238489432,0.8268979911241852
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Com,4.0,18,304,reversal,0.0317191523073876,0.0,0.06587423250740096
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Com,4.0,18,304,stay_elsewhere,0.0,0.0,0.0
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Com,4.0,18,304,switch,0.07634296168609893,0.042929493648223085,0.10975642972397477
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Com,4.0,18,304,target_kept_mixed,0.05754106913420639,0.025774273946587573,0.0893078643218252
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Com,4.0,18,304,turn,0.12736282851994926,0.05939603399984554,0.19532962304005297
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Com,4.0,18,304,waiting_kept,0.4553511276305393,0.3018204079235606,0.608881847337518
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,CoT+Com,4.0,19,227,moving_kept,0.3095133934580697,0.17726232497432073,0.44176446194181873
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,CoT+Com,4.0,19,227,plan_kept,0.5416875789217289,0.39185324413607103,0.6915219137073868
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,CoT+Com,4.0,19,227,reversal,0.0895846335205603,0.016074996688435608,0.16309427035268498
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,CoT+Com,4.0,19,227,stay_elsewhere,0.0,0.0,0.0
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,CoT+Com,4.0,19,227,switch,0.056422305764411027,0.01781419751026827,0.09503041401855378
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,CoT+Com,4.0,19,227,target_kept_mixed,0.0375187969924812,0.004504611046749582,0.07053298293821282
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,CoT+Com,4.0,19,227,turn,0.3123054817932998,0.15684659665575537,0.4677643669308442
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,CoT+Com,4.0,19,227,waiting_kept,0.19465538847117794,0.04864120689249274,0.34066957004986315
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,19,136,moving_kept,0.2194653299916458,0.06646905267208639,0.37246160731120526
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,19,136,plan_kept,0.8631161236424396,0.7848130105984982,0.9414192366863811
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,19,136,reversal,0.011695906432748537,0.0,0.028581527257508687
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,19,136,stay_elsewhere,0.0,0.0,0.0
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,19,136,switch,0.013157894736842105,0.0,0.04080160579264523
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,19,136,target_kept_mixed,0.02587719298245614,0.0,0.05607981277622684
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,19,136,turn,0.11203007518796992,0.04181787710992199,0.18224227326601786
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,19,136,waiting_kept,0.6177736006683375,0.4102729584251489,0.8252742429115262
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,20,311,moving_kept,0.21525206900942195,0.12352931692091079,0.3069748210979331
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,20,311,plan_kept,0.6763752619929091,0.5813949827462892,0.771355541239529
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,20,311,reversal,0.0677306786350904,0.012936885838745214,0.12252447143143558
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,20,311,stay_elsewhere,0.0,0.0,0.0
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,20,311,switch,0.08213148616089792,0.033451867679120936,0.13081110464267492
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,20,311,target_kept_mixed,0.05367207792207792,0.023129838253453362,0.08421431759070247
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,20,311,turn,0.1737625732111026,0.09979729975609614,0.24772784666610909
+main,2A2L1G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,20,311,waiting_kept,0.4074511150614092,0.24301766946137973,0.5718845606614387
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,moving_kept,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,plan_kept,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,reversal,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,stay_elsewhere,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,switch,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,target_kept_mixed,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,turn,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,waiting_kept,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,moving_kept,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,plan_kept,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,reversal,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,stay_elsewhere,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,switch,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,target_kept_mixed,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,turn,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,waiting_kept,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,moving_kept,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,plan_kept,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,reversal,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,stay_elsewhere,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,switch,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,target_kept_mixed,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,turn,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,waiting_kept,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,moving_kept,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,plan_kept,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,reversal,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,stay_elsewhere,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,switch,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,target_kept_mixed,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,turn,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,waiting_kept,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,moving_kept,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,plan_kept,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,reversal,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,stay_elsewhere,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,switch,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,target_kept_mixed,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,turn,,,
+main,2A2L1G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,waiting_kept,,,
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,4.0,29,1850,moving_kept,0.33091832662866,0.2741342790559152,0.3877023742014048
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,4.0,29,1850,plan_kept,0.6005142149332284,0.5445223289938719,0.656506100872585
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,4.0,29,1850,reversal,0.10311208380060698,0.07620601948430514,0.13001814811690882
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,4.0,29,1850,stay_elsewhere,0.00045372050816696913,0.0,0.0013831248374751568
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,4.0,29,1850,switch,0.11019467418903885,0.0862097115221245,0.1341796368559532
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,4.0,29,1850,target_kept_mixed,0.07693314531546724,0.057091566570571545,0.09677472406036294
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,4.0,29,1850,turn,0.18572530656895866,0.14013792936048003,0.2313126837774373
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,4.0,29,1850,waiting_kept,0.19266274298910127,0.13508955312170112,0.2502359328565014
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Com,4.0,8,332,moving_kept,0.373744519900385,0.24684555171947237,0.5006434880812975
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Com,4.0,8,332,plan_kept,0.5454443627403454,0.3694495489997194,0.7214391764809713
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Com,4.0,8,332,reversal,0.10885369620322027,0.03546782369434548,0.18223956871209507
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Com,4.0,8,332,stay_elsewhere,0.001644736842105263,0.0,0.005533921466435499
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Com,4.0,8,332,switch,0.11523205529539515,0.027940908345248927,0.20252320224554138
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Com,4.0,8,332,target_kept_mixed,0.04592297639785042,0.02132100257043203,0.0705249502252688
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Com,4.0,8,332,turn,0.22882514891893388,0.06150190631444599,0.39614839152342174
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Com,4.0,8,332,waiting_kept,0.12577686644211,0.009551276331393771,0.24200245655282623
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,CoT+Com,4.0,5,308,moving_kept,0.26467681743543814,0.0,0.5403028913459516
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,CoT+Com,4.0,5,308,plan_kept,0.6290162710852366,0.4559683467638002,0.802064195406673
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,CoT+Com,4.0,5,308,reversal,0.0960740409016271,0.0,0.20782958108145222
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,CoT+Com,4.0,5,308,stay_elsewhere,0.0,0.0,0.0
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,CoT+Com,4.0,5,308,switch,0.12262427227944468,0.03490447009994484,0.21034407445894454
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,CoT+Com,4.0,5,308,target_kept_mixed,0.06145544111061352,0.014901319251689409,0.10800956296953762
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,CoT+Com,4.0,5,308,turn,0.15228541573369161,0.027632698194796662,0.27693813327258654
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,CoT+Com,4.0,5,308,waiting_kept,0.30288401253918495,0.018247984256223426,0.5875200408221465
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,8,636,moving_kept,0.3634502413148278,0.25616687359192863,0.47073360903772693
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,8,636,plan_kept,0.6421932470592497,0.5255142352538403,0.7588722588646591
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,8,636,reversal,0.08560488948817097,0.030668506922996747,0.14054127205334518
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,8,636,stay_elsewhere,0.0,0.0,0.0
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,8,636,switch,0.09796439596957338,0.07937492823017553,0.11655386370897122
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,8,636,target_kept_mixed,0.07632263414831184,0.06023118334274505,0.09241408495387862
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,8,636,turn,0.17423746748300586,0.11938456094904534,0.22909037401696639
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,8,636,waiting_kept,0.20242037159611018,0.07889392231124326,0.3259468208809771
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,8,574,moving_kept,0.29696116191653105,0.19904185502051713,0.39488046881254496
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,8,574,plan_kept,0.5960912499050854,0.5328423469021513,0.6593401529080196
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,8,574,reversal,0.11927644252229216,0.07632687494942328,0.16222601009516105
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,8,574,stay_elsewhere,0.0,0.0,0.0
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,8,574,switch,0.10961907249564434,0.07896096662540647,0.14027717836588222
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,8,574,target_kept_mixed,0.11822739052827304,0.055527849412749394,0.1809269316437967
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,8,574,turn,0.17501323507697814,0.12129571036130357,0.2287307597926527
+main,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,8,574,waiting_kept,0.18090269746028126,0.11406642385441508,0.24773897106614745
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,moving_kept,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,plan_kept,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,reversal,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,stay_elsewhere,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,switch,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,target_kept_mixed,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,turn,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,All configs,4.0,0,0,waiting_kept,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,moving_kept,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,plan_kept,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,reversal,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,stay_elsewhere,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,switch,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,target_kept_mixed,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,turn,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Com,4.0,0,0,waiting_kept,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,moving_kept,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,plan_kept,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,reversal,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,stay_elsewhere,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,switch,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,target_kept_mixed,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,turn,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,CoT+Com,4.0,0,0,waiting_kept,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,moving_kept,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,plan_kept,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,reversal,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,stay_elsewhere,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,switch,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,target_kept_mixed,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,turn,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+Com,4.0,0,0,waiting_kept,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,moving_kept,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,plan_kept,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,reversal,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,stay_elsewhere,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,switch,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,target_kept_mixed,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,turn,,,
+main,4A3L4G_interdependent,deepseek-v4.1-flash:1214-cloud,Act+CoT+Com,4.0,0,0,waiting_kept,,,
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,0.0,39,290,moving_kept,0.2089875698850058,0.14172522780404717,0.27624991196596443
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,1.0,20,199,moving_kept,0.15169191103014631,0.07545240696621748,0.22793141509407516
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,2.0,20,189,moving_kept,0.15558949641966718,0.08970276412040012,0.22147622871893424
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,3.0,19,195,moving_kept,0.21300883788418415,0.1187844128282016,0.30723326294016673
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,4.0,20,154,moving_kept,0.21303113553113553,0.09464860932595437,0.3314136617363167
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,5.0,20,204,moving_kept,0.17576724137931032,0.07778655942887266,0.27374792332974796
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,0.0,39,290,plan_kept,0.5804944343405882,0.4973421611434789,0.6636467075376976
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,1.0,20,199,plan_kept,0.7654374628639334,0.6244582815317403,0.9064166441961266
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,2.0,20,189,plan_kept,0.6266476465764891,0.5268877810396841,0.726407512113294
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,3.0,19,195,plan_kept,0.6853565594147312,0.5912118821451433,0.779501236684319
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,4.0,20,154,plan_kept,0.7096142191142191,0.603608016619845,0.8156204216085932
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,5.0,20,204,plan_kept,0.7020229885057472,0.5688626069868212,0.8351833700246731
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,0.0,39,290,reversal,0.06737388916876097,0.02786811876018392,0.10687965957733803
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,1.0,20,199,reversal,0.06022795831619361,0.011716504768792595,0.10873941186359462
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,2.0,20,189,reversal,0.0957586594303862,0.02400150082643837,0.16751581803433402
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,3.0,19,195,reversal,0.07689223057644111,0.0,0.15442503599009144
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,4.0,20,154,reversal,0.03233516483516484,0.0,0.06554450107640247
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,5.0,20,204,reversal,0.08036877394636015,0.022446463638918897,0.1382910842538014
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,0.0,39,290,stay_elsewhere,0.0,0.0,0.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,1.0,20,199,stay_elsewhere,0.0,0.0,0.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,2.0,20,189,stay_elsewhere,0.0,0.0,0.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,3.0,19,195,stay_elsewhere,0.0043859649122807015,0.0,0.013600535264215079
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,4.0,20,154,stay_elsewhere,0.0,0.0,0.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,5.0,20,204,stay_elsewhere,0.0,0.0,0.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,0.0,39,290,switch,0.15336479759556684,0.07880062652180915,0.22792896866932455
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,1.0,20,199,switch,0.06307612322318204,0.01785440487042289,0.10829784157594119
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,2.0,20,189,switch,0.09385933116009018,0.03831100990621802,0.14940765241396234
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,3.0,19,195,switch,0.0614298905157631,0.020450445891770537,0.10240933513975567
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,4.0,20,154,switch,0.11275091575091575,0.04872515104869035,0.17677668045314116
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,5.0,20,204,switch,0.03514272030651341,0.0012595388709226857,0.06902590174210413
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,0.0,39,290,target_kept_mixed,0.06266495849829183,0.02828986933839065,0.09704004765819302
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,1.0,20,199,target_kept_mixed,0.06881186623833682,0.02723964453182133,0.11038408794485231
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,2.0,20,189,target_kept_mixed,0.03933762947994447,0.011105165221815996,0.06757009373807295
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,3.0,19,195,target_kept_mixed,0.053221870465637776,0.007758048028531923,0.09868569290274362
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,4.0,20,154,target_kept_mixed,0.1201901431901432,0.05309221019096386,0.18728807618932256
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,5.0,20,204,target_kept_mixed,0.049746521476104054,0.010214877516392863,0.08927816543581524
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,0.0,39,290,turn,0.19876687889508401,0.13026985590456322,0.2672639018856048
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,1.0,20,199,turn,0.1112584555966909,0.04079552886387444,0.18172138232950735
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,2.0,20,189,turn,0.18373436283303451,0.10764707579954448,0.25982164986652456
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,3.0,19,195,turn,0.17193535458078393,0.09348605539691003,0.25038465376465785
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,4.0,20,154,turn,0.1452997002997003,0.0656446121895522,0.2249547884098484
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,5.0,20,204,turn,0.18246551724137933,0.0626027649939254,0.30232826948883323
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,0.0,39,290,waiting_kept,0.30884190595729055,0.21554490564568207,0.40213890626889903
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,1.0,20,199,waiting_kept,0.5449336855954503,0.38477907507797293,0.7050882961129277
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,2.0,20,189,waiting_kept,0.4317205206768774,0.2904962647289618,0.572944776624793
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,3.0,19,195,waiting_kept,0.41912585106490924,0.23995901900177286,0.5982926831280456
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,4.0,20,154,waiting_kept,0.3763929403929404,0.21083056302754172,0.5419553177583392
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,5.0,20,204,waiting_kept,0.4765092256503327,0.31704377836262315,0.6359746729380422
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,0.0,19,84,moving_kept,0.21403508771929824,0.09346419617682884,0.33460597926176766
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,1.0,10,73,moving_kept,0.12484848484848485,0.003399544209149799,0.2462974254878199
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,2.0,10,58,moving_kept,0.0965873015873016,0.00808076993173222,0.185093833242871
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,3.0,9,64,moving_kept,0.19444444444444445,0.045317120624015494,0.3435717682648734
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,10,49,moving_kept,0.2666666666666667,0.03712407010999885,0.4962092632233346
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,5.0,10,54,moving_kept,0.14583333333333331,0.0,0.30924155828612454
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,0.0,19,84,plan_kept,0.5842105263157894,0.44668102729329606,0.7217400253382827
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,1.0,10,73,plan_kept,0.9214141414141415,0.8260759282500129,1.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,2.0,10,58,plan_kept,0.6645238095238095,0.5037882934030746,0.8252593256445444
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,3.0,9,64,plan_kept,0.6919515669515669,0.538725525951062,0.8451776079520718
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,10,49,plan_kept,0.7384848484848485,0.5552846873157454,0.9216850096539516
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,5.0,10,54,plan_kept,0.6888888888888889,0.45638940271240674,0.9213883750653711
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,0.0,19,84,reversal,0.013157894736842105,0.0,0.04080160579264523
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,1.0,10,73,reversal,0.00909090909090909,0.0,0.0296559742072564
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,2.0,10,58,reversal,0.06666666666666667,0.0,0.16720698501325354
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,3.0,9,64,reversal,0.06481481481481483,0.0,0.192033382825655
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,10,49,reversal,0.01,0.0,0.03262157162798204
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,5.0,10,54,reversal,0.09027777777777778,0.0,0.20319638265997164
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,0.0,19,84,stay_elsewhere,0.0,0.0,0.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,1.0,10,73,stay_elsewhere,0.0,0.0,0.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,2.0,10,58,stay_elsewhere,0.0,0.0,0.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,3.0,9,64,stay_elsewhere,0.0,0.0,0.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,10,49,stay_elsewhere,0.0,0.0,0.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,5.0,10,54,stay_elsewhere,0.0,0.0,0.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,0.0,19,84,switch,0.2506578947368421,0.10828267728268548,0.3930331121909987
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,1.0,10,73,switch,0.0202020202020202,0.0,0.05085860924326169
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,2.0,10,58,switch,0.095,0.00229788728506429,0.1877021127149357
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,3.0,9,64,switch,0.07222222222222223,0.0,0.15623044640770845
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,10,49,switch,0.11333333333333333,0.0008134888365763232,0.22585317783009035
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,5.0,10,54,switch,0.0125,0.0,0.04077696453497756
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,0.0,19,84,target_kept_mixed,0.030701754385964907,0.0,0.07552916334046919
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,1.0,10,73,target_kept_mixed,0.06400543900543901,0.0,0.13356544404435794
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,2.0,10,58,target_kept_mixed,0.04380952380952381,0.0,0.09906004641981708
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,3.0,9,64,target_kept_mixed,0.05092592592592592,0.0,0.1383123025001979
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,10,49,target_kept_mixed,0.09909090909090909,0.0,0.21592630311556665
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,5.0,10,54,target_kept_mixed,0.02222222222222222,0.0,0.055735661671084506
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,0.0,19,84,turn,0.15197368421052632,0.04692253047216392,0.2570248379488887
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,1.0,10,73,turn,0.04929292929292929,0.0,0.10823725867723033
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,2.0,10,58,turn,0.1738095238095238,0.05255937922729899,0.29505966839174863
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,3.0,9,64,turn,0.17101139601139603,0.03737959189389875,0.30464320012889334
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,10,49,turn,0.13818181818181818,0.016100829202519346,0.26026280716111705
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,5.0,10,54,turn,0.20833333333333331,0.0,0.44176502457851174
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,0.0,19,84,waiting_kept,0.33947368421052626,0.19312953194637897,0.4858178364746736
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,1.0,10,73,waiting_kept,0.7325602175602176,0.5576771873039028,0.9074432478165324
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,2.0,10,58,waiting_kept,0.5241269841269841,0.3327025739009134,0.7155513943530548
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,3.0,9,64,waiting_kept,0.44658119658119655,0.15777993118806355,0.7353824619743295
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,4.0,10,49,waiting_kept,0.3727272727272727,0.07791705963286305,0.6675374858216823
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,5.0,10,54,waiting_kept,0.5208333333333333,0.3100562739497983,0.7316103927168682
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,0.0,20,206,moving_kept,0.20419242794242792,0.12761050589968304,0.2807743499851728
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,1.0,10,126,moving_kept,0.17853533721180778,0.06408538547323094,0.2929852889503846
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,2.0,10,131,moving_kept,0.21459169125203278,0.11651721944099358,0.312666163063072
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,3.0,10,131,moving_kept,0.22971679197994987,0.08254938263943642,0.3768842013204633
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,10,105,moving_kept,0.1593956043956044,0.044677246521450456,0.27411396226975837
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,5.0,10,150,moving_kept,0.20570114942528733,0.06559872049564433,0.34580357835493036
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,0.0,20,206,plan_kept,0.5769641469641471,0.4677668750401412,0.6861614188881531
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,1.0,10,126,plan_kept,0.6094607843137255,0.3619293787712401,0.856992189856211
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,2.0,10,131,plan_kept,0.5887714836291685,0.4417415464272839,0.7358014208310532
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,3.0,10,131,plan_kept,0.6794210526315789,0.5347462465208295,0.8240958587423284
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,10,105,plan_kept,0.6807435897435898,0.5361261423818161,0.8253610371053636
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,5.0,10,150,plan_kept,0.7151570881226054,0.5329386857325087,0.897375490512702
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,0.0,20,206,reversal,0.11887908387908389,0.051289310781049466,0.1864688569771183
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,1.0,10,126,reversal,0.11136500754147813,0.020753142314080555,0.20197687276887571
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,2.0,10,131,reversal,0.12485065219410571,0.0051619476606048625,0.24453935672760657
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,3.0,10,131,reversal,0.08776190476190478,0.0,0.20558390041893093
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,10,105,reversal,0.05467032967032968,0.0,0.12070411968796005
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,5.0,10,150,reversal,0.07045977011494253,0.009754442299526947,0.13116509793035813
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,0.0,20,206,stay_elsewhere,0.0,0.0,0.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,1.0,10,126,stay_elsewhere,0.0,0.0,0.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,2.0,10,131,stay_elsewhere,0.0,0.0,0.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,3.0,10,131,stay_elsewhere,0.008333333333333333,0.0,0.02718464302331837
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,10,105,stay_elsewhere,0.0,0.0,0.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,5.0,10,150,stay_elsewhere,0.0,0.0,0.0
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,0.0,20,206,switch,0.06093635531135531,0.02886545542950438,0.09300725519320624
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,1.0,10,126,switch,0.10595022624434389,0.02194954852753027,0.1899509039611575
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,2.0,10,131,switch,0.09271866232018036,0.011332994768183169,0.17410432987217755
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,3.0,10,131,switch,0.05171679197994987,0.008682243245632541,0.09475134071426719
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,10,105,switch,0.11216849816849817,0.02523551500933599,0.19910148132766034
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,5.0,10,150,switch,0.05778544061302682,0.0,0.12320609924160011
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,0.0,20,206,target_kept_mixed,0.0930300024050024,0.04111815733943215,0.14494184747057265
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,1.0,10,126,target_kept_mixed,0.07361829347123465,0.013127313429759348,0.13410927351270996
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,2.0,10,131,target_kept_mixed,0.03486573515036513,0.005609374429260367,0.0641220958714699
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,3.0,10,131,target_kept_mixed,0.05528822055137844,0.0,0.11205235157189611
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,10,105,target_kept_mixed,0.14128937728937727,0.051575773883943396,0.23100298069481112
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,5.0,10,150,target_kept_mixed,0.07727082072998588,0.001619748321427833,0.15292189313854393
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,0.0,20,206,turn,0.24322041384541385,0.14958804971124515,0.3368527779795826
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,1.0,10,126,turn,0.1732239819004525,0.04419910409277772,0.30224885970812726
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,2.0,10,131,turn,0.1936592018565453,0.07644108628448204,0.3108773174286086
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,3.0,10,131,turn,0.17276691729323307,0.05716014453159664,0.2883736900548695
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,10,105,turn,0.1524175824175824,0.024617280318292495,0.28021788451687235
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,5.0,10,150,turn,0.15659770114942528,0.031659293941607936,0.28153610835724263
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,0.0,20,206,waiting_kept,0.2797417166167166,0.15029471265091465,0.40918872058251854
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,1.0,10,126,waiting_kept,0.357307153630683,0.12089575496131458,0.5937185523000514
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,2.0,10,131,waiting_kept,0.33931405722677066,0.11124619757692297,0.5673819168766183
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,3.0,10,131,waiting_kept,0.39441604010025066,0.11786599543904608,0.6709660847614553
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,4.0,10,105,waiting_kept,0.3800586080586081,0.16036124848239006,0.5997559676348261
+history verification,2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,5.0,10,150,waiting_kept,0.4321851179673322,0.15154263486192832,0.7128276010727361
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,0.0,15,903,moving_kept,0.28393339967597797,0.22063029078180024,0.3472365085701557
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,1.0,8,433,moving_kept,0.29821178026184714,0.17502109774297142,0.42140246278072285
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,2.0,8,511,moving_kept,0.31262581676469814,0.23651270506830457,0.3887389284610917
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,3.0,8,393,moving_kept,0.36099590649284263,0.23323108900248396,0.4887607239832013
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,4.0,8,450,moving_kept,0.26530354320602,0.18829514752946236,0.34231193888257766
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,0.0,15,903,plan_kept,0.5173613057863788,0.4542418831285032,0.5804807284442545
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,1.0,8,433,plan_kept,0.5684560597110775,0.4456476018522747,0.6912645175698803
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,2.0,8,511,plan_kept,0.5308285920325702,0.3884417303716371,0.6732154536935032
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,3.0,8,393,plan_kept,0.686082459695192,0.6012146848333361,0.7709502345570479
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,4.0,8,450,plan_kept,0.5980568494113386,0.4865281598445489,0.7095855389781284
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,0.0,15,903,reversal,0.153751418446633,0.10960306647688645,0.19789977041637957
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,1.0,8,433,reversal,0.11987710264918114,0.05615669316165289,0.18359751213670938
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,2.0,8,511,reversal,0.1638768983630621,0.04530368280028586,0.28245011392583835
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,3.0,8,393,reversal,0.053436386827686616,0.02159442139630132,0.0852783522590719
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,4.0,8,450,reversal,0.09693777369860962,0.04346484752290909,0.15041069987431016
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,0.0,15,903,stay_elsewhere,0.0,0.0,0.0
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,1.0,8,433,stay_elsewhere,0.0,0.0,0.0
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,2.0,8,511,stay_elsewhere,0.0021551724137931034,0.0,0.007251345369812033
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,3.0,8,393,stay_elsewhere,0.0,0.0,0.0
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,4.0,8,450,stay_elsewhere,0.0017857142857142857,0.0,0.00600825759212997
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,0.0,15,903,switch,0.09896264846318563,0.07527076219660889,0.12265453472976237
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,1.0,8,433,switch,0.12496143918980672,0.06396142915769751,0.18596144922191593
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,2.0,8,511,switch,0.125960642628567,0.10067477313985898,0.151246512117275
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,3.0,8,393,switch,0.11838471077796275,0.03415393201109894,0.20261548954482655
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,4.0,8,450,switch,0.12196295062007136,0.07491963675256429,0.16900626448757844
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,0.0,15,903,target_kept_mixed,0.07133310007625313,0.049817791094733194,0.09284840905777306
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,1.0,8,433,target_kept_mixed,0.08486791680926381,0.04784611595571197,0.12188971766281564
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,2.0,8,511,target_kept_mixed,0.09268287416095002,0.05427532188086766,0.13109042644103236
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,3.0,8,393,target_kept_mixed,0.068255212999831,0.038430552823988884,0.09807987317567313
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,4.0,8,450,target_kept_mixed,0.13043492670040657,0.06264973382859376,0.19822011957221938
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,0.0,15,903,turn,0.22992462730380253,0.19691100326277378,0.2629382513448313
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,1.0,8,433,turn,0.18670539844993458,0.06780541629200934,0.3056053806078598
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,2.0,8,511,turn,0.17717869456200758,0.1413441419862218,0.21301324713779335
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,3.0,8,393,turn,0.14209644269915858,0.07758337624180406,0.2066095091565131
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,4.0,8,450,turn,0.18125671198426618,0.09678763832242553,0.2657257856461068
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,0.0,15,903,waiting_kept,0.16209480603414775,0.10233536355225774,0.22185424851603774
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,1.0,8,433,waiting_kept,0.18537636263996654,0.07902635250586156,0.29172637277407154
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,2.0,8,511,waiting_kept,0.12551990110692204,0.06677239707782669,0.18426740513601741
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,3.0,8,393,waiting_kept,0.2568313402025184,0.17152009211964314,0.3421425882853937
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,All configs,4.0,8,450,waiting_kept,0.20231837950491202,0.0752192890227052,0.32941746998711885
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,0.0,8,498,moving_kept,0.3076790410087449,0.1955569798836968,0.41980110213379296
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,1.0,4,191,moving_kept,0.2851817042606516,0.0,0.6189384417596958
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,2.0,4,339,moving_kept,0.35289757120853643,0.23672715210496426,0.4690679903121086
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,3.0,4,162,moving_kept,0.34469901085111093,0.0,0.6962296240403629
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,4,241,moving_kept,0.2563773945352893,0.07043716681512677,0.4423176222554518
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,0.0,8,498,plan_kept,0.5491169214884372,0.4570533614973656,0.6411804814795088
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,1.0,4,191,plan_kept,0.5144936204146731,0.20069904766931973,0.8282881931600263
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,2.0,4,339,plan_kept,0.6229994424954448,0.5022114704214977,0.7437874145693919
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,3.0,4,162,plan_kept,0.6281498363721365,0.4438540729355865,0.8124455998086866
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,4,241,plan_kept,0.5233779378516221,0.2659825584004389,0.7807733173028053
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,0.0,8,498,reversal,0.10907874918110111,0.06295008058662467,0.15520741777557756
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,1.0,4,191,reversal,0.17408578263841423,0.0589223244553083,0.28924924082152015
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,2.0,4,339,reversal,0.09710249059906399,0.04828628896733284,0.14591869223079515
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,3.0,4,162,reversal,0.06015169410201521,0.0,0.13427705033290716
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,4,241,reversal,0.12408096289675237,0.008772123452169267,0.23938980234133547
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,0.0,8,498,stay_elsewhere,0.0,0.0,0.0
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,1.0,4,191,stay_elsewhere,0.0,0.0,0.0
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,2.0,4,339,stay_elsewhere,0.0,0.0,0.0
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,3.0,4,162,stay_elsewhere,0.0,0.0,0.0
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,4,241,stay_elsewhere,0.0,0.0,0.0
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,0.0,8,498,switch,0.11512643376101564,0.08156399234337648,0.1486888751786548
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,1.0,4,191,switch,0.09193438140806562,0.0,0.22911861464082633
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,2.0,4,339,switch,0.12037286671067367,0.10364231388580071,0.1371034195355466
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,3.0,4,162,switch,0.1621616717108339,0.0,0.36702321205855926
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,4,241,switch,0.12277744185638922,0.04583043611821647,0.19972444759456198
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,0.0,8,498,target_kept_mixed,0.06162764080882548,0.03167173961534958,0.09158354200230139
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,1.0,4,191,target_kept_mixed,0.07789929368876738,0.0,0.1792010167144874
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,2.0,4,339,target_kept_mixed,0.10783602938086091,0.058635195742156025,0.1570368630195658
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,3.0,4,162,target_kept_mixed,0.07270121306070225,0.011939596879425696,0.1334628292419788
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,4,241,target_kept_mixed,0.16320412044096255,0.0019693975517369733,0.32443884333018813
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,0.0,8,498,turn,0.22667789556944612,0.16149584320462979,0.29185994793426245
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,1.0,4,191,turn,0.21948621553884712,0.0,0.5249036152549159
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,2.0,4,339,turn,0.15952520019481756,0.08325553902242595,0.23579486136720917
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,3.0,4,162,turn,0.1495367978150144,0.0,0.3256321664899906
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,4,241,turn,0.22976365739523635,0.021155075817596014,0.4383722389728767
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,0.0,8,498,waiting_kept,0.17981023967086684,0.0831754720694828,0.2764450072722509
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,1.0,4,191,waiting_kept,0.15141262246525405,0.0,0.3737440124157968
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,2.0,4,339,waiting_kept,0.1622658419060475,0.07655857077162,0.24797311304047503
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,3.0,4,162,waiting_kept,0.2107496124603233,0.03062982366189959,0.39086940125874703
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+Com,4.0,4,241,waiting_kept,0.10379642287537023,0.0,0.2584815797998145
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,0.0,7,405,moving_kept,0.2567955238671016,0.1746238802807561,0.33896716745344707
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,1.0,4,242,moving_kept,0.3112418562630427,0.18578072065948362,0.4367029918666018
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,2.0,4,172,moving_kept,0.27235406232085996,0.11575504494645317,0.42895307969526675
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,3.0,4,231,moving_kept,0.3772928021345743,0.2649695995025113,0.48961600476663725
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,4,209,moving_kept,0.27422969187675067,0.15168862997717206,0.3967707537763293
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,0.0,7,405,plan_kept,0.4810691735554551,0.3744756620680342,0.587662685042876
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,1.0,4,242,plan_kept,0.6224184990074821,0.5256858189152905,0.7191511790996737
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,2.0,4,172,plan_kept,0.4386577415696956,0.12334374783722224,0.753971735302169
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,3.0,4,231,plan_kept,0.7440150830182476,0.6787743046754998,0.8092558613609954
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,4,209,plan_kept,0.6727357609710551,0.6375981853807823,0.707873336561328
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,0.0,7,405,reversal,0.2048058976072409,0.1357459757630607,0.27386581945142113
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,1.0,4,242,reversal,0.06566842265994809,0.03077866434203861,0.10055818097785757
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,2.0,4,172,reversal,0.23065130612706025,0.0,0.5245140070453039
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,3.0,4,231,reversal,0.04672107955335804,0.0,0.09936530238775174
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,4,209,reversal,0.06979458450046686,0.0,0.14660023336821665
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,0.0,7,405,stay_elsewhere,0.0,0.0,0.0
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,1.0,4,242,stay_elsewhere,0.0,0.0,0.0
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,2.0,4,172,stay_elsewhere,0.004310344827586207,0.0,0.01802778579863667
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,3.0,4,231,stay_elsewhere,0.0,0.0,0.0
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,4,209,stay_elsewhere,0.0035714285714285713,0.0,0.014937308233156098
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,0.0,7,405,switch,0.08048975097995134,0.04299123816694063,0.11798826379296205
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,1.0,4,242,switch,0.15798849697154782,0.08540271493099973,0.23057427901209593
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,2.0,4,172,switch,0.1315484185464603,0.061449692180746904,0.20164714491217367
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,3.0,4,231,switch,0.07460774984509162,0.003447342807527412,0.14576815688265582
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,4,209,switch,0.12114845938375349,0.008093068446658178,0.23420385032084878
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,0.0,7,405,target_kept_mixed,0.08242505352474187,0.043680377006623784,0.12116973004285997
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,1.0,4,242,target_kept_mixed,0.09183653992976026,0.06028173013693376,0.12339134972258677
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,2.0,4,172,target_kept_mixed,0.07752971894103913,0.0,0.16971476659097234
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,3.0,4,231,target_kept_mixed,0.06380921293895978,0.0030351725532164753,0.12458325332470307
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,4,209,target_kept_mixed,0.0976657329598506,0.022882577370440124,0.1724488885492611
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,0.0,7,405,turn,0.23363517785735266,0.20199518888178797,0.26527516683291735
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,1.0,4,242,turn,0.15392458136102205,0.016212000130741033,0.29163716259130307
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,2.0,4,172,turn,0.19483218892919754,0.14067331299955027,0.2489910648588448
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,3.0,4,231,turn,0.13465608758330277,0.07303644703753115,0.1962757281290744
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,4,209,turn,0.13274976657329596,0.10263208209174281,0.1628674510548491
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,0.0,7,405,waiting_kept,0.14184859616361165,0.04623914604664023,0.23745804628058306
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,1.0,4,242,waiting_kept,0.21934010281467908,0.023419410252345146,0.415260795377013
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,2.0,4,172,waiting_kept,0.08877396030779659,0.0,0.20151470059187776
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,3.0,4,231,waiting_kept,0.3029130679447135,0.1815087865336541,0.4243173493557729
+history verification,4A3L4G_interdependent,gpt-oss:120b-cloud,Act+CoT+Com,4.0,4,209,waiting_kept,0.3008403361344538,0.08385357095948734,0.5178271013094203

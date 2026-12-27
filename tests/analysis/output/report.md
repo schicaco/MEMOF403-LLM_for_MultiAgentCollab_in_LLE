@@ -1,6 +1,6 @@
 # LLE experiment analysis
 
-Generated 2026-12-24 17:11 by `tests/analysis/analyse_results.py`.
+Generated 2026-12-25 20:43 by `tests/analysis/analyse_results.py`.
 
 Configurations: **Act** = available actions shown, **CoT** = chain of thought, **Com** = communication, **Base** = none of them. Models are never pooled. Error bars and intervals are 95% CIs (t-interval for means, Wilson for rates).
 
@@ -12,14 +12,14 @@ Configurations: **Act** = available actions shown, **CoT** = chain of thought, *
 | 2A2L1G_independent | gpt-oss 120b | False | 320 | 0 | 320 | 10 | 15 | 5 | 4 | 0 | 0 | 0 |
 | 2A1L_cooperative | gpt-oss 120b | False | 320 | 1 | 319 | 10 | 30 | 5 | 4 | 0 | 0 | 0 |
 | 2A1L1G_cooperative | gpt-oss 20b | False | 416 | 3 | 413 | 10 | 20, 30 | 5 | 8 | 34 | 0 | 0 |
-| 2A1L1G_cooperative | gpt-oss 120b | True | 140 | 0 | 140 | 10 | 20 | 0, 1, 2, 3, 4, 5 | 2 | 0 | 0 | 0 |
 | 2A1L1G_cooperative | gpt-oss 120b | False | 590 | 89 | 501 | 10 | 30 | 5 | 8 | 1 | 0 | 0 |
+| 2A1L1G_cooperative | gpt-oss 120b | True | 140 | 0 | 140 | 10 | 20 | 0, 1, 2, 3, 4, 5 | 2 | 0 | 0 | 0 |
 | 2A1L1G_cooperative | deepseek-v4.1-flash | False | 160 | 0 | 160 | 10 | 20 | 5 | 2 | 0 | 0 | 4 |
 | 2A2L1G_interdependent | gpt-oss 20b | False | 160 | 0 | 160 | 10 | 20 | 5 | 2 | 13 | 0 | 0 |
 | 2A2L1G_interdependent | gpt-oss 120b | False | 160 | 0 | 160 | 10 | 20 | 5 | 2 | 0 | 0 | 0 |
 | 2A2L1G_interdependent | deepseek-v4.1-flash | False | 160 | 0 | 160 | 10 | 20 | 5 | 2 | 0 | 0 | 0 |
-| 4A3L4G_interdependent | gpt-oss 120b | True | 48 | 0 | 48 | 1 | 78 | 0, 1, 2, 3, 4 | 8 | 0 | 0 | 0 |
 | 4A3L4G_interdependent | gpt-oss 120b | False | 61 | 0 | 61 | 1 | 78 | 5 | 8 | 1 | 0 | 0 |
+| 4A3L4G_interdependent | gpt-oss 120b | True | 48 | 0 | 48 | 1 | 78 | 0, 1, 2, 3, 4 | 8 | 0 | 0 | 0 |
 | 4A3L4G_interdependent | deepseek-v4.1-flash | False | 16 | 1 | 15 | 1 | 78 | 5 | 2 | 0 | 0 | 0 |
 
 - `failed_server_error` runs (Ollama server errors, no result) are excluded from every statistic.
