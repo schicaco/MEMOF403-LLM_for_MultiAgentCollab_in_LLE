@@ -1,0 +1,12 @@
+family,model,memory_id,past_rounds,round_limit,config,worlds,runs
+2A1L1G_cooperative,gpt-oss:120b-cloud,learned,5,20,Act+Com,5,20
+2A1L1G_cooperative,gpt-oss:120b-cloud,learned-v10,5,20,Act+Com,5,20
+2A1L1G_cooperative,gpt-oss:120b-cloud,learned-v5,5,20,Act+Com,5,20
+2A1L1G_cooperative,gpt-oss:120b-cloud,none,5,20,Act+Com,5,20
+2A1L1G_cooperative,gpt-oss:120b-cloud,offline-pairs-coop,5,20,Act+Com,5,20
+2A1L1G_cooperative,gpt-oss:120b-cloud,offline-single-coop,5,20,Act+Com,5,20
+2A1L1G_cooperative,gpt-oss:120b-cloud,rules-only,5,20,Act+Com,5,20
+2A2L1G_interdependent,gpt-oss:120b-cloud,learned-coop-all,2,20,Act+Com,10,40
+2A2L1G_interdependent,gpt-oss:120b-cloud,learned-v19,2,20,Act+Com,10,40
+2A2L1G_interdependent,gpt-oss:120b-cloud,none,2,20,Act+Com,10,39
+2A2L1G_interdependent,gpt-oss:120b-cloud,rules-only-coop-all,2,20,Act+Com,10,40

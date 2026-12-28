@@ -1,0 +1,32 @@
+{
+  "origin": "offline",
+  "version": 1,
+  "next_id": 4,
+  "max_lessons": 15,
+  "lessons": [
+    {
+      "id": 1,
+      "text": "Before attempting to cross a row with a laser, verify whether any player of the laser’s color can safely stand on a beam cell to block it; if not, assign that player to block the beam instead of trying to cross.",
+      "support": 1,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-01"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "If a player cannot reach any exit safely, have them occupy a safe beam cell that blocks the laser to help the teammate move, rather than staying idle for many rounds.",
+      "support": 1,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-01"
+      ]
+    },
+    {
+      "id": 3,
+      "text": "Decide early which player will head for an exit first and move them there as quickly as possible, then let the remaining player handle other objectives.",
+      "support": 1,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-01"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "origin": "offline-pairs",
+  "version": 3,
+  "next_id": 5,
+  "max_lessons": 15,
+  "lessons": [
+    {
+      "id": 1,
+      "text": "Before crossing a laser row, check if a teammate of that laser’s color can safely stand on a beam cell to block it, and plan that move first.",
+      "support": 3,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-01-vs-run-05",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02-vs-run-06",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-03-vs-run-07"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "Clearly communicate the exact blocking cell and the round when the crossing teammate may move, to avoid collisions and ensure the path is safe.",
+      "support": 3,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-01-vs-run-05",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02-vs-run-06",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-03-vs-run-07"
+      ]
+    },
+    {
+      "id": 3,
+      "text": "Wait for explicit confirmation that the teammate crossing the laser row has reached the safe cell before you leave the blocking position.",
+      "support": 2,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02-vs-run-06",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-03-vs-run-07"
+      ]
+    },
+    {
+      "id": 4,
+      "text": "Before moving into a cell that both players may need, announce your intended arrival round and adjust to avoid occupying the same cell.",
+      "support": 1,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-03-vs-run-07"
+      ]
+    }
+  ]
+}

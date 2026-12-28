@@ -1,0 +1,67 @@
+{
+  "origin": "offline-pairs",
+  "version": 5,
+  "next_id": 7,
+  "max_lessons": 15,
+  "lessons": [
+    {
+      "id": 1,
+      "text": "Before crossing a laser row, check if a teammate of that laser’s color can safely stand on a beam cell to block it, and plan that move first.",
+      "support": 5,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-01-vs-run-05",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02-vs-run-06",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-03-vs-run-07",
+        "AGREE:2A1L1G_cooperative/world2/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02-vs-run-01",
+        "AGREE:2A1L1G_cooperative/world2/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-07-vs-run-03"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "Clearly communicate the exact blocking cell and the round when the crossing teammate may move, to avoid collisions and ensure the path is safe.",
+      "support": 5,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-01-vs-run-05",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02-vs-run-06",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-03-vs-run-07",
+        "AGREE:2A1L1G_cooperative/world2/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02-vs-run-01",
+        "AGREE:2A1L1G_cooperative/world2/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-07-vs-run-03"
+      ]
+    },
+    {
+      "id": 3,
+      "text": "Wait for explicit confirmation that the teammate acting as blocker is still on the beam cell when you start crossing, and that they will remain there until you have fully passed the laser line.",
+      "support": 3,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02-vs-run-06",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-03-vs-run-07",
+        "EDIT:2A1L1G_cooperative/world2/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02-vs-run-01",
+        "AGREE:2A1L1G_cooperative/world2/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-07-vs-run-03"
+      ]
+    },
+    {
+      "id": 4,
+      "text": "Before moving into a cell that both players may need, announce your intended arrival round and adjust to avoid occupying the same cell.",
+      "support": 1,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-03-vs-run-07"
+      ]
+    },
+    {
+      "id": 5,
+      "text": "If you are the blocker, stay on the beam cell for at least one full round after the crossing teammate reaches safety, then you may move away.",
+      "support": 1,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world2/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02-vs-run-01"
+      ]
+    },
+    {
+      "id": 6,
+      "text": "If you are the only player able to safely stand on a laser beam cell, move onto it early to serve as a blocker, even if it temporarily delays your own progress.",
+      "support": 1,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world2/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-07-vs-run-03"
+      ]
+    }
+  ]
+}

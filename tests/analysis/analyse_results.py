@@ -513,6 +513,20 @@ def finish(fig, path: Path, title: str, handles: list, subtitle: str | None = No
     plt.close(fig)
 
 
+def finish_legend_below(fig, path: Path, title: str, handles: list, subtitle: str, ncol: int = 2) -> None:
+    """Like finish(), but the legend goes under the panels: the memory labels are too long for the header."""
+    rows = -(-len(handles) // ncol)
+    bottom = (0.3 + 0.24 * rows) / fig.get_figheight()
+    fig.suptitle(title, x=0.01, y=0.995, ha="left", va="top", fontsize=12, fontweight="bold")
+    fig.text(0.01, 1 - 0.38 / fig.get_figheight(), subtitle, ha="left", va="top", fontsize=8.5, color=TEXT_2)
+    fig.tight_layout(rect=(0, bottom, 1, 1 - 0.75 / fig.get_figheight()))
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.005), ncol=ncol, fontsize=8.5,
+               frameon=False, handlelength=1.2)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path)
+    plt.close(fig)
+
+
 def patches(items: list[tuple[str, str]]) -> list:
     return [Patch(facecolor=color, label=label) for label, color in items]
 
@@ -1026,6 +1040,10 @@ def memory_conditions(df: pd.DataFrame) -> list[str]:
     return sorted(origin.index, key=lambda c: (MEMORY_ORIGIN_RANK.get(origin[c], 3), c))
 
 
+# Memory figures that pool families can show more conditions than SLOTS has colours: extra, darker hues.
+MEMORY_SLOTS = SLOTS + ["#7a4a00", "#0f6e7a", "#8c2d6e", "#4d5b00"]
+
+
 def memory_colors(df: pd.DataFrame) -> dict[str, str]:
     origin = df.groupby("memory_id").memory_origin.first()
     colors, i = {}, 0
@@ -1033,12 +1051,57 @@ def memory_colors(df: pd.DataFrame) -> dict[str, str]:
         if origin[c] == "":
             colors[c] = NO_MEMORY_COLOR
         else:
-            colors[c] = SLOTS[i]
+            colors[c] = MEMORY_SLOTS[i % len(MEMORY_SLOTS)]
             i += 1
     return colors
 
 
+# Where each memory's lessons come from: run_results.csv does not record it, so it is written here. Memory ids
+# not listed get it from their training batches (memory-<id>-train-*), if any; otherwise only their origin.
+MEMORY_SOURCES = {
+    "learned": "online, 2A1L1G coop world0-4",
+    "learned-v5": "online, 2A1L1G coop world0-4",
+    "learned-v10": "online, 2A1L1G coop world0-4",
+    "learned-v19": "online, 2A1L1G coop world0-4",
+    "learned-coop-all": "online, 2A1L1G coop world0-9",  # learned (v19) trained further on world5-9
+    "offline-pairs-coop": "offline pairs, 2A1L1G coop world0-4",
+    "offline-single-coop": "offline, 2A1L1G coop world0-4",
+    "rules-only": "rules only",
+    "rules-only-coop-all": "rules only",
+}
+FAMILY_SHORT = {"cooperative": "coop", "interdependent": "inter", "independent": "indep"}
+# Map family each memory was trained on (None for rules-only): tells in-domain from transferred memories.
+# Filled for the listed memories here, and from the training batches by add_training_sources() for the others.
+MEMORY_TRAINED_ON = {c: "2A1L1G_cooperative" for c in [
+    "learned", "learned-v5", "learned-v10", "learned-v19", "learned-coop-all", "offline-pairs-coop",
+    "offline-single-coop"]}
+
+
+def add_training_sources(results: Path) -> None:
+    """Fill MEMORY_SOURCES for online memories that are not listed, from their training batches."""
+    found: dict[str, set] = {}
+    for batch in results.glob("*/*/*/memory-*-train-*"):
+        memory_id = batch.name.removeprefix("memory-").rsplit("-train-", 1)[0]
+        found.setdefault(memory_id, set()).add((batch.parts[-4], batch.parts[-3]))
+    for memory_id, places in found.items():
+        if memory_id in MEMORY_SOURCES:
+            continue
+        families = sorted({f for f, _ in places})
+        if len(families) == 1:
+            MEMORY_TRAINED_ON[memory_id] = families[0]
+        worlds = sorted({w for _, w in places}, key=world_sort_key)
+        fam = " + ".join(f.split("_")[0] + " " + FAMILY_SHORT.get(f.split("_")[-1], f.split("_")[-1])
+                         for f in families)
+        nums = [int(w.removeprefix("world")) for w in worlds]
+        span = (f"world{nums[0]}-{nums[-1]}" if nums == list(range(nums[0], nums[-1] + 1))
+                else ",".join(worlds))
+        MEMORY_SOURCES[memory_id] = f"online, {fam} {span}"
+
+
 def memory_condition_label(df: pd.DataFrame, condition: str) -> str:
+    """Memory id and where its lessons come from, e.g. 'learned-v19 (online, 2A1L1G coop world0-4)'."""
+    if condition in MEMORY_SOURCES:
+        return f"{condition} ({MEMORY_SOURCES[condition]})"
     origin = df[df.memory_id == condition].memory_origin.iloc[0] or "no memory"
     return condition if condition == origin else f"{condition} ({origin})"
 
@@ -1066,6 +1129,8 @@ def memory_data_quality(runs: pd.DataFrame) -> pd.DataFrame:
     table["_phase"] = table.memory_phase.map({"train": 0, "eval": 1})
     table["_origin"] = table.memory_origin.map(lambda o: MEMORY_ORIGIN_RANK.get(o, 3))
     table = table.sort_values(["_phase", "_origin", "memory_id"], kind="stable").drop(columns=["_phase", "_origin"])
+    table.insert(table.columns.get_loc("memory_origin") + 1, "lessons_from",
+                 table.memory_id.map(lambda c: MEMORY_SOURCES.get(c, "")))
     return sort_frame(table)
 
 
@@ -1086,6 +1151,8 @@ def section_memory_eval(ev: pd.DataFrame, out: Path, tests: list) -> pd.DataFram
     if ev.empty:
         return pd.DataFrame()
     summary = summarise(with_pooled_config(ev), ["family", "model", "config", "memory_id"], MEMORY_METRICS)
+    summary.insert(summary.columns.get_loc("memory_id") + 1, "lessons_from",
+                   summary.memory_id.map(lambda c: MEMORY_SOURCES.get(c, "")))
     summary.to_csv(out / "memory_eval_summary.csv", index=False)
 
     for m in models_in(ev):
@@ -1095,8 +1162,9 @@ def section_memory_eval(ev: pd.DataFrame, out: Path, tests: list) -> pd.DataFram
         families = families_in(g)
         metrics = [mt for mt in MEMORY_METRICS if not (mt == "gems_collected" and g.n_gems.max() == 0)]
         s = summary[(summary.model == m) & (summary.config == "All")]
-        fig, axes = facet_grid(len(metrics), ncols=3, width=max(4.2, 1.6 * len(families) * len(conditions) / 2),
-                               height=3.6)
+        # Width grows with the number of bars but is capped: with many conditions, 2 panels per row instead of 3.
+        fig, axes = facet_grid(len(metrics), ncols=2 if len(conditions) > 6 else 3,
+                               width=max(4.2, min(8.0, 0.4 * len(families) * len(conditions))), height=3.6)
         for ax, metric in zip(axes, metrics):
             lookup = make_lookup(s, "family", "memory_id", metric=metric)
             grouped_bars(ax, families, [family_label(f) for f in families], conditions, colors, lookup,
@@ -1107,7 +1175,7 @@ def section_memory_eval(ev: pd.DataFrame, out: Path, tests: list) -> pd.DataFram
                 ax.set_ylim(0, max(1, g.n_gems.max()) * 1.15)
         handles = patches([(memory_condition_label(g, c), colors[c]) for c in conditions])
         limits = ", ".join(str(int(v)) for v in sorted(g.round_limit.dropna().unique()))
-        finish(fig, out / f"memory_eval_{slug(m)}.png",
+        finish_legend_below(fig, out / f"memory_eval_{slug(m)}.png",
                f"Does the lesson memory help? Frozen memory · {model_label(m)}", handles,
                f"{configs_text(g.config)}. Mean with 95% CI, n = episodes. Round limit {limits}.")
 
@@ -1347,6 +1415,7 @@ def main() -> None:
         d.mkdir(parents=True, exist_ok=True)
 
     print(f"Loading results from {args.results} ...")
+    add_training_sources(args.results.expanduser().resolve())
     runs = clean_runs(load_runs(args.results.expanduser().resolve()))
     runs.drop(columns=["batch_dir"]).to_csv(dirs["data"] / "runs_clean.csv", index=False)
     quality = data_quality(runs)

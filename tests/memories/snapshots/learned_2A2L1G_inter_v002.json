@@ -1,0 +1,35 @@
+{
+  "origin": "learned",
+  "version": 2,
+  "next_id": 4,
+  "max_lessons": 15,
+  "lessons": [
+    {
+      "id": 1,
+      "text": "When an opponent safely blocks the laser that threatens your color, move toward the exit immediately instead of staying idle.",
+      "support": 2,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "If you are blocking a laser for a teammate, also verify that no opposite‑color beam blocks the teammate’s intended route and coordinate to clear it if needed.",
+      "support": 2,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "EDIT:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02"
+      ]
+    },
+    {
+      "id": 3,
+      "text": "Before committing to block a laser for a teammate, confirm that the teammate’s path isn’t blocked by a beam of the opposite color, and plan how to clear that beam if needed.",
+      "support": 1,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02"
+      ]
+    }
+  ]
+}

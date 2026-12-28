@@ -1,6 +1,6 @@
 # LLE experiment analysis
 
-Generated 2026-12-25 20:43 by `tests/analysis/analyse_results.py`.
+Generated 2026-12-28 13:57 by `tests/analysis/analyse_results.py`.
 
 Configurations: **Act** = available actions shown, **CoT** = chain of thought, **Com** = communication, **Base** = none of them. Models are never pooled. Error bars and intervals are 95% CIs (t-interval for means, Wilson for rates).
 
@@ -13,7 +13,7 @@ Configurations: **Act** = available actions shown, **CoT** = chain of thought, *
 | 2A1L_cooperative | gpt-oss 120b | False | 320 | 1 | 319 | 10 | 30 | 5 | 4 | 0 | 0 | 0 |
 | 2A1L1G_cooperative | gpt-oss 20b | False | 416 | 3 | 413 | 10 | 20, 30 | 5 | 8 | 34 | 0 | 0 |
 | 2A1L1G_cooperative | gpt-oss 120b | False | 590 | 89 | 501 | 10 | 30 | 5 | 8 | 1 | 0 | 0 |
-| 2A1L1G_cooperative | gpt-oss 120b | True | 140 | 0 | 140 | 10 | 20 | 0, 1, 2, 3, 4, 5 | 2 | 0 | 0 | 0 |
+| 2A1L1G_cooperative | gpt-oss 120b | True | 260 | 1 | 259 | 10 | 20 | 0, 1, 2, 3, 4, 5 | 6 | 0 | 0 | 0 |
 | 2A1L1G_cooperative | deepseek-v4.1-flash | False | 160 | 0 | 160 | 10 | 20 | 5 | 2 | 0 | 0 | 4 |
 | 2A2L1G_interdependent | gpt-oss 20b | False | 160 | 0 | 160 | 10 | 20 | 5 | 2 | 13 | 0 | 0 |
 | 2A2L1G_interdependent | gpt-oss 120b | False | 160 | 0 | 160 | 10 | 20 | 5 | 2 | 0 | 0 | 0 |
@@ -188,22 +188,22 @@ Only configurations Act+Com and Act+CoT+Com were run with 0–5 history rounds. 
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | hit_round_limit | 70 | 0.205 | 0.089 | 0.328 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | mean_prompt_eval_count | 70 | 0.976 | 0.000 | 0.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | total_duration_min | 70 | 0.065 | 0.595 | 0.418 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | score_ratio | 70 | 0.154 | 0.205 | 0.684 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | success | 70 | 0.220 | 0.068 | 0.300 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | exit_rate | 70 | 0.196 | 0.104 | 0.341 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | death_rate | 70 | -0.084 | 0.490 | 0.832 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | gems_collected | 70 | -0.047 | 0.702 | 0.818 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | hit_round_limit | 70 | -0.152 | 0.210 | 0.689 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | mean_prompt_eval_count | 70 | 0.958 | 0.000 | 0.000 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | total_duration_min | 70 | -0.127 | 0.296 | 0.577 |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | score_ratio | 140 | -0.085 | 0.320 | 0.742 |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | success | 140 | -0.074 | 0.384 | 0.806 |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | exit_rate | 140 | -0.099 | 0.244 | 0.628 |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | death_rate | 140 | 0.050 | 0.561 | 0.837 |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | gems_collected | 140 | -0.124 | 0.144 | 0.600 |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | hit_round_limit | 140 | 0.031 | 0.716 | 0.978 |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | mean_prompt_eval_count | 140 | 0.967 | 0.000 | 0.000 |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | total_duration_min | 140 | -0.043 | 0.613 | 0.372 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | score_ratio | 189 | 0.107 | 0.143 | 0.408 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | success | 189 | 0.119 | 0.103 | 0.312 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | exit_rate | 189 | 0.091 | 0.211 | 0.450 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | death_rate | 189 | -0.021 | 0.772 | 0.863 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | gems_collected | 189 | 0.081 | 0.266 | 0.768 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | hit_round_limit | 189 | -0.108 | 0.139 | 0.448 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | mean_prompt_eval_count | 189 | 0.926 | 0.000 | 0.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | total_duration_min | 189 | -0.031 | 0.667 | 0.453 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | score_ratio | 259 | -0.013 | 0.838 | 0.514 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | success | 259 | -0.014 | 0.828 | 0.456 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | exit_rate | 259 | -0.035 | 0.577 | 0.491 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | death_rate | 259 | 0.021 | 0.733 | 0.934 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | gems_collected | 259 | 0.022 | 0.727 | 0.873 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | hit_round_limit | 259 | -0.012 | 0.852 | 0.679 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | mean_prompt_eval_count | 259 | 0.948 | 0.000 | 0.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | total_duration_min | 259 | -0.033 | 0.601 | 0.397 |
 | 4A3L4G_interdependent | gpt-oss 120b | Act+Com | score_ratio | 24 | -0.174 | 0.417 | 0.107 |
 | 4A3L4G_interdependent | gpt-oss 120b | Act+Com | success | 24 | 0.029 | 0.895 | 0.134 |
 | 4A3L4G_interdependent | gpt-oss 120b | Act+Com | exit_rate | 24 | -0.119 | 0.580 | 0.133 |
@@ -236,16 +236,21 @@ Memory batches (`memory-<id>-<train|eval>-<time>`) are analysed only here. Condi
 
 ### Coverage
 
-| memory_phase | memory_id | memory_origin | model | family | rows | failed_server_error | completed | worlds | configs | round_limits | past_rounds | memory_versions | n_lessons | reflections_completed | reflections_failed | reflections_skipped |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| train | learned | learned | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 0–18 | 0–12 | 19 | 0 | 1 |
-| train | learned-coop-all | learned | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 19–38 | 12–15 | 20 | 0 | 0 |
-| eval | none |  | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 |  | 0–0 | 0 | 0 | 0 |
-| eval | rules-only | rules-only | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 0–0 | 12–12 | 0 | 0 | 0 |
-| eval | learned | learned | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 19–19 | 12–12 | 0 | 0 | 0 |
-| eval | none |  | gpt-oss 120b | 2A2L1G_interdependent | 40 | 1 | 39 | 10 | 1 | 20 | 2 |  | 0–0 | 0 | 0 | 0 |
-| eval | rules-only-coop-all | rules-only | gpt-oss 120b | 2A2L1G_interdependent | 40 | 0 | 40 | 10 | 1 | 20 | 2 | 0–0 | 15–15 | 0 | 0 | 0 |
-| eval | learned-coop-all | learned | gpt-oss 120b | 2A2L1G_interdependent | 40 | 0 | 40 | 10 | 1 | 20 | 5 | 39–39 | 15–15 | 0 | 0 | 0 |
+| memory_phase | memory_id | memory_origin | lessons_from | model | family | rows | failed_server_error | completed | worlds | configs | round_limits | past_rounds | memory_versions | n_lessons | reflections_completed | reflections_failed | reflections_skipped |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| train | learned | learned | online, 2A1L1G coop world0-4 | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 0–18 | 0–12 | 19 | 0 | 1 |
+| train | learned-coop-all | learned | online, 2A1L1G coop world0-9 | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 19–38 | 12–15 | 20 | 0 | 0 |
+| eval | none |  |  | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 |  | 0–0 | 0 | 0 | 0 |
+| eval | rules-only | rules-only | rules only | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 0–0 | 12–12 | 0 | 0 | 0 |
+| eval | learned | learned | online, 2A1L1G coop world0-4 | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 19–19 | 12–12 | 0 | 0 | 0 |
+| eval | learned-v10 | learned | online, 2A1L1G coop world0-4 | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 10–10 | 9–9 | 0 | 0 | 0 |
+| eval | learned-v5 | learned | online, 2A1L1G coop world0-4 | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 5–5 | 6–6 | 0 | 0 | 0 |
+| eval | offline-pairs-coop | offline-pairs | offline pairs, 2A1L1G coop world0-4 | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 13–13 | 12–12 | 0 | 0 | 0 |
+| eval | offline-single-coop | offline | offline, 2A1L1G coop world0-4 | gpt-oss 120b | 2A1L1G_cooperative | 20 | 0 | 20 | 5 | 1 | 20 | 5 | 26–26 | 14–14 | 0 | 0 | 0 |
+| eval | none |  |  | gpt-oss 120b | 2A2L1G_interdependent | 40 | 1 | 39 | 10 | 1 | 20 | 2 |  | 0–0 | 0 | 0 | 0 |
+| eval | rules-only-coop-all | rules-only | rules only | gpt-oss 120b | 2A2L1G_interdependent | 40 | 0 | 40 | 10 | 1 | 20 | 2 | 0–0 | 15–15 | 0 | 0 | 0 |
+| eval | learned-coop-all | learned | online, 2A1L1G coop world0-9 | gpt-oss 120b | 2A2L1G_interdependent | 40 | 0 | 40 | 10 | 1 | 20 | 2 | 39–39 | 15–15 | 0 | 0 | 0 |
+| eval | learned-v19 | learned | online, 2A1L1G coop world0-4 | gpt-oss 120b | 2A2L1G_interdependent | 40 | 0 | 40 | 10 | 1 | 20 | 2 | 19–19 | 12–12 | 0 | 0 | 0 |
 
 
 ### Frozen-memory evaluation (Configuration: Act+Com)
@@ -259,35 +264,161 @@ Memory batches (`memory-<id>-<train|eval>-<time>`) are analysed only here. Condi
 | 2A1L1G_cooperative | gpt-oss 120b | none | rules-only | gems_collected | 20 | 20 | 0.900 | 0.750 | -0.150 | Mann-Whitney U | 0.225 | 1.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | none | rules-only | hit_round_limit | 20 | 20 | 0.700 | 0.750 | 0.050 | Fisher exact | 1.000 | 1.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | none | learned | score_ratio | 20 | 20 | 0.487 | 0.662 | 0.175 | Mann-Whitney U | 0.092 | 1.000 |
-| 2A1L1G_cooperative | gpt-oss 120b | none | learned | success | 20 | 20 | 0.200 | 0.700 | 0.500 | Fisher exact | 0.004 | 0.124 |
-| 2A1L1G_cooperative | gpt-oss 120b | none | learned | exit_rate | 20 | 20 | 0.550 | 0.750 | 0.200 | Mann-Whitney U | 0.030 | 0.938 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned | success | 20 | 20 | 0.200 | 0.700 | 0.500 | Fisher exact | 0.004 | 0.561 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned | exit_rate | 20 | 20 | 0.550 | 0.750 | 0.200 | Mann-Whitney U | 0.030 | 1.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | none | learned | death_rate | 20 | 20 | 0.025 | 0.025 | 0.000 | Mann-Whitney U | 1.000 | 1.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | none | learned | gems_collected | 20 | 20 | 0.900 | 0.700 | -0.200 | Mann-Whitney U | 0.123 | 1.000 |
-| 2A1L1G_cooperative | gpt-oss 120b | none | learned | hit_round_limit | 20 | 20 | 0.700 | 0.100 | -0.600 | Fisher exact | 0.000 | 0.009 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned | hit_round_limit | 20 | 20 | 0.700 | 0.100 | -0.600 | Fisher exact | 0.000 | 0.039 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned-v10 | score_ratio | 20 | 20 | 0.487 | 0.575 | 0.087 | Mann-Whitney U | 0.575 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned-v10 | success | 20 | 20 | 0.200 | 0.500 | 0.300 | Fisher exact | 0.096 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned-v10 | exit_rate | 20 | 20 | 0.550 | 0.675 | 0.125 | Mann-Whitney U | 0.172 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned-v10 | death_rate | 20 | 20 | 0.025 | 0.050 | 0.025 | Mann-Whitney U | 0.573 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned-v10 | gems_collected | 20 | 20 | 0.900 | 0.650 | -0.250 | Mann-Whitney U | 0.064 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned-v10 | hit_round_limit | 20 | 20 | 0.700 | 0.300 | -0.400 | Fisher exact | 0.026 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned-v5 | score_ratio | 20 | 20 | 0.487 | 0.700 | 0.212 | Mann-Whitney U | 0.080 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned-v5 | success | 20 | 20 | 0.200 | 0.700 | 0.500 | Fisher exact | 0.004 | 0.561 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned-v5 | exit_rate | 20 | 20 | 0.550 | 0.825 | 0.275 | Mann-Whitney U | 0.003 | 0.503 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned-v5 | death_rate | 20 | 20 | 0.025 | 0.025 | 0.000 | Mann-Whitney U | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned-v5 | gems_collected | 20 | 20 | 0.900 | 0.700 | -0.200 | Mann-Whitney U | 0.123 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | learned-v5 | hit_round_limit | 20 | 20 | 0.700 | 0.200 | -0.500 | Fisher exact | 0.004 | 0.561 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | offline-pairs-coop | score_ratio | 20 | 20 | 0.487 | 0.700 | 0.212 | Mann-Whitney U | 0.045 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | offline-pairs-coop | success | 20 | 20 | 0.200 | 0.750 | 0.550 | Fisher exact | 0.001 | 0.197 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | offline-pairs-coop | exit_rate | 20 | 20 | 0.550 | 0.850 | 0.300 | Mann-Whitney U | 0.001 | 0.203 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | offline-pairs-coop | death_rate | 20 | 20 | 0.025 | 0.025 | 0.000 | Mann-Whitney U | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | offline-pairs-coop | gems_collected | 20 | 20 | 0.900 | 0.600 | -0.300 | Mann-Whitney U | 0.032 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | offline-pairs-coop | hit_round_limit | 20 | 20 | 0.700 | 0.200 | -0.500 | Fisher exact | 0.004 | 0.561 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | offline-single-coop | score_ratio | 20 | 20 | 0.487 | 0.575 | 0.087 | Mann-Whitney U | 0.614 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | offline-single-coop | success | 20 | 20 | 0.200 | 0.550 | 0.350 | Fisher exact | 0.048 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | offline-single-coop | exit_rate | 20 | 20 | 0.550 | 0.675 | 0.125 | Mann-Whitney U | 0.169 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | offline-single-coop | death_rate | 20 | 20 | 0.025 | 0.025 | 0.000 | Mann-Whitney U | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | offline-single-coop | gems_collected | 20 | 20 | 0.900 | 0.550 | -0.350 | Mann-Whitney U | 0.015 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | none | offline-single-coop | hit_round_limit | 20 | 20 | 0.700 | 0.250 | -0.450 | Fisher exact | 0.010 | 1.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | score_ratio | 20 | 20 | 0.537 | 0.662 | 0.125 | Mann-Whitney U | 0.194 | 1.000 |
-| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | success | 20 | 20 | 0.250 | 0.700 | 0.450 | Fisher exact | 0.010 | 0.343 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | success | 20 | 20 | 0.250 | 0.700 | 0.450 | Fisher exact | 0.010 | 1.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | exit_rate | 20 | 20 | 0.625 | 0.750 | 0.125 | Mann-Whitney U | 0.075 | 1.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | death_rate | 20 | 20 | 0.000 | 0.025 | 0.025 | Mann-Whitney U | 0.342 | 1.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | gems_collected | 20 | 20 | 0.750 | 0.700 | -0.050 | Mann-Whitney U | 0.740 | 1.000 |
-| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | hit_round_limit | 20 | 20 | 0.750 | 0.100 | -0.650 | Fisher exact | 0.000 | 0.002 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned | hit_round_limit | 20 | 20 | 0.750 | 0.100 | -0.650 | Fisher exact | 0.000 | 0.011 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned-v10 | score_ratio | 20 | 20 | 0.537 | 0.575 | 0.037 | Mann-Whitney U | 0.822 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned-v10 | success | 20 | 20 | 0.250 | 0.500 | 0.250 | Fisher exact | 0.191 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned-v10 | exit_rate | 20 | 20 | 0.625 | 0.675 | 0.050 | Mann-Whitney U | 0.409 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned-v10 | death_rate | 20 | 20 | 0.000 | 0.050 | 0.050 | Mann-Whitney U | 0.162 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned-v10 | gems_collected | 20 | 20 | 0.750 | 0.650 | -0.100 | Mann-Whitney U | 0.506 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned-v10 | hit_round_limit | 20 | 20 | 0.750 | 0.300 | -0.450 | Fisher exact | 0.010 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned-v5 | score_ratio | 20 | 20 | 0.537 | 0.700 | 0.162 | Mann-Whitney U | 0.163 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned-v5 | success | 20 | 20 | 0.250 | 0.700 | 0.450 | Fisher exact | 0.010 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned-v5 | exit_rate | 20 | 20 | 0.625 | 0.825 | 0.200 | Mann-Whitney U | 0.011 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned-v5 | death_rate | 20 | 20 | 0.000 | 0.025 | 0.025 | Mann-Whitney U | 0.342 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned-v5 | gems_collected | 20 | 20 | 0.750 | 0.700 | -0.050 | Mann-Whitney U | 0.740 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | learned-v5 | hit_round_limit | 20 | 20 | 0.750 | 0.200 | -0.550 | Fisher exact | 0.001 | 0.197 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | offline-pairs-coop | score_ratio | 20 | 20 | 0.537 | 0.700 | 0.162 | Mann-Whitney U | 0.101 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | offline-pairs-coop | success | 20 | 20 | 0.250 | 0.750 | 0.500 | Fisher exact | 0.004 | 0.577 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | offline-pairs-coop | exit_rate | 20 | 20 | 0.625 | 0.850 | 0.225 | Mann-Whitney U | 0.005 | 0.669 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | offline-pairs-coop | death_rate | 20 | 20 | 0.000 | 0.025 | 0.025 | Mann-Whitney U | 0.342 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | offline-pairs-coop | gems_collected | 20 | 20 | 0.750 | 0.600 | -0.150 | Mann-Whitney U | 0.325 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | offline-pairs-coop | hit_round_limit | 20 | 20 | 0.750 | 0.200 | -0.550 | Fisher exact | 0.001 | 0.197 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | offline-single-coop | score_ratio | 20 | 20 | 0.537 | 0.575 | 0.037 | Mann-Whitney U | 0.877 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | offline-single-coop | success | 20 | 20 | 0.250 | 0.550 | 0.300 | Fisher exact | 0.105 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | offline-single-coop | exit_rate | 20 | 20 | 0.625 | 0.675 | 0.050 | Mann-Whitney U | 0.375 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | offline-single-coop | death_rate | 20 | 20 | 0.000 | 0.025 | 0.025 | Mann-Whitney U | 0.342 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | offline-single-coop | gems_collected | 20 | 20 | 0.750 | 0.550 | -0.200 | Mann-Whitney U | 0.196 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | rules-only | offline-single-coop | hit_round_limit | 20 | 20 | 0.750 | 0.250 | -0.500 | Fisher exact | 0.004 | 0.577 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | learned-v10 | score_ratio | 20 | 20 | 0.662 | 0.575 | -0.088 | Mann-Whitney U | 0.679 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | learned-v10 | success | 20 | 20 | 0.700 | 0.500 | -0.200 | Fisher exact | 0.333 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | learned-v10 | exit_rate | 20 | 20 | 0.750 | 0.675 | -0.075 | Mann-Whitney U | 0.379 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | learned-v10 | death_rate | 20 | 20 | 0.025 | 0.050 | 0.025 | Mann-Whitney U | 0.573 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | learned-v10 | gems_collected | 20 | 20 | 0.700 | 0.650 | -0.050 | Mann-Whitney U | 0.751 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | learned-v10 | hit_round_limit | 20 | 20 | 0.100 | 0.300 | 0.200 | Fisher exact | 0.235 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | learned-v5 | score_ratio | 20 | 20 | 0.662 | 0.700 | 0.037 | Mann-Whitney U | 0.852 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | learned-v5 | success | 20 | 20 | 0.700 | 0.700 | 0.000 | Fisher exact | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | learned-v5 | exit_rate | 20 | 20 | 0.750 | 0.825 | 0.075 | Mann-Whitney U | 0.776 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | learned-v5 | death_rate | 20 | 20 | 0.025 | 0.025 | 0.000 | Mann-Whitney U | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | learned-v5 | gems_collected | 20 | 20 | 0.700 | 0.700 | 0.000 | Mann-Whitney U | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | learned-v5 | hit_round_limit | 20 | 20 | 0.100 | 0.200 | 0.100 | Fisher exact | 0.661 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | offline-pairs-coop | score_ratio | 20 | 20 | 0.662 | 0.700 | 0.037 | Mann-Whitney U | 0.966 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | offline-pairs-coop | success | 20 | 20 | 0.700 | 0.750 | 0.050 | Fisher exact | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | offline-pairs-coop | exit_rate | 20 | 20 | 0.750 | 0.850 | 0.100 | Mann-Whitney U | 0.569 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | offline-pairs-coop | death_rate | 20 | 20 | 0.025 | 0.025 | 0.000 | Mann-Whitney U | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | offline-pairs-coop | gems_collected | 20 | 20 | 0.700 | 0.600 | -0.100 | Mann-Whitney U | 0.523 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | offline-pairs-coop | hit_round_limit | 20 | 20 | 0.100 | 0.200 | 0.100 | Fisher exact | 0.661 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | offline-single-coop | score_ratio | 20 | 20 | 0.662 | 0.575 | -0.088 | Mann-Whitney U | 0.619 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | offline-single-coop | success | 20 | 20 | 0.700 | 0.550 | -0.150 | Fisher exact | 0.514 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | offline-single-coop | exit_rate | 20 | 20 | 0.750 | 0.675 | -0.075 | Mann-Whitney U | 0.461 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | offline-single-coop | death_rate | 20 | 20 | 0.025 | 0.025 | 0.000 | Mann-Whitney U | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | offline-single-coop | gems_collected | 20 | 20 | 0.700 | 0.550 | -0.150 | Mann-Whitney U | 0.341 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned | offline-single-coop | hit_round_limit | 20 | 20 | 0.100 | 0.250 | 0.150 | Fisher exact | 0.407 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | learned-v5 | score_ratio | 20 | 20 | 0.575 | 0.700 | 0.125 | Mann-Whitney U | 0.492 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | learned-v5 | success | 20 | 20 | 0.500 | 0.700 | 0.200 | Fisher exact | 0.333 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | learned-v5 | exit_rate | 20 | 20 | 0.675 | 0.825 | 0.150 | Mann-Whitney U | 0.176 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | learned-v5 | death_rate | 20 | 20 | 0.050 | 0.025 | -0.025 | Mann-Whitney U | 0.573 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | learned-v5 | gems_collected | 20 | 20 | 0.650 | 0.700 | 0.050 | Mann-Whitney U | 0.751 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | learned-v5 | hit_round_limit | 20 | 20 | 0.300 | 0.200 | -0.100 | Fisher exact | 0.716 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | offline-pairs-coop | score_ratio | 20 | 20 | 0.575 | 0.700 | 0.125 | Mann-Whitney U | 0.541 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | offline-pairs-coop | success | 20 | 20 | 0.500 | 0.750 | 0.250 | Fisher exact | 0.191 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | offline-pairs-coop | exit_rate | 20 | 20 | 0.675 | 0.850 | 0.175 | Mann-Whitney U | 0.101 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | offline-pairs-coop | death_rate | 20 | 20 | 0.050 | 0.025 | -0.025 | Mann-Whitney U | 0.573 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | offline-pairs-coop | gems_collected | 20 | 20 | 0.650 | 0.600 | -0.050 | Mann-Whitney U | 0.759 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | offline-pairs-coop | hit_round_limit | 20 | 20 | 0.300 | 0.200 | -0.100 | Fisher exact | 0.716 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | offline-single-coop | score_ratio | 20 | 20 | 0.575 | 0.575 | 0.000 | Mann-Whitney U | 0.943 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | offline-single-coop | success | 20 | 20 | 0.500 | 0.550 | 0.050 | Fisher exact | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | offline-single-coop | exit_rate | 20 | 20 | 0.675 | 0.675 | 0.000 | Mann-Whitney U | 0.929 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | offline-single-coop | death_rate | 20 | 20 | 0.050 | 0.025 | -0.025 | Mann-Whitney U | 0.573 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | offline-single-coop | gems_collected | 20 | 20 | 0.650 | 0.550 | -0.100 | Mann-Whitney U | 0.534 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v10 | offline-single-coop | hit_round_limit | 20 | 20 | 0.300 | 0.250 | -0.050 | Fisher exact | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v5 | offline-pairs-coop | score_ratio | 20 | 20 | 0.700 | 0.700 | 0.000 | Mann-Whitney U | 0.954 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v5 | offline-pairs-coop | success | 20 | 20 | 0.700 | 0.750 | 0.050 | Fisher exact | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v5 | offline-pairs-coop | exit_rate | 20 | 20 | 0.825 | 0.850 | 0.025 | Mann-Whitney U | 0.755 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v5 | offline-pairs-coop | death_rate | 20 | 20 | 0.025 | 0.025 | 0.000 | Mann-Whitney U | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v5 | offline-pairs-coop | gems_collected | 20 | 20 | 0.700 | 0.600 | -0.100 | Mann-Whitney U | 0.523 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v5 | offline-pairs-coop | hit_round_limit | 20 | 20 | 0.200 | 0.200 | 0.000 | Fisher exact | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v5 | offline-single-coop | score_ratio | 20 | 20 | 0.700 | 0.575 | -0.125 | Mann-Whitney U | 0.423 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v5 | offline-single-coop | success | 20 | 20 | 0.700 | 0.550 | -0.150 | Fisher exact | 0.514 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v5 | offline-single-coop | exit_rate | 20 | 20 | 0.825 | 0.675 | -0.150 | Mann-Whitney U | 0.244 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v5 | offline-single-coop | death_rate | 20 | 20 | 0.025 | 0.025 | 0.000 | Mann-Whitney U | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v5 | offline-single-coop | gems_collected | 20 | 20 | 0.700 | 0.550 | -0.150 | Mann-Whitney U | 0.341 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | learned-v5 | offline-single-coop | hit_round_limit | 20 | 20 | 0.200 | 0.250 | 0.050 | Fisher exact | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | offline-pairs-coop | offline-single-coop | score_ratio | 20 | 20 | 0.700 | 0.575 | -0.125 | Mann-Whitney U | 0.468 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | offline-pairs-coop | offline-single-coop | success | 20 | 20 | 0.750 | 0.550 | -0.200 | Fisher exact | 0.320 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | offline-pairs-coop | offline-single-coop | exit_rate | 20 | 20 | 0.850 | 0.675 | -0.175 | Mann-Whitney U | 0.149 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | offline-pairs-coop | offline-single-coop | death_rate | 20 | 20 | 0.025 | 0.025 | 0.000 | Mann-Whitney U | 1.000 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | offline-pairs-coop | offline-single-coop | gems_collected | 20 | 20 | 0.600 | 0.550 | -0.050 | Mann-Whitney U | 0.764 | 1.000 |
+| 2A1L1G_cooperative | gpt-oss 120b | offline-pairs-coop | offline-single-coop | hit_round_limit | 20 | 20 | 0.200 | 0.250 | 0.050 | Fisher exact | 1.000 | 1.000 |
 | 2A2L1G_interdependent | gpt-oss 120b | none | rules-only-coop-all | score_ratio | 39 | 40 | 0.455 | 0.500 | 0.045 | Mann-Whitney U | 0.642 | 1.000 |
 | 2A2L1G_interdependent | gpt-oss 120b | none | rules-only-coop-all | success | 39 | 40 | 0.282 | 0.300 | 0.018 | Fisher exact | 1.000 | 1.000 |
 | 2A2L1G_interdependent | gpt-oss 120b | none | rules-only-coop-all | exit_rate | 39 | 40 | 0.551 | 0.625 | 0.074 | Mann-Whitney U | 0.349 | 1.000 |
 | 2A2L1G_interdependent | gpt-oss 120b | none | rules-only-coop-all | death_rate | 39 | 40 | 0.026 | 0.000 | -0.026 | Mann-Whitney U | 0.155 | 1.000 |
 | 2A2L1G_interdependent | gpt-oss 120b | none | rules-only-coop-all | gems_collected | 39 | 40 | 0.821 | 0.850 | 0.029 | Mann-Whitney U | 0.731 | 1.000 |
 | 2A2L1G_interdependent | gpt-oss 120b | none | rules-only-coop-all | hit_round_limit | 39 | 40 | 0.641 | 0.675 | 0.034 | Fisher exact | 0.815 | 1.000 |
-| 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | score_ratio | 39 | 40 | 0.455 | 0.600 | 0.145 | Mann-Whitney U | 0.057 | 1.000 |
-| 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | success | 39 | 40 | 0.282 | 0.525 | 0.243 | Fisher exact | 0.039 | 1.000 |
-| 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | exit_rate | 39 | 40 | 0.551 | 0.713 | 0.161 | Mann-Whitney U | 0.032 | 0.973 |
-| 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | death_rate | 39 | 40 | 0.026 | 0.000 | -0.026 | Mann-Whitney U | 0.155 | 1.000 |
-| 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | gems_collected | 39 | 40 | 0.821 | 0.825 | 0.004 | Mann-Whitney U | 0.965 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | score_ratio | 39 | 40 | 0.455 | 0.456 | 0.001 | Mann-Whitney U | 0.916 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | success | 39 | 40 | 0.282 | 0.400 | 0.118 | Fisher exact | 0.344 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | exit_rate | 39 | 40 | 0.551 | 0.600 | 0.049 | Mann-Whitney U | 0.500 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | death_rate | 39 | 40 | 0.026 | 0.087 | 0.062 | Mann-Whitney U | 0.087 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | gems_collected | 39 | 40 | 0.821 | 0.775 | -0.046 | Mann-Whitney U | 0.622 | 1.000 |
 | 2A2L1G_interdependent | gpt-oss 120b | none | learned-coop-all | hit_round_limit | 39 | 40 | 0.641 | 0.400 | -0.241 | Fisher exact | 0.043 | 1.000 |
-| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | score_ratio | 40 | 40 | 0.500 | 0.600 | 0.100 | Mann-Whitney U | 0.148 | 1.000 |
-| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | success | 40 | 40 | 0.300 | 0.525 | 0.225 | Fisher exact | 0.069 | 1.000 |
-| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | exit_rate | 40 | 40 | 0.625 | 0.713 | 0.088 | Mann-Whitney U | 0.124 | 1.000 |
-| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | death_rate | 40 | 40 | 0.000 | 0.000 | 0.000 | Mann-Whitney U | 1.000 | 1.000 |
-| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | gems_collected | 40 | 40 | 0.850 | 0.825 | -0.025 | Mann-Whitney U | 0.769 | 1.000 |
-| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | hit_round_limit | 40 | 40 | 0.675 | 0.400 | -0.275 | Fisher exact | 0.024 | 0.778 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-v19 | score_ratio | 39 | 40 | 0.455 | 0.519 | 0.064 | Mann-Whitney U | 0.400 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-v19 | success | 39 | 40 | 0.282 | 0.475 | 0.193 | Fisher exact | 0.105 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-v19 | exit_rate | 39 | 40 | 0.551 | 0.625 | 0.074 | Mann-Whitney U | 0.304 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-v19 | death_rate | 39 | 40 | 0.026 | 0.075 | 0.049 | Mann-Whitney U | 0.151 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-v19 | gems_collected | 39 | 40 | 0.821 | 0.875 | 0.054 | Mann-Whitney U | 0.508 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | none | learned-v19 | hit_round_limit | 39 | 40 | 0.641 | 0.325 | -0.316 | Fisher exact | 0.007 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | score_ratio | 40 | 40 | 0.500 | 0.456 | -0.044 | Mann-Whitney U | 0.729 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | success | 40 | 40 | 0.300 | 0.400 | 0.100 | Fisher exact | 0.482 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | exit_rate | 40 | 40 | 0.625 | 0.600 | -0.025 | Mann-Whitney U | 0.936 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | death_rate | 40 | 40 | 0.000 | 0.087 | 0.087 | Mann-Whitney U | 0.006 | 0.896 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | gems_collected | 40 | 40 | 0.850 | 0.775 | -0.075 | Mann-Whitney U | 0.397 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-coop-all | hit_round_limit | 40 | 40 | 0.675 | 0.400 | -0.275 | Fisher exact | 0.024 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-v19 | score_ratio | 40 | 40 | 0.500 | 0.519 | 0.019 | Mann-Whitney U | 0.708 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-v19 | success | 40 | 40 | 0.300 | 0.475 | 0.175 | Fisher exact | 0.168 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-v19 | exit_rate | 40 | 40 | 0.625 | 0.625 | 0.000 | Mann-Whitney U | 0.716 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-v19 | death_rate | 40 | 40 | 0.000 | 0.075 | 0.075 | Mann-Whitney U | 0.012 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-v19 | gems_collected | 40 | 40 | 0.850 | 0.875 | 0.025 | Mann-Whitney U | 0.753 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | rules-only-coop-all | learned-v19 | hit_round_limit | 40 | 40 | 0.675 | 0.325 | -0.350 | Fisher exact | 0.003 | 0.525 |
+| 2A2L1G_interdependent | gpt-oss 120b | learned-coop-all | learned-v19 | score_ratio | 40 | 40 | 0.456 | 0.519 | 0.063 | Mann-Whitney U | 0.521 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | learned-coop-all | learned-v19 | success | 40 | 40 | 0.400 | 0.475 | 0.075 | Fisher exact | 0.652 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | learned-coop-all | learned-v19 | exit_rate | 40 | 40 | 0.600 | 0.625 | 0.025 | Mann-Whitney U | 0.713 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | learned-coop-all | learned-v19 | death_rate | 40 | 40 | 0.087 | 0.075 | -0.012 | Mann-Whitney U | 0.769 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | learned-coop-all | learned-v19 | gems_collected | 40 | 40 | 0.775 | 0.875 | 0.100 | Mann-Whitney U | 0.245 | 1.000 |
+| 2A2L1G_interdependent | gpt-oss 120b | learned-coop-all | learned-v19 | hit_round_limit | 40 | 40 | 0.400 | 0.325 | -0.075 | Fisher exact | 0.642 | 1.000 |
 
 
 `p_holm`: Holm correction across every memory-evaluation test of the same model. Figures: `memory/memory_eval_<model>.png`, numbers per configuration in `memory/memory_eval_summary.csv`.

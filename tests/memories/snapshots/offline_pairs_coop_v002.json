@@ -1,0 +1,34 @@
+{
+  "origin": "offline-pairs",
+  "version": 2,
+  "next_id": 4,
+  "max_lessons": 15,
+  "lessons": [
+    {
+      "id": 1,
+      "text": "Before crossing a laser row, check if a teammate of that laser’s color can safely stand on a beam cell to block it, and plan that move first.",
+      "support": 2,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-01-vs-run-05",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02-vs-run-06"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "Clearly communicate the exact blocking cell and the round when the crossing teammate may move, to avoid collisions and ensure the path is safe.",
+      "support": 2,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-01-vs-run-05",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02-vs-run-06"
+      ]
+    },
+    {
+      "id": 3,
+      "text": "Wait for explicit confirmation that the teammate crossing the laser row has reached the safe cell before you leave the blocking position.",
+      "support": 1,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02-vs-run-06"
+      ]
+    }
+  ]
+}

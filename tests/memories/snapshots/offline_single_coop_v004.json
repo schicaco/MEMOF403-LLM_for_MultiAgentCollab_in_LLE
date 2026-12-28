@@ -1,0 +1,50 @@
+{
+  "origin": "offline",
+  "version": 4,
+  "next_id": 5,
+  "max_lessons": 15,
+  "lessons": [
+    {
+      "id": 1,
+      "text": "Before crossing a laser row, ensure a teammate of the laser’s colour can stand on a beam cell to block it, and keep that blocker in place until all other players have moved past the last dangerous beam cell; only then may the blocker leave.",
+      "support": 3,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-01",
+        "EDIT:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-03",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-05"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "If a player cannot reach any exit safely, have them occupy a safe beam cell that blocks the laser to help the teammate move, rather than staying idle for many rounds.",
+      "support": 4,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-01",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-03",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-05"
+      ]
+    },
+    {
+      "id": 3,
+      "text": "Decide early which player will aim for an exit first, but first verify that a safe path to that exit exists for the chosen player.",
+      "support": 3,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-01",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02",
+        "EDIT:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-03",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-05"
+      ]
+    },
+    {
+      "id": 4,
+      "text": "Before moving, each player should confirm they have a reachable exit given walls and laser rows; if not, decide whether they can assist (e.g., block lasers) or should stay out of the way.",
+      "support": 2,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-03",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-05"
+      ]
+    }
+  ]
+}

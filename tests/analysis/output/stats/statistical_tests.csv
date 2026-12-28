@@ -422,24 +422,24 @@ history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,70,,,,,Spearman
 history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,70,,,,,Spearman rho / Kruskal-Wallis,0.25957596025900587,0.030006209024081843,Act+Com,12.176470588235155,0.03244812237615283,,,1.0
 history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,70,,,,,Spearman rho / Kruskal-Wallis,-0.2135186892636275,0.07593283867215267,Act+Com,4.119402985074579,0.5323561849125714,,,1.0
 history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,70,,,,,Spearman rho / Kruskal-Wallis,0.20498963629447778,0.08869642575310956,Act+Com,5.781249999999989,0.328089516130139,,,1.0
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,mean_prompt_eval_count,,,70,,,,,Spearman rho / Kruskal-Wallis,0.9756158943248713,1.6218636417530237e-46,Act+Com,65.78269617706235,7.710925802692825e-13,,,7.622759116239212e-45
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,mean_prompt_eval_count,,,70,,,,,Spearman rho / Kruskal-Wallis,0.9756158943248713,1.6218636417530237e-46,Act+Com,65.78269617706235,7.710925802692825e-13,,,7.460572752063909e-45
 history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,total_duration_min,,,70,,,,,Spearman rho / Kruskal-Wallis,0.0645654394416094,0.5954040435365657,Act+Com,4.984949698189155,0.41771971170668887,,,1.0
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,70,,,,,Spearman rho / Kruskal-Wallis,0.15350833068779965,0.20452927228615328,Act+CoT+Com,3.1065655519384525,0.6835606153323606,,,1.0
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,70,,,,,Spearman rho / Kruskal-Wallis,0.21956631433620358,0.06780469769135586,Act+CoT+Com,6.063636363636369,0.3000759899185524,,,1.0
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,70,,,,,Spearman rho / Kruskal-Wallis,0.1957482678595546,0.10437323148980066,Act+CoT+Com,5.659210526315825,0.3408034534322996,,,1.0
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,70,,,,,Spearman rho / Kruskal-Wallis,-0.08395803147377294,0.4895549636628063,Act+CoT+Com,2.1230769230768267,0.8318662723654773,,,1.0
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,70,,,,,Spearman rho / Kruskal-Wallis,-0.046577048936179984,0.7018066645477646,Act+CoT+Com,2.221590909090948,0.8177112418479471,,,1.0
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,70,,,,,Spearman rho / Kruskal-Wallis,-0.1515675666913185,0.21037938651755053,Act+CoT+Com,3.070499999999981,0.6891176057571368,,,1.0
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,mean_prompt_eval_count,,,70,,,,,Spearman rho / Kruskal-Wallis,0.958136852708082,1.1669609374792088e-38,Act+CoT+Com,63.546881287726364,2.2426786285465295e-12,,,5.3680203124043605e-37
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,total_duration_min,,,70,,,,,Spearman rho / Kruskal-Wallis,-0.12681223050548146,0.2955084401636626,Act+CoT+Com,3.8099396378269432,0.5770916074127675,,,1.0
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,140,,,,,Spearman rho / Kruskal-Wallis,-0.08458444000315768,0.32040508487670055,All configs,2.726784349070806,0.7420189409046467,,,1.0
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,140,,,,,Spearman rho / Kruskal-Wallis,-0.07420911673772304,0.3835443876867116,All configs,2.3018162393162562,0.8060000765762532,,,1.0
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,140,,,,,Spearman rho / Kruskal-Wallis,-0.09909613080710396,0.24406808151750023,All configs,3.467685610409648,0.628282749488165,,,1.0
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,140,,,,,Spearman rho / Kruskal-Wallis,0.04960541500218804,0.5605427682689142,All configs,2.090225563909944,0.8365250490327509,,,1.0
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,140,,,,,Spearman rho / Kruskal-Wallis,-0.1240135375054701,0.1443356844618507,All configs,3.657894736842402,0.5996421452988006,,,1.0
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,140,,,,,Spearman rho / Kruskal-Wallis,0.03105136595745333,0.7157097040616789,All configs,0.7897727272728039,0.9776810796835418,,,1.0
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,mean_prompt_eval_count,,,140,,,,,Spearman rho / Kruskal-Wallis,0.9668023712681946,1.1790627475939514e-83,All configs,130.00243161094227,2.3771662900989304e-26,,,5.659501188450966e-82
-history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,total_duration_min,,,140,,,,,Spearman rho / Kruskal-Wallis,-0.04315922778950435,0.6126288421331527,All configs,5.372583586626263,0.3721198799311793,,,1.0
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,189,,,,,Spearman rho / Kruskal-Wallis,0.10688091696968233,0.14324360727814797,Act+CoT+Com,5.06790164807611,0.4076497572278766,,,1.0
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,189,,,,,Spearman rho / Kruskal-Wallis,0.11882028832128841,0.10343027626508754,Act+CoT+Com,5.9391452675570475,0.3121854662564899,,,1.0
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,189,,,,,Spearman rho / Kruskal-Wallis,0.0914143044299856,0.21092613974841923,Act+CoT+Com,4.726199004343644,0.4502002926098091,,,1.0
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,189,,,,,Spearman rho / Kruskal-Wallis,-0.021247972222442388,0.7716584670348857,Act+CoT+Com,1.902095912905511,0.8625193358584817,,,1.0
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,189,,,,,Spearman rho / Kruskal-Wallis,0.0813487707400214,0.2657999638633375,Act+CoT+Com,2.559517450793236,0.7675061578955796,,,1.0
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,189,,,,,Spearman rho / Kruskal-Wallis,-0.10807487945506443,0.13880214667470453,Act+CoT+Com,4.74113987341782,0.4482813668691691,,,1.0
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,mean_prompt_eval_count,,,189,,,,,Spearman rho / Kruskal-Wallis,0.926008371109877,4.814526810799122e-81,Act+CoT+Com,161.46104814053083,4.8321831161207256e-33,,,2.262827601075587e-79
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,total_duration_min,,,189,,,,,Spearman rho / Kruskal-Wallis,-0.03149109958720534,0.6670751039464523,Act+CoT+Com,4.7073194740921736,0.45263257548606073,,,1.0
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,259,,,,,Spearman rho / Kruskal-Wallis,-0.012755211647622732,0.8381260277851633,All configs,4.2512554946332335,0.5138371512274446,,,1.0
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,259,,,,,Spearman rho / Kruskal-Wallis,-0.013575437549339738,0.8278738448138979,All configs,4.679443518258017,0.45623912601769656,,,1.0
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,259,,,,,Spearman rho / Kruskal-Wallis,-0.03484190303897594,0.5767183110177295,All configs,4.415594225758133,0.49125543646848613,,,1.0
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,259,,,,,Spearman rho / Kruskal-Wallis,0.0212888654151469,0.733108625367303,All configs,1.306259357174248,0.9342862795425166,,,1.0
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,259,,,,,Spearman rho / Kruskal-Wallis,0.021767079960898855,0.7273484268146718,All configs,1.822356459329258,0.8731385994654066,,,1.0
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,259,,,,,Spearman rho / Kruskal-Wallis,-0.011640029350356625,0.852108547939373,All configs,3.136479578480373,0.678954011074804,,,1.0
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,mean_prompt_eval_count,,,259,,,,,Spearman rho / Kruskal-Wallis,0.9479811434985138,9.075396442369921e-130,All configs,231.9378340347952,4.109799553008694e-48,,,4.356190292337562e-128
+history rounds,2A1L1G_cooperative,gpt-oss:120b-cloud,total_duration_min,,,259,,,,,Spearman rho / Kruskal-Wallis,-0.032654099927438555,0.6008938073548638,All configs,5.155017325017184,0.3972562730310301,,,1.0
 history rounds,4A3L4G_interdependent,gpt-oss:120b-cloud,score_ratio,,,24,,,,,Spearman rho / Kruskal-Wallis,-0.17377622255905797,0.41674246752866356,Act+Com,7.602606951871662,0.10726895100883675,,,1.0
 history rounds,4A3L4G_interdependent,gpt-oss:120b-cloud,success,,,24,,,,,Spearman rho / Kruskal-Wallis,0.028583097523751475,0.8945259789738697,Act+Com,7.027777777777792,0.1344275582276932,,,1.0
 history rounds,4A3L4G_interdependent,gpt-oss:120b-cloud,exit_rate,,,24,,,,,Spearman rho / Kruskal-Wallis,-0.11904836578947237,0.5795391488779714,Act+Com,7.04821616640338,0.13336205461021286,,,1.0
@@ -471,35 +471,161 @@ memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.0
 memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.9,0.75,-0.15000000000000002,Mann-Whitney U,230.0,0.22546355149970898,All,,,none,rules-only,1.0
 memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.7,0.75,0.050000000000000044,Fisher exact,0.7777777777777778,1.0,All,,,none,rules-only,1.0
 memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.4875,0.6625,0.175,Mann-Whitney U,139.0,0.0918989618936519,All,,,none,learned,1.0
-memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.2,0.7,0.49999999999999994,Fisher exact,0.10714285714285714,0.0036410270486780623,All,,,none,learned,0.12379491965505411
-memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.55,0.75,0.19999999999999996,Mann-Whitney U,126.0,0.030259854972073365,All,,,none,learned,0.9380555041342743
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.2,0.7,0.49999999999999994,Fisher exact,0.10714285714285714,0.0036410270486780623,All,,,none,learned,0.5607181654964216
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.55,0.75,0.19999999999999996,Mann-Whitney U,126.0,0.030259854972073365,All,,,none,learned,1.0
 memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.025,0.025,0.0,Mann-Whitney U,200.0,1.0,All,,,none,learned,1.0
 memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.9,0.7,-0.20000000000000007,Mann-Whitney U,240.0,0.12313827514165407,All,,,none,learned,1.0
-memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.7,0.1,-0.6,Fisher exact,21.0,0.0002443617571537482,All,,,none,learned,0.008552661500381186
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.7,0.1,-0.6,Fisher exact,21.0,0.0002443617571537482,All,,,none,learned,0.039342242901753456
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.4875,0.575,0.08749999999999997,Mann-Whitney U,179.5,0.5746519782752204,All,,,none,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.2,0.5,0.3,Fisher exact,0.25,0.09584556748071764,All,,,none,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.55,0.675,0.125,Mann-Whitney U,154.0,0.17171639278433293,All,,,none,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.025,0.05,0.025,Mann-Whitney U,190.0,0.5733589410669928,All,,,none,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.9,0.65,-0.25,Mann-Whitney U,250.0,0.06421310692967115,All,,,none,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.7,0.3,-0.39999999999999997,Fisher exact,5.444444444444445,0.025644776943321217,All,,,none,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.4875,0.7,0.21249999999999997,Mann-Whitney U,137.0,0.07992134007471523,All,,,none,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.2,0.7,0.49999999999999994,Fisher exact,0.10714285714285714,0.0036410270486780623,All,,,none,learned-v5,0.5607181654964216
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.55,0.825,0.2749999999999999,Mann-Whitney U,102.0,0.0032253185597105397,All,,,none,learned-v5,0.5031496953148442
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.025,0.025,0.0,Mann-Whitney U,200.0,1.0,All,,,none,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.9,0.7,-0.20000000000000007,Mann-Whitney U,240.0,0.12313827514165407,All,,,none,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.7,0.2,-0.49999999999999994,Fisher exact,9.333333333333334,0.0036410270486780623,All,,,none,learned-v5,0.5607181654964216
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.4875,0.7,0.21249999999999997,Mann-Whitney U,127.5,0.044681464342612796,All,,,none,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.2,0.75,0.55,Fisher exact,0.08333333333333333,0.0012318573521842855,All,,,none,offline-pairs-coop,0.19709717634948568
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.55,0.85,0.29999999999999993,Mann-Whitney U,93.0,0.0012940823071182631,All,,,none,offline-pairs-coop,0.2031709222175673
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.025,0.025,0.0,Mann-Whitney U,200.0,1.0,All,,,none,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.9,0.6,-0.30000000000000004,Mann-Whitney U,260.0,0.031928628088747704,All,,,none,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.7,0.2,-0.49999999999999994,Fisher exact,9.333333333333334,0.0036410270486780623,All,,,none,offline-pairs-coop,0.5607181654964216
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.4875,0.575,0.08749999999999997,Mann-Whitney U,181.5,0.6144929232680028,All,,,none,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.2,0.55,0.35000000000000003,Fisher exact,0.20454545454545456,0.04837206505727083,All,,,none,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.55,0.675,0.125,Mann-Whitney U,153.0,0.16923604697225603,All,,,none,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.025,0.025,0.0,Mann-Whitney U,200.0,1.0,All,,,none,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.9,0.55,-0.35,Mann-Whitney U,270.0,0.01509521184378487,All,,,none,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.7,0.25,-0.44999999999999996,Fisher exact,7.0,0.010386702198860637,All,,,none,offline-single-coop,1.0
 memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.5375,0.6625,0.125,Mann-Whitney U,153.0,0.19354257982448475,All,,,rules-only,learned,1.0
-memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.25,0.7,0.44999999999999996,Fisher exact,0.14285714285714285,0.010386702198860637,All,,,rules-only,learned,0.342761172562401
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.25,0.7,0.44999999999999996,Fisher exact,0.14285714285714285,0.010386702198860637,All,,,rules-only,learned,1.0
 memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.625,0.75,0.125,Mann-Whitney U,140.0,0.07471795417971673,All,,,rules-only,learned,1.0
 memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.0,0.025,0.025,Mann-Whitney U,190.0,0.34211225261696365,All,,,rules-only,learned,1.0
 memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.75,0.7,-0.050000000000000044,Mann-Whitney U,210.0,0.7397608025555213,All,,,rules-only,learned,1.0
-memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.75,0.1,-0.65,Fisher exact,27.0,6.860629774979052e-05,All,,,rules-only,learned,0.002469826718992459
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.75,0.1,-0.65,Fisher exact,27.0,6.860629774979052e-05,All,,,rules-only,learned,0.011114220235466064
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.5375,0.575,0.03749999999999998,Mann-Whitney U,191.5,0.8215808469943007,All,,,rules-only,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.25,0.5,0.25,Fisher exact,0.3333333333333333,0.19079257232761124,All,,,rules-only,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.625,0.675,0.050000000000000044,Mann-Whitney U,172.5,0.4085463230744645,All,,,rules-only,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.0,0.05,0.05,Mann-Whitney U,180.0,0.1624486736568368,All,,,rules-only,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.75,0.65,-0.09999999999999998,Mann-Whitney U,220.0,0.506465996708955,All,,,rules-only,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.75,0.3,-0.45,Fisher exact,7.0,0.010386702198860637,All,,,rules-only,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.5375,0.7,0.16249999999999998,Mann-Whitney U,150.0,0.16288689476201945,All,,,rules-only,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.25,0.7,0.44999999999999996,Fisher exact,0.14285714285714285,0.010386702198860637,All,,,rules-only,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.625,0.825,0.19999999999999996,Mann-Whitney U,117.5,0.011387575606732418,All,,,rules-only,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.0,0.025,0.025,Mann-Whitney U,190.0,0.34211225261696365,All,,,rules-only,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.75,0.7,-0.050000000000000044,Mann-Whitney U,210.0,0.7397608025555213,All,,,rules-only,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.75,0.2,-0.55,Fisher exact,12.0,0.0012318573521842855,All,,,rules-only,learned-v5,0.19709717634948568
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.5375,0.7,0.16249999999999998,Mann-Whitney U,141.0,0.10119878067443723,All,,,rules-only,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.25,0.75,0.5,Fisher exact,0.1111111111111111,0.003847527308377529,All,,,rules-only,offline-pairs-coop,0.5771290962566293
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.625,0.85,0.22499999999999998,Mann-Whitney U,107.5,0.004522940270028836,All,,,rules-only,offline-pairs-coop,0.6693951599642677
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.0,0.025,0.025,Mann-Whitney U,190.0,0.34211225261696365,All,,,rules-only,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.75,0.6,-0.15000000000000002,Mann-Whitney U,230.0,0.3254434096483143,All,,,rules-only,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.75,0.2,-0.55,Fisher exact,12.0,0.0012318573521842855,All,,,rules-only,offline-pairs-coop,0.19709717634948568
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.5375,0.575,0.03749999999999998,Mann-Whitney U,194.0,0.8769578315628964,All,,,rules-only,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.25,0.55,0.30000000000000004,Fisher exact,0.2727272727272727,0.10534026796540702,All,,,rules-only,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.625,0.675,0.050000000000000044,Mann-Whitney U,170.0,0.3754210408912212,All,,,rules-only,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.0,0.025,0.025,Mann-Whitney U,190.0,0.34211225261696365,All,,,rules-only,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.75,0.55,-0.19999999999999996,Mann-Whitney U,240.0,0.1960314658492195,All,,,rules-only,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.75,0.25,-0.5,Fisher exact,9.0,0.003847527308377529,All,,,rules-only,offline-single-coop,0.5771290962566293
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.6625,0.575,-0.08750000000000002,Mann-Whitney U,215.0,0.6793137757021204,All,,,learned,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.7,0.5,-0.19999999999999996,Fisher exact,2.3333333333333335,0.3332130795979517,All,,,learned,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.75,0.675,-0.07499999999999996,Mann-Whitney U,229.0,0.3789397918914247,All,,,learned,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.025,0.05,0.025,Mann-Whitney U,190.0,0.5733589410669928,All,,,learned,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.7,0.65,-0.04999999999999993,Mann-Whitney U,210.0,0.7514965441879751,All,,,learned,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.1,0.3,0.19999999999999998,Fisher exact,0.25925925925925924,0.23511623511623514,All,,,learned,learned-v10,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.6625,0.7,0.03749999999999998,Mann-Whitney U,193.0,0.852101581471474,All,,,learned,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.7,0.7,0.0,Fisher exact,1.0,1.0,All,,,learned,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.75,0.825,0.07499999999999996,Mann-Whitney U,191.0,0.775516028803273,All,,,learned,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.025,0.025,0.0,Mann-Whitney U,200.0,1.0,All,,,learned,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.7,0.7,0.0,Mann-Whitney U,200.0,1.0,All,,,learned,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.1,0.2,0.1,Fisher exact,0.4444444444444444,0.6614196614196615,All,,,learned,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.6625,0.7,0.03749999999999998,Mann-Whitney U,198.0,0.9657760141532707,All,,,learned,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.7,0.75,0.050000000000000044,Fisher exact,0.7777777777777778,1.0,All,,,learned,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.75,0.85,0.09999999999999998,Mann-Whitney U,183.0,0.5689432988306304,All,,,learned,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.025,0.025,0.0,Mann-Whitney U,200.0,1.0,All,,,learned,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.7,0.6,-0.09999999999999998,Mann-Whitney U,220.0,0.5232866587598257,All,,,learned,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.1,0.2,0.1,Fisher exact,0.4444444444444444,0.6614196614196615,All,,,learned,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.6625,0.575,-0.08750000000000002,Mann-Whitney U,218.0,0.6194117344256529,All,,,learned,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.7,0.55,-0.1499999999999999,Fisher exact,1.9090909090909092,0.5144755433965669,All,,,learned,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.75,0.675,-0.07499999999999996,Mann-Whitney U,224.0,0.4608281003729817,All,,,learned,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.025,0.025,0.0,Mann-Whitney U,200.0,1.0,All,,,learned,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.7,0.55,-0.1499999999999999,Mann-Whitney U,230.0,0.3414285526819604,All,,,learned,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.1,0.25,0.15,Fisher exact,0.3333333333333333,0.4074844074844075,All,,,learned,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.575,0.7,0.125,Mann-Whitney U,175.5,0.4922129913616139,All,,,learned-v10,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.5,0.7,0.19999999999999996,Fisher exact,0.42857142857142855,0.3332130795979517,All,,,learned-v10,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.675,0.825,0.1499999999999999,Mann-Whitney U,156.0,0.17609195693916257,All,,,learned-v10,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.05,0.025,-0.025,Mann-Whitney U,210.0,0.5733589410669928,All,,,learned-v10,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.65,0.7,0.04999999999999993,Mann-Whitney U,190.0,0.7514965441879751,All,,,learned-v10,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.3,0.2,-0.09999999999999998,Fisher exact,1.7142857142857142,0.7164265551362325,All,,,learned-v10,learned-v5,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.575,0.7,0.125,Mann-Whitney U,178.0,0.5414497831373419,All,,,learned-v10,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.5,0.75,0.25,Fisher exact,0.3333333333333333,0.19079257232761124,All,,,learned-v10,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.675,0.85,0.17499999999999993,Mann-Whitney U,147.5,0.1007494318080714,All,,,learned-v10,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.05,0.025,-0.025,Mann-Whitney U,210.0,0.5733589410669928,All,,,learned-v10,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.65,0.6,-0.050000000000000044,Mann-Whitney U,210.0,0.7593261490850899,All,,,learned-v10,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.3,0.2,-0.09999999999999998,Fisher exact,1.7142857142857142,0.7164265551362325,All,,,learned-v10,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.575,0.575,0.0,Mann-Whitney U,203.0,0.9433283862850184,All,,,learned-v10,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.5,0.55,0.050000000000000044,Fisher exact,0.8181818181818182,1.0,All,,,learned-v10,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.675,0.675,0.0,Mann-Whitney U,196.5,0.9287422218986576,All,,,learned-v10,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.05,0.025,-0.025,Mann-Whitney U,210.0,0.5733589410669928,All,,,learned-v10,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.65,0.55,-0.09999999999999998,Mann-Whitney U,220.0,0.5343081850871259,All,,,learned-v10,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.3,0.25,-0.04999999999999999,Fisher exact,1.2857142857142858,1.0,All,,,learned-v10,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.7,0.7,0.0,Mann-Whitney U,202.5,0.9541501262650394,All,,,learned-v5,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.7,0.75,0.050000000000000044,Fisher exact,0.7777777777777778,1.0,All,,,learned-v5,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.825,0.85,0.025000000000000022,Mann-Whitney U,190.5,0.7548323007465448,All,,,learned-v5,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.025,0.025,0.0,Mann-Whitney U,200.0,1.0,All,,,learned-v5,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.7,0.6,-0.09999999999999998,Mann-Whitney U,220.0,0.5232866587598257,All,,,learned-v5,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.2,0.2,0.0,Fisher exact,1.0,1.0,All,,,learned-v5,offline-pairs-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.7,0.575,-0.125,Mann-Whitney U,228.5,0.42324941735039456,All,,,learned-v5,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.7,0.55,-0.1499999999999999,Fisher exact,1.9090909090909092,0.5144755433965669,All,,,learned-v5,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.825,0.675,-0.1499999999999999,Mann-Whitney U,237.5,0.2442385465632272,All,,,learned-v5,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.025,0.025,0.0,Mann-Whitney U,200.0,1.0,All,,,learned-v5,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.7,0.55,-0.1499999999999999,Mann-Whitney U,230.0,0.3414285526819604,All,,,learned-v5,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.2,0.25,0.04999999999999999,Fisher exact,0.75,1.0,All,,,learned-v5,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,20.0,0.7,0.575,-0.125,Mann-Whitney U,226.0,0.46842045816137723,All,,,offline-pairs-coop,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,20.0,0.75,0.55,-0.19999999999999996,Fisher exact,2.4545454545454546,0.3202657607551934,All,,,offline-pairs-coop,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,exit_rate,,,20,20.0,0.85,0.675,-0.17499999999999993,Mann-Whitney U,245.5,0.14927365071064785,All,,,offline-pairs-coop,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,death_rate,,,20,20.0,0.025,0.025,0.0,Mann-Whitney U,200.0,1.0,All,,,offline-pairs-coop,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,gems_collected,,,20,20.0,0.6,0.55,-0.04999999999999993,Mann-Whitney U,210.0,0.7641527716279976,All,,,offline-pairs-coop,offline-single-coop,1.0
+memory evaluation,2A1L1G_cooperative,gpt-oss:120b-cloud,hit_round_limit,,,20,20.0,0.2,0.25,0.04999999999999999,Fisher exact,0.75,1.0,All,,,offline-pairs-coop,offline-single-coop,1.0
 memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,score_ratio,,,39,40.0,0.4551282051282051,0.5,0.04487179487179488,Mann-Whitney U,734.0,0.6418771033469295,All,,,none,rules-only-coop-all,1.0
 memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,success,,,39,40.0,0.28205128205128205,0.3,0.01794871794871794,Fisher exact,0.9166666666666666,1.0,All,,,none,rules-only-coop-all,1.0
 memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,exit_rate,,,39,40.0,0.5512820512820513,0.625,0.07371794871794868,Mann-Whitney U,696.0,0.34869484858491506,All,,,none,rules-only-coop-all,1.0
 memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,death_rate,,,39,40.0,0.02564102564102564,0.0,-0.02564102564102564,Mann-Whitney U,820.0,0.15459671082042706,All,,,none,rules-only-coop-all,1.0
 memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,gems_collected,,,39,40.0,0.8205128205128205,0.85,0.029487179487179493,Mann-Whitney U,757.0,0.7312061997489502,All,,,none,rules-only-coop-all,1.0
 memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,hit_round_limit,,,39,40.0,0.6410256410256411,0.675,0.033974358974358965,Fisher exact,0.8597883597883598,0.8149466844757087,All,,,none,rules-only-coop-all,1.0
-memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,score_ratio,,,39,40.0,0.4551282051282051,0.6,0.14487179487179486,Mann-Whitney U,591.0,0.057271929284060566,All,,,none,learned-coop-all,1.0
-memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,success,,,39,40.0,0.28205128205128205,0.525,0.24294871794871797,Fisher exact,0.3554421768707483,0.03921004584553152,All,,,none,learned-coop-all,1.0
-memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,exit_rate,,,39,40.0,0.5512820512820513,0.7125,0.1612179487179487,Mann-Whitney U,580.0,0.03242647660305852,All,,,none,learned-coop-all,0.9727942980917557
-memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,death_rate,,,39,40.0,0.02564102564102564,0.0,-0.02564102564102564,Mann-Whitney U,820.0,0.15459671082042706,All,,,none,learned-coop-all,1.0
-memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,gems_collected,,,39,40.0,0.8205128205128205,0.825,0.004487179487179471,Mann-Whitney U,776.5,0.9645258120444068,All,,,none,learned-coop-all,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,score_ratio,,,39,40.0,0.4551282051282051,0.45625,0.0011217948717948678,Mann-Whitney U,769.0,0.9155435573085674,All,,,none,learned-coop-all,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,success,,,39,40.0,0.28205128205128205,0.4,0.11794871794871797,Fisher exact,0.5892857142857143,0.34441517655441967,All,,,none,learned-coop-all,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,exit_rate,,,39,40.0,0.5512820512820513,0.6,0.048717948717948656,Mann-Whitney U,716.0,0.4995945990902827,All,,,none,learned-coop-all,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,death_rate,,,39,40.0,0.02564102564102564,0.0875,0.061858974358974354,Mann-Whitney U,683.5,0.08717863640692852,All,,,none,learned-coop-all,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,gems_collected,,,39,40.0,0.8205128205128205,0.775,-0.04551282051282046,Mann-Whitney U,815.5,0.6220078895726201,All,,,none,learned-coop-all,1.0
 memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,hit_round_limit,,,39,40.0,0.6410256410256411,0.4,-0.24102564102564106,Fisher exact,2.6785714285714284,0.0432382041462753,All,,,none,learned-coop-all,1.0
-memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,score_ratio,,,40,40.0,0.5,0.6,0.09999999999999998,Mann-Whitney U,653.5,0.14817180691130385,All,,,rules-only-coop-all,learned-coop-all,1.0
-memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,success,,,40,40.0,0.3,0.525,0.22500000000000003,Fisher exact,0.3877551020408163,0.06850107848762071,All,,,rules-only-coop-all,learned-coop-all,1.0
-memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,exit_rate,,,40,40.0,0.625,0.7125,0.08750000000000002,Mann-Whitney U,657.0,0.12405729112351217,All,,,rules-only-coop-all,learned-coop-all,1.0
-memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,death_rate,,,40,40.0,0.0,0.0,0.0,Mann-Whitney U,,1.0,All,,,rules-only-coop-all,learned-coop-all,1.0
-memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,gems_collected,,,40,40.0,0.85,0.825,-0.025000000000000022,Mann-Whitney U,820.0,0.76903617514591,All,,,rules-only-coop-all,learned-coop-all,1.0
-memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,hit_round_limit,,,40,40.0,0.675,0.4,-0.275,Fisher exact,3.1153846153846154,0.024320601599462473,All,,,rules-only-coop-all,learned-coop-all,0.7782592511827991
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,score_ratio,,,39,40.0,0.4551282051282051,0.51875,0.06362179487179492,Mann-Whitney U,695.5,0.4000899995321324,All,,,none,learned-v19,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,success,,,39,40.0,0.28205128205128205,0.475,0.19294871794871793,Fisher exact,0.4342105263157895,0.10525660009333909,All,,,none,learned-v19,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,exit_rate,,,39,40.0,0.5512820512820513,0.625,0.07371794871794868,Mann-Whitney U,682.0,0.3037351415306917,All,,,none,learned-v19,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,death_rate,,,39,40.0,0.02564102564102564,0.075,0.04935897435897436,Mann-Whitney U,703.0,0.15114554527508803,All,,,none,learned-v19,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,gems_collected,,,39,40.0,0.8205128205128205,0.875,0.054487179487179516,Mann-Whitney U,737.5,0.5076993264020353,All,,,none,learned-v19,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,hit_round_limit,,,39,40.0,0.6410256410256411,0.325,-0.31602564102564107,Fisher exact,3.708791208791209,0.006895387698009331,All,,,none,learned-v19,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,score_ratio,,,40,40.0,0.5,0.45625,-0.04375000000000001,Mann-Whitney U,835.5,0.7286530885095197,All,,,rules-only-coop-all,learned-coop-all,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,success,,,40,40.0,0.3,0.4,0.10000000000000003,Fisher exact,0.6428571428571429,0.482307638298711,All,,,rules-only-coop-all,learned-coop-all,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,exit_rate,,,40,40.0,0.625,0.6,-0.025000000000000022,Mann-Whitney U,808.0,0.9361115285896882,All,,,rules-only-coop-all,learned-coop-all,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,death_rate,,,40,40.0,0.0,0.0875,0.0875,Mann-Whitney U,660.0,0.006097266290921826,All,,,rules-only-coop-all,learned-coop-all,0.8962981447655084
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,gems_collected,,,40,40.0,0.85,0.775,-0.07499999999999996,Mann-Whitney U,860.0,0.3970877395596061,All,,,rules-only-coop-all,learned-coop-all,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,hit_round_limit,,,40,40.0,0.675,0.4,-0.275,Fisher exact,3.1153846153846154,0.024320601599462473,All,,,rules-only-coop-all,learned-coop-all,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,score_ratio,,,40,40.0,0.5,0.51875,0.018750000000000044,Mann-Whitney U,761.5,0.7084331560772122,All,,,rules-only-coop-all,learned-v19,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,success,,,40,40.0,0.3,0.475,0.175,Fisher exact,0.47368421052631576,0.16809058947072394,All,,,rules-only-coop-all,learned-v19,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,exit_rate,,,40,40.0,0.625,0.625,0.0,Mann-Whitney U,765.0,0.7159212009271129,All,,,rules-only-coop-all,learned-v19,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,death_rate,,,40,40.0,0.0,0.075,0.075,Mann-Whitney U,680.0,0.011723990600247732,All,,,rules-only-coop-all,learned-v19,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,gems_collected,,,40,40.0,0.85,0.875,0.025000000000000022,Mann-Whitney U,780.0,0.7530991763707632,All,,,rules-only-coop-all,learned-v19,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,hit_round_limit,,,40,40.0,0.675,0.325,-0.35000000000000003,Fisher exact,4.313609467455621,0.0033887101527464653,All,,,rules-only-coop-all,learned-v19,0.5252500736757021
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,score_ratio,,,40,40.0,0.45625,0.51875,0.06250000000000006,Mann-Whitney U,734.0,0.5207165477040981,All,,,learned-coop-all,learned-v19,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,success,,,40,40.0,0.4,0.475,0.07499999999999996,Fisher exact,0.7368421052631579,0.6524907551944552,All,,,learned-coop-all,learned-v19,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,exit_rate,,,40,40.0,0.6,0.625,0.025000000000000022,Mann-Whitney U,764.0,0.7132326181458202,All,,,learned-coop-all,learned-v19,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,death_rate,,,40,40.0,0.0875,0.075,-0.012499999999999997,Mann-Whitney U,820.0,0.76903617514591,All,,,learned-coop-all,learned-v19,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,gems_collected,,,40,40.0,0.775,0.875,0.09999999999999998,Mann-Whitney U,720.0,0.24511747883833046,All,,,learned-coop-all,learned-v19,1.0
+memory evaluation,2A2L1G_interdependent,gpt-oss:120b-cloud,hit_round_limit,,,40,40.0,0.4,0.325,-0.07500000000000001,Fisher exact,1.3846153846153846,0.6422302566530366,All,,,learned-coop-all,learned-v19,1.0
 memory training,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,,,,,Spearman rho (episode),0.2481951057877265,0.2913724946543548,All,,,learned,,0.8741174839630643
 memory training,2A1L1G_cooperative,gpt-oss:120b-cloud,success,,,20,,,,,Spearman rho (episode),0.19509974314292702,0.4097705019017577,All,,,learned,,0.8741174839630643
 memory training,2A1L1G_cooperative,gpt-oss:120b-cloud,score_ratio,,,20,,,,,Spearman rho (episode),-0.4664087580786092,0.03817621552050478,All,,,learned-coop-all,,0.1527048620820191

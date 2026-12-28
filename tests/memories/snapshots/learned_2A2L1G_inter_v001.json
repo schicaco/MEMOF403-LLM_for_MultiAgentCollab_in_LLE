@@ -1,0 +1,24 @@
+{
+  "origin": "learned",
+  "version": 1,
+  "next_id": 3,
+  "max_lessons": 15,
+  "lessons": [
+    {
+      "id": 1,
+      "text": "When an opponent safely blocks the laser that threatens your color, move toward the exit immediately instead of staying idle.",
+      "support": 1,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "If you are blocking a laser for a teammate, clearly ask them to advance while you keep the block, and be ready to follow the newly opened path.",
+      "support": 1,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01"
+      ]
+    }
+  ]
+}

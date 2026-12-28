@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tests.tests_configs import RUN_RESULT_FIELDS, API_METRICS_FIELDS
 from src.Environment import Environment
-from src.memory import MAX_OPS, Coach, LessonMemory
+from src.LessonMemory import MAX_OPS, Coach, LessonMemory
 
 
 # Default parameters for the test runs

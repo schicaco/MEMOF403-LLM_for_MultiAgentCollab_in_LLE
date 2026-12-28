@@ -1,0 +1,35 @@
+{
+  "origin": "offline",
+  "version": 2,
+  "next_id": 4,
+  "max_lessons": 15,
+  "lessons": [
+    {
+      "id": 1,
+      "text": "Before crossing a laser row, ensure a teammate of the laser’s colour can stand on a beam cell to block it, and keep that blocker in place until all other players have moved past the last dangerous beam cell; only then may the blocker leave.",
+      "support": 1,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-01",
+        "EDIT:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "If a player cannot reach any exit safely, have them occupy a safe beam cell that blocks the laser to help the teammate move, rather than staying idle for many rounds.",
+      "support": 2,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-01",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02"
+      ]
+    },
+    {
+      "id": 3,
+      "text": "Decide early which player will head for an exit first and move them there as quickly as possible, then let the remaining player handle other objectives.",
+      "support": 2,
+      "sources": [
+        "ADD:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-01",
+        "AGREE:2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-02"
+      ]
+    }
+  ]
+}

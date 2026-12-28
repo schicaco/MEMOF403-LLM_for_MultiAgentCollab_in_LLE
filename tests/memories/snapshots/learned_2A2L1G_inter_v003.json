@@ -1,0 +1,37 @@
+{
+  "origin": "learned",
+  "version": 3,
+  "next_id": 5,
+  "max_lessons": 15,
+  "lessons": [
+    {
+      "id": 1,
+      "text": "When an opponent safely blocks the laser that threatens your color, move toward the exit immediately instead of staying idle.",
+      "support": 3,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "AGREE:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "When you block a laser for a teammate, first ensure the teammate’s path to a scoring tile isn’t blocked by the opposite‑color beam, and plan together how to clear that beam if needed.",
+      "support": 2,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-01",
+        "EDIT:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "AGREE:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-02",
+        "EDIT:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03"
+      ]
+    },
+    {
+      "id": 4,
+      "text": "If your blocking position leaves you without a safe route, suggest swapping roles or targeting a different scoring tile before you commit to the block.",
+      "support": 1,
+      "sources": [
+        "ADD:world0/gpt-oss_120b-cloud/actions-1_cot-0_communication-1/run-03"
+      ]
+    }
+  ]
+}
