@@ -1,9 +1,9 @@
 family,model,memory_id,outcome,share,n
-2A1L1G_cooperative,gpt-oss:120b-cloud,learned,"all exited, every gem",0.6,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,learned,invalid action,0.15,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,learned,"all exited, gem missed",0.1,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,learned,round limit,0.1,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,learned,agent died,0.05,20
+2A1L1G_cooperative,gpt-oss:120b-cloud,learned,"all exited, every gem",0.675,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,learned,"all exited, gem missed",0.125,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,learned,round limit,0.1,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,learned,invalid action,0.075,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,learned,agent died,0.025,40
 2A1L1G_cooperative,gpt-oss:120b-cloud,learned-v10,"all exited, every gem",0.45,20
 2A1L1G_cooperative,gpt-oss:120b-cloud,learned-v10,round limit,0.3,20
 2A1L1G_cooperative,gpt-oss:120b-cloud,learned-v10,invalid action,0.1,20
@@ -14,27 +14,31 @@ family,model,memory_id,outcome,share,n
 2A1L1G_cooperative,gpt-oss:120b-cloud,learned-v5,round limit,0.2,20
 2A1L1G_cooperative,gpt-oss:120b-cloud,learned-v5,invalid action,0.05,20
 2A1L1G_cooperative,gpt-oss:120b-cloud,learned-v5,agent died,0.05,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,none,round limit,0.7,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,none,"all exited, every gem",0.2,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,none,invalid action,0.05,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,none,agent died,0.05,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,offline-pairs-coop,"all exited, every gem",0.45,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,offline-pairs-coop,"all exited, gem missed",0.3,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,offline-pairs-coop,round limit,0.2,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,offline-pairs-coop,agent died,0.05,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,offline-single-coop,"all exited, every gem",0.4,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,offline-single-coop,round limit,0.25,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,offline-single-coop,"all exited, gem missed",0.15,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,offline-single-coop,parse failure,0.1,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,offline-single-coop,invalid action,0.05,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,offline-single-coop,agent died,0.05,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,rules-only,round limit,0.75,20
-2A1L1G_cooperative,gpt-oss:120b-cloud,rules-only,"all exited, every gem",0.25,20
+2A1L1G_cooperative,gpt-oss:120b-cloud,none,round limit,0.675,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,none,"all exited, every gem",0.275,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,none,invalid action,0.025,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,none,agent died,0.025,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,offline-pairs-coop,"all exited, every gem",0.525,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,offline-pairs-coop,"all exited, gem missed",0.225,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,offline-pairs-coop,round limit,0.175,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,offline-pairs-coop,invalid action,0.05,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,offline-pairs-coop,agent died,0.025,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,offline-single-coop,"all exited, every gem",0.475,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,offline-single-coop,round limit,0.275,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,offline-single-coop,"all exited, gem missed",0.125,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,offline-single-coop,parse failure,0.05,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,offline-single-coop,agent died,0.05,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,offline-single-coop,invalid action,0.025,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,rules-only,round limit,0.775,40
+2A1L1G_cooperative,gpt-oss:120b-cloud,rules-only,"all exited, every gem",0.225,40
 2A2L1G_interdependent,gpt-oss:120b-cloud,learned-coop-all,round limit,0.4,40
 2A2L1G_interdependent,gpt-oss:120b-cloud,learned-coop-all,"all exited, every gem",0.35,40
 2A2L1G_interdependent,gpt-oss:120b-cloud,learned-coop-all,agent died,0.175,40
 2A2L1G_interdependent,gpt-oss:120b-cloud,learned-coop-all,"all exited, gem missed",0.05,40
 2A2L1G_interdependent,gpt-oss:120b-cloud,learned-coop-all,invalid action,0.025,40
+2A2L1G_interdependent,gpt-oss:120b-cloud,learned-inter,round limit,0.5789473684210527,19
+2A2L1G_interdependent,gpt-oss:120b-cloud,learned-inter,"all exited, every gem",0.3684210526315789,19
+2A2L1G_interdependent,gpt-oss:120b-cloud,learned-inter,"all exited, gem missed",0.05263157894736842,19
 2A2L1G_interdependent,gpt-oss:120b-cloud,learned-v19,"all exited, every gem",0.475,40
 2A2L1G_interdependent,gpt-oss:120b-cloud,learned-v19,round limit,0.325,40
 2A2L1G_interdependent,gpt-oss:120b-cloud,learned-v19,agent died,0.15,40

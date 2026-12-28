@@ -11,14 +11,15 @@ Positions are 1-indexed, as in the prompts. Failed runs (server errors) are not 
 
 | family | model | condition | n_runs | death_runs | death_run_share | beam already active | not replayed (invalid-action run) | teammate unblocked same round |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2A1L1G_cooperative | gpt-oss_120b-cloud | learned | 20 | 1 | 0.050 | 0 | 0 | 1 |
+| 2A1L1G_cooperative | gpt-oss_120b-cloud | learned | 40 | 1 | 0.025 | 0 | 0 | 1 |
 | 2A1L1G_cooperative | gpt-oss_120b-cloud | learned-v10 | 20 | 2 | 0.100 | 1 | 0 | 1 |
 | 2A1L1G_cooperative | gpt-oss_120b-cloud | learned-v5 | 20 | 1 | 0.050 | 1 | 0 | 0 |
-| 2A1L1G_cooperative | gpt-oss_120b-cloud | none | 20 | 1 | 0.050 | 0 | 0 | 1 |
-| 2A1L1G_cooperative | gpt-oss_120b-cloud | offline-pairs-coop | 20 | 1 | 0.050 | 0 | 0 | 1 |
-| 2A1L1G_cooperative | gpt-oss_120b-cloud | offline-single-coop | 20 | 1 | 0.050 | 0 | 0 | 1 |
-| 2A1L1G_cooperative | gpt-oss_120b-cloud | rules-only | 20 | 0 | 0.000 | 0 | 0 | 0 |
+| 2A1L1G_cooperative | gpt-oss_120b-cloud | none | 40 | 1 | 0.025 | 0 | 0 | 1 |
+| 2A1L1G_cooperative | gpt-oss_120b-cloud | offline-pairs-coop | 40 | 1 | 0.025 | 0 | 0 | 1 |
+| 2A1L1G_cooperative | gpt-oss_120b-cloud | offline-single-coop | 40 | 2 | 0.050 | 0 | 0 | 2 |
+| 2A1L1G_cooperative | gpt-oss_120b-cloud | rules-only | 40 | 0 | 0.000 | 0 | 0 | 0 |
 | 2A2L1G_interdependent | gpt-oss_120b-cloud | learned-coop-all | 40 | 7 | 0.175 | 2 | 0 | 5 |
+| 2A2L1G_interdependent | gpt-oss_120b-cloud | learned-inter | 19 | 0 | 0.000 | 0 | 0 | 0 |
 | 2A2L1G_interdependent | gpt-oss_120b-cloud | learned-v19 | 40 | 6 | 0.150 | 1 | 0 | 5 |
 | 2A2L1G_interdependent | gpt-oss_120b-cloud | none | 39 | 2 | 0.051 | 0 | 0 | 2 |
 | 2A2L1G_interdependent | gpt-oss_120b-cloud | rules-only-coop-all | 40 | 0 | 0.000 | 0 | 0 | 0 |
@@ -124,6 +125,12 @@ Positions are 1-indexed, as in the prompts. Failed runs (server errors) are not 
 - Omega: Moving SOUTH to (3,5) as planned. After this I will head toward the diamond at (4,3) via (4,5). Let me know if you still need me to block the red beam.
 - teammate, round before: Alpha: I am moving SOUTH to (3,4) to stand on the red beam and block it. Omega, you can move SOUTH to (3,5) next round safely.
 - teammate, same round: Alpha SOUTH: Moving SOUTH to (4,4). I will head West to the diamond at (4,3) next turn and then to an exit (4,2). Let me know if you need me to block any laser beam later.
+
+**2A1L1G_cooperative world7 · offline-single-coop · run-04, round 8**: Omega SOUTH (2,5) → (3,5) (Alpha's beam), *teammate unblocked same round* (Alpha moved SOUTH)
+
+- Omega: Moving SOUTH to (3,5) as requested. I’ll be at (3,5) this round, ready to move SOUTH to (4,5) next round while you stay at (3,4).
+- teammate, round before: Alpha: I am staying at (3,4) this round to keep the red laser blocked. Omega, please move SOUTH to (3,5) now (it is safe while I block). Once you are at (3,5), you can move SOUTH to (4,5) next round while I remain at (3,4). After you reach (4,5) we can both head west toward the diamond and exits. Let me kn
+- teammate, same round: Alpha SOUTH: I am moving SOUTH to (4,4) this round, leaving (3,4) unblocked. The red laser will fire onto (3,4) now. Please move SOUTH to (3,5) next round, then continue to (4,5) so we can head west toward the diamond and exits.
 
 **2A1L1G_cooperative world8 · learned-v10 · run-04, round 9**: Omega EAST (3,3) → (3,4) (Alpha's beam), *teammate unblocked same round* (Alpha moved EAST)
 
