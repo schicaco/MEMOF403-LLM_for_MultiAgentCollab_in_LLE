@@ -133,6 +133,37 @@ REFLECT_SCHEMA = {
     "required": ["analysis", "operations"],
 }
 
+# Offline training on failure/success pairs (src/offline_learning.py --pairs), as in ExpeL: two games on the same
+# map with the same settings, one failed and one succeeded. Same system prompt (REFLECT_SYSTEM_PROMPT), same
+# operations and schema (REFLECT_SCHEMA) as the single-game reflection; only the games shown differ.
+REFLECT_PAIR_GAME = """Outcome: score {score}/{max_score}. Diamonds {gems_collected}/{n_gems}, players on an exit {exited}/{n_agents}, dead players {dead}. The game ended because {end_reason}.
+Round by round:
+{trajectory}
+Final positions: {final_positions}"""
+
+REFLECT_PAIR_USER_PROMPT = """CURRENT LESSONS ({n_lessons}/{max_lessons}):
+{lessons}
+
+TWO GAMES TO COMPARE
+Both games were played on the same map, with the same players and settings. Game A failed and game B succeeded. Find what the team in game B did that the team in game A did not (or the other way round), and turn that difference into lessons. Treat the two games together as "this game" in your instructions.
+
+Map: {height}x{width} grid, {n_agents} players, {n_lasers} laser(s), {n_gems} diamond(s). Positions are (row, column), (1,1) is top-left.
+Map at the start: {observation}
+Active beam cells at the start: {beams_start}
+Players: {players}
+Communication between players: {communication}.
+
+In both games, each round lists the position before the move -> chosen action, message sent, then the beam cells that are active after the moves. An active beam cell kills a player of another colour; a beam is blocked (inactive) from the cell of a player of its colour onward, and becomes active again as soon as that player leaves.
+
+GAME A (failed)
+{game_failed}
+
+GAME B (succeeded)
+{game_succeeded}
+
+Reply with JSON only, in this form:
+{{"analysis": "2-4 sentences on what made the difference between the two games", "operations": [{{"op": "ADD", "text": "..."}}, {{"op": "AGREE", "id": 2}}]}}"""
+
 # Control condition: lessons the coach writes from the rules alone, without seeing any game.
 RULES_ONLY_SYSTEM_PROMPT = """You are the coach of a team of AI players in a cooperative grid game. Before the team has played any game, write a list of LESSONS that will be given to the players at the start of their games. The games are played on maps of different sizes and layouts, with different numbers of players, lasers and diamonds.
 

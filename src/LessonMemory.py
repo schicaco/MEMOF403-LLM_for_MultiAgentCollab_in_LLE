@@ -196,7 +196,7 @@ class Coach:
     def reflect(self, memory, summary, communication):
         """Builds the system prompts from REFLECT_SYSTEM_PROMPT and 
         builds the user prompt from REFLECT_USER_PROMPT, 
-        calls the coach LLM, and returns the parsed JSON."""
+        calls the coach LLM, and returns the parsed JSON. (one review by the coach)"""
 
         system = REFLECT_SYSTEM_PROMPT.format(
             max_ops=self.max_ops, comm_rule=_COMM_RULE if communication else ""
@@ -222,9 +222,7 @@ class Coach:
         memory_path = Path(memory_path)
         log = {"run_id": run_id, "model": self.model, "version_before": memory.version}
         try:
-            data, prompt, response = self.reflect(
-                memory, summarize_episode(experiment, result), experiment.communication
-            )
+            data, prompt, response = self.reflect(memory, summarize_episode(experiment, result), experiment.communication)
             applied, rejected = memory.apply(data["operations"], run_id, self.max_ops)
             log.update(
                 {
