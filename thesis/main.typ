@@ -675,114 +675,108 @@ From those information it is asked to the Coach to analyse the run and update th
 
 - `ADD` : add a new lesson 
 - `EDIT` : edit an already existing lesson 
-- `AGREE/DISAGREE` : upvote or downvote an already existing lesson. It creates an hierarchy over all the lessons and make one more important than others. 
+- `AGREE/DISAGREE` : each lesson has a support number and they can be upvote or downvote. It creates an hierarchy over all the lessons and make one more important than others. 
 - `REMOVE`: remove a lesson from the lesson file. 
 
-There is a maximum of 15 lessons that can be given, if this number is reached then the `Coach` can or `REMOVE` or `EDIT` a lesson 
+The coach can combine several operation in one run if he wants to. Nevertheless, to avoid too much repetition the coach is encourage to improve existing lesson and use `AGREE/DISAGREE` if there is nothing new to teach. There is also a maximum of 15 lessons that can be given, if this number is reached then the `Coach` can or `REMOVE` or `EDIT` a lesson 
+
+Several modes where tested to see which is the most efficient 
 
 
+There is also the `rules-only` mode that gives a good comparison to see if learning from the run works and it works a follow : the coach gives advices but don't know how the run went on, he only knows the rule of the game and gives lessons knowing the rules
+
+At the end, the lessons from the `Coach` will be added to the `BACKGROUND_PROMP` of the agent that will see all the lesson from the coach. 
 
 
-==== Rules-only 
+Different type of learning from the other runs are possible 
 
 ==== Online 
 
+The online training make the `Coach` give lessons over runs that were already done given a lesson from the coach.
+That's why it is call online, since each new run gives a new lesson or support 
+
 ==== Offline 
+
+In the offline training the coach learns from exisiting runs and then those lessons are given to other runs, it is not dynamic so he doesnt learn from already runs where lessons were already given. 
 
 ==== Failures/successes pairs 
 
+In this method, we are going to take pairs of run with the same maps but one run succeeded (all agent reached the exit) and one run that fail. 
 
+This is done in offline training sincce we need runs that existed already. 
 
 
 == Answer handling
 
-How the agents' responses are handled is a critical part of the system. The responses are expected to follow a specific format, which includes reasoning, action selection, and an optional message to teammates. The parsing mechanism ensures that the responses adhere to this format and extracts the necessary information for further processing.
-
-#todo[rephrase]
+The answer of an LLM is a text, so it has to be converted into something LLE can use. Each agent is asked to answer in a fixed format: its action, and depending on the configuration, its reasoning and a message to its teammates. The parser checks that the answer follows this format and extracts the action and the message from it.
 
 === Parsing 
 
-The answer parser accepts the following format : 
+==== For the Agent 
 
-`Reasoning: <reasoning> Action: <action> Message to Team: <message>`
+#figure(block(stroke: 0.2pt, inset: 8pt)[
+```
+Reasoning: 'your reasoning'
+Action selection: 'your action'
+Message to Team: 'your message to the team'
+```],
+  caption: [Answer format asked to the agents. The `Reasoning` line is only asked when chain-of-thought is enabled, and the `Message to Team` line only when communication is enabled.],
+) <fig:agent-answer-format>
 
 The answer parser accepts only the movement actions move NORTH, move SOUTH, move EAST, move WEST and move STAY. These strings are converted to the action indices expected by LLE. When communication is enabled, the response must contain both an action and a `Message to Team` section. When chain-of-thought prompting is enabled, it must additionally contain a `Reasoning` section.
 
 The parser uses regular expressions to separate the fields of the answer. It also searches for complete action words so that text around the selected action does not prevent parsing. If the response has an incorrect structure or does not contain a valid action, `ResponseParseError` is raised. This run is marked as a parse failure and the episode is stopped.
+
+==== For the Coach
+
+A schema is given to Ollama with the request, so the coach is forced to answer with a JSON object that follows the structure in @fig:reflect-schema
+
+#figure(
+```python
+REFLECT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "analysis": {"type": "string"},
+        "operations": {"type": "array", "items": {"type": "object", "properties": {
+            "op": {"type": "string", "enum": ["ADD", "EDIT", "AGREE", "DISAGREE", "REMOVE"]},
+            "id": {"type": "integer"},
+            "text": {"type": "string"}}, "required": ["op"]}}},
+    "required": ["analysis", "operations"],
+}
+```,
+  caption: [JSON schema of the answer of the coach (`REFLECT_SCHEMA`), given to Ollama with each request.],
+) <fig:reflect-schema>
+
+This schema (@fig:reflect-schema) is given to Ollama with the request, so the coach is forced to answer with a JSON object that follows this structure. Unlike the answers of the agents, there is no need for a parser with regular expressions. The structure is guaranteed, but not the content: an operation can still refer to a lesson that does not exist, or add a lesson when the list is full. These operations are rejected and recorded in the log, while the other operations of the same answer are applied.
+
+This option of Ollama was only used when the coach was implemented, after the experiments with the agents had already started. The agents keep the text format and the parser, so that all the episodes are played with the same answer format and can be compared. Forcing a JSON structure could also change the answers of the agents, and with them the behaviour that is measured.
+
+
+
+
+
+
 
 === Invalid action handling
 
 A parsed action can nevertheless be invalid in the LLE environment, for example because it would move an agent into a wall or another occupied cell. Invalid actions raised by LLE are also recorded and stop the episode. At the end of a run, the implementation records the number of rounds, collected gems, agents at exits, dead agents, total score and success status. It also records whether the run reached the round limit or ended because of a parsing or action failure.
 
 
-== One episode / End of a episode
 
-One episode is at complete run of the agents before ending it with the following elements
+==  End of an episode 
 
-- When there is a parsing error 
-- when an invalid action has been chosen 
-- When an agzent dies 
-- When all agent reached an exit tile 
-- When there is an error independent of us and happens in the api calls 
+One episode is a complete run of the agents on a map, from the initial state until the episode ends. At each round, every agent chooses an action, and the actions are played together in LLE. The episode ends in one of the following cases:
 
-#todo[rephrase/complete]
+- When all agents reached an exit tile: the episode is a success if no agent is dead.
+- When an agent dies: LLE ends the episode as soon as an agent steps on a laser beam of another colour.
+- When the round limit is reached: the agents did not finish the task in time.
+- When there is a parsing error: the answer of an agent does not follow the expected format.
+- When an invalid action has been chosen: LLE refuses the action, for example a move into a wall.
+- When there is an error independent of us and happens in the API calls, for example when the server does not answer.
 
-=== Results handling / Recording episode outcomes
+The first three cases are part of the game, they are decided by LLE or by the round limit. The parsing error and the invalid action come from the answer of the LLM. In these two cases, the episode is stopped directly and no other LLM call is made: the agent is not asked to answer again. The reason why the episode ended is recorded with its results.
 
-All the results are collected and stored in a dictionary at the end of an episode. Two types of results are collected: those that are generated by the LLM-based agents and those that are generated by the environment.
-
-==== From the environment 
-
-Those are the results that are get from the environment when the episode ends. It establish the state of the maps and the performance of the agents. The following metrics are collected:
-
-```
-result = {
-    "round_limit": limit_rounds,
-    "n_rounds": current_round,
-    "n_agents": self.env.n_agents,
-    "n_gems": self.env.world.n_gems,
-    "n_lasers": self.env.world.n_laser_colours,
-    "max_score": self.env.world.n_gems + self.env.n_agents + 1,
-    "hit_round_limit": hit_round_limit,
-    "gems_collected": sum(state.gems_collected),
-    "gems_total": self.env.world.n_gems,
-    "n_agents_exited": exited,
-    "n_agents_dead": dead,
-    "exit_rate": exited / self.env.n_agents if self.env.n_agents else 0.0,
-    "score": team_score,
-    "success": success,
-    "parse_failure": parse_failure,
-    "invalid_action_taken": invalid_action_taken
-}
-```
-#todo[rephrase]
-
-
-==== From the API calls  
-
-THose are the results that are get from the API calls. It establish the state of the agents and their performance. The following metrics are collected:
-
-```
-  row = {
-      'round': round_number,
-      'model': response.model,
-      'created_at': response.created_at,
-      'total_duration': response.total_duration,
-      'load_duration': response.load_duration,
-      'prompt_eval_count': response.prompt_eval_count,
-      'prompt_eval_duration': response.prompt_eval_duration,
-      'eval_count': response.eval_count,
-      'eval_duration': response.eval_duration,
-  }
-```
-
-Each element means : 
-- `total_duration`: How long the response took to generate
-- `prompt_eval_count`: How many input tokens were in the prompt
-- `prompt_eval_duration`: How long it took to evaluate the uncached prompt tokens
-- `eval_count`: How many output tokens were processes
-- `eval_duration`: How long it took to generate the output tokens
-- `repetition` : the run number 
+An error in the API calls is different, since it does not depend on the agents. The episode is marked as failed and is not used in the analysis.
 
 
 // =====================================================================
@@ -855,7 +849,63 @@ The runner performs sequential repetitions of each configuration. The current de
 #todo[scratch]
 
 
-== Evaluation metrics
+== Data collection
+
+All the results are collected at the end of an episode and saved in the output directory of the experiment. Three types of results are recorded: the outcome of the episode, given by the environment, the usage of the API calls made by the LLM-based agents, and the traces of the episode, which keep what happened at each round.
+
+For each map, model and type of experiment, a batch directory is created. It contains a copy of the map (`world.txt`), one file with a row per episode (`run_results.csv`) and one folder per configuration and repetition with the traces of the episode.
+
+=== From the environment
+
+Those are the results obtained from the environment when the episode ends. They describe the final state of the map and the performance of the agents. Each row of `run_results.csv` contains the configuration of the episode (available actions, chain-of-thought, communication, number of past rounds, model and repetition number) and the following results:
+
+#figure(
+  table(
+    columns: (auto, 1fr),
+    align: (left, left),
+    inset: 5pt,
+    [*Field*], [*Meaning*],
+    [`n_agents`, `n_gems`, `n_lasers`], [Number of agents, gems and laser colours of the map],
+    [`max_score`], [Maximum score of the map, $n + g + 1$],
+    [`round_limit`, `n_rounds`], [Maximum number of rounds, and number of rounds played],
+    [`gems_collected`], [Number of gems collected by the team],
+    [`n_agents_exited`, `n_agents_dead`], [Number of agents on an exit tile, and number of dead agents],
+    [`exit_rate`], [Agents on an exit divided by the number of agents],
+    [`score`], [Team score at the end of the episode],
+    [`success`], [All agents are on an exit and no agent is dead],
+    [`hit_round_limit`], [The episode was stopped by the round limit],
+    [`parse_failure`], [The episode was stopped because an answer could not be parsed],
+    [`invalid_action_taken`], [The episode was stopped because an agent chose an action that LLE does not allow],
+    [`status`], [`completed`, or `failed` when the API server returned an error and the episode could not be played],
+  ),
+  caption: [Results recorded for each episode in `run_results.csv`.],
+) <tab:episode-results>
+
+The fields `hit_round_limit`, `parse_failure` and `invalid_action_taken` give the reason why an unsuccessful episode ended. The metrics computed from these results are described in @sec:evaluation-metrics.
+
+==== From the API calls
+
+Those are the results obtained from the API calls. They do not measure how well the agents play, but how much the experiments cost in tokens and in time. One row is saved in `chat_log.csv` for each call, that is for each agent and each round:
+
+- `total_duration`: how long the response took to generate, in nanoseconds;
+- `prompt_eval_count`: how many input tokens were in the prompt;
+- `eval_count`: how many output tokens were generated;
+- `round`, `model` and `created_at`: the round, the model that answered and the time of the call.
+
+At the end of an episode, the number of calls and the mean of these three values are also saved in `api_metrics.csv`, with one row per episode. These values are used in the analysis of the API usage.
+
+==== Traces of the episode
+
+Those are the files that keep what happened during the episode, round by round. They are saved in one folder per configuration and repetition:
+
+- `history.csv`: for each round and each agent, its position, the chosen action, the message sent and the gems collected;
+- `prompt_history.csv`: for each round and each agent, the belief state it received and its raw answer;
+- `chat_log.csv`: the API usage of each call, described above.
+
+With the copy of the map, these traces are enough to replay an episode in LLE action by action. They are used to look at the behaviour of the agents, and as input for the lesson memory (@sec:lessons-memory).
+
+
+== Evaluation metrics <sec:evaluation-metrics>
 
 The score is calculated from the state at the end of the episode. A collected gem gives one point, each agent that reaches an exit gives one point, and an additional point is given if all agents reach exits. Each dead agent subtracts one point. For a map with $n$ agents and $g$ gems, the maximum score is therefore $n+g+1$.
 
