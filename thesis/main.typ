@@ -46,6 +46,9 @@
 #set page(numbering: "1")
 #counter(page).update(1)
 
+#show heading.where(level: 4): set heading(numbering: none, outlined: false)
+
+
 = Introduction
 
 
@@ -89,44 +92,11 @@ This environment is particularly relevant because it introduces key coordination
 #pagebreak()
 
 
-== Large Language Models (LLMs)
-
-== Prompt techniques 
-
-=== Chain-of-thought
-
-Chain-of-Thought (CoT) prompting is a method that encourages language models
-to generate intermediate reasoning steps before arriving at a final answer. Rather
-than immediately producing a solution, the model is prompted to reason through
-the task step-by-step in natural language. This technique has been shown to signif-
-icantly improve performance on complex tasks such as mathematical reasoning or
-logic puzzles. 
-
-#todo[add example image & tell that it was prove effective from 100b parameters]
-
-=== Prompt compression
-
-@li2025_prompt_compression
-
-
-
-== Cooperative LLM-based 
-
-=== LLM-based agents 
-
-A LLM-based agent is an agent empowered by  a Large Language Model, meaning that the decision are made by the LLM. 
-To do so the LLM-based agent needs to be provide of a context to be able to make decisions
-
-Unlike RL agents, which learn a policy through training, an LLM-based agent relies on the knowledge already contained in the model and on the instructions given in its prompt.
-
-
-
-
 == Cooperative MARL
 
 This section introduces the formal framework and the learning methods used as references in related work of LLE.
 
-=== Multi-agent Markov Decision Process 
+=== Multi-agent Markov Decision Process <sec:mmdp>
 
 In an MMDP @boutilier1996, a team of $n$ agents acts in a shared environment, and every agent sees the full state. It is a tuple $ (n, S, A, T, R, s_0, s_f, gamma) $. Here, $S$ is the set of states and $A = A_1 times dots.c times A_n$ is the set of joint actions, where $A_i$ is the set of actions available to agent $i$. The transition function $T(s, a)$ gives the probability distribution over next states $s'$ when the team plays joint action $a$ in state $s$. The reward
 function $R(s, a, s')$ gives the team reward for that transition. The episode starts in $s_0$ and ends in $s_f$, and $gamma in [0, 1)$ discounts future rewards.
@@ -137,38 +107,18 @@ $ E[ sum_(t=0)^infinity gamma^t R_t | s = s_0, pi ]. $
 
 The joint action-value function $Q^pi(s, a)$ is the expected return when the team plays $a$ in state $s$ and then follows $pi$.
 
-#todo[to be checked]
+When the agents do not see the full state but only receive their own observation of it, the problem is called a Decentralised Partially Observable Markov Decision Process (Dec-POMDP) @oliehoek_concise_2016.
 
-=== Independent Q-Learning
+=== Value-based methods
 
 
+==== Independent Q-Learning (IQL)
 The simplest approach is independent Q-learning (IQL): each agent learns its own Q-function and treats the others as part of the environment.
 
 When multiple agents collaborate, we face the problem of non-stationarity. As the other agents also learn and change the environment, they must not only learn from their own strategies but also adapt to those of the other agents, which makes learning more challenging. 
 
 
-=== QMIX
-
-QMIX @rashid2020QMIX is a value-based method for cooperative multi-agent reinforcement learning. Each agent learns an action-value function, $Q_i$​ , from its local observation and action history. A mixing network combines these individual values into a joint value, $Q_"tot"$​ , conditioned on the global state available during training.
-
-The key constraint is monotonicity: increasing any agent’s $Q_i$​  cannot decrease $Q_"tot"$​ . This allows each agent to choose its locally highest-valued action independently at execution time, while those choices also maximize the joint value.
-
-Its limitation is that the monotonic constraint cannot represent every possible interaction among agents’ actions.
-
-More formally QMIX combines each agent’s action-value function into a team value:
-
-$ Q_"tot" = f_"mix"(Q_1, Q_2, dots, Q_n | s) $
-
-The mixing function is constrained to be monotonic:
-
-$ (partial Q_"tot") / (partial Q_i) >= 0 quad "for every agent" i. $
-
-Here, $Q_i$ is agent $i$'s action-value, and $s$ is the global state used during training. This constraint lets each agent choose its locally best action, $arg max_(a_i) Q_i$, while ensuring those choices maximize the joint value $Q_"tot"$.
-
-
-#todo[to be checked]
-
-=== Value Decomposition Networks (VDN)
+==== Value Decomposition Networks (VDN)
 
 The Value Decomposition Network (VDN) @sunehag2017VDN introduces a simple yet effective idea: rather than learning a single joint Q-function for the entire team, the total team value is approximated as the sum of the individual Q-values of each agent.
 
@@ -180,7 +130,21 @@ $
 
 This is one way to deal with the non-stationarity problem in cooperative multi-agent environments
 
-=== Centralised Training with Decentralised Execution (CTDE)
+==== QMIX
+
+QMIX @rashid2020QMIX extends VDN. Each agent learns an action-value function, $Q_i$, from its local observation and action history. A mixing network combines these individual values into a joint value, $Q_"tot"$, conditioned on the global state available during training.
+
+$ Q_"tot" = f_"mix"(Q_1, Q_2, dots, Q_n | s) $
+
+Instead of a simple sum, $f_"mix"$ can be non-linear, but it is constrained to be monotonic:
+
+$ (partial Q_"tot") / (partial Q_i) >= 0 quad "for every agent" i. $
+
+This is enforced by keeping the weights of the mixing network non-negative. This constraint lets each agent choose its locally best action, $arg max_(a_i) Q_i$, while ensuring those choices maximize the joint value $Q_"tot"$. Its limitation is that the monotonic constraint cannot represent every possible interaction among agents' actions.
+
+
+
+=== Centralised Training with Decentralised Execution (CTDE) <sec:ctde>
 
 CTDE @oliehoek_concise_2016 is a common approach used in multi-agent reinforcement learning to deal with the challenges of coordination and partial observability. The idea is simple: during training, agents can use *extra information* (like the global state or other agents’ observations), but during execution, each agent must act *independently*, based only on its own local observation.
 
@@ -193,7 +157,7 @@ This setup helps solve the problem of *non-stationarity*, where the environment 
 CTDE is used in many MARL algorithms like *VDN* and *QMIX*.
 
 
-== Last collaboration over the LLE problem
+== Related work over the LLE problem
 
 
 === Using RL techniques
@@ -204,37 +168,57 @@ CTDE is used in many MARL algorithms like *VDN* and *QMIX*.
 ) <fig:lle-vdn-baseline>
 
 
-To address cooperative multi-agent environment challenges like the Laser Learning Environment (LLE), researchers have explored various reinforcement learning (RL) algorithms. Similar cooperative problems have been studied in environments such as Hanabi @bard2019Hanabi and Overcooked @sarah2020Overcook.
+To address cooperative multi-agent environment challenges like the Laser Learning Environment (LLE), researchers have explored various reinforcement learning (RL) algorithms. Similar cooperative problems have been studied in environments such as Hanabi @bard2019Hanabi and Overcooked @wu2020too.
 
 In these contexts, Q-learning-based methods have been used extensively to train agents. In this setup, agents learn action policies by maximizing expected rewards over time.
 
 However, when multiple agents are involved, things get more complicated. Each agent influences the environment, so what one agent learns changes the experience of the others. This problem is known as *non-stationarity*, and it makes learning stable strategies much harder.
 
 
-According to the results in @fig:lle-vdn-baseline from the original LLE paper @Molinghen2024LLE, VDN was the most successful among the tested baseline algorithms. While more advanced methods like QMIX @rashid2020QMIX were also evaluated, VDN performed better in terms of both score and exit rate, especially on Level 6, which has the highest level of interdependence among all the levels.
+According to the results in @fig:lle-vdn-baseline from the original LLE paper @Molinghen2024LLE, VDN was the most successful among the tested baseline algorithms. While more advanced methods like QMIX @rashid2020QMIX were also evaluated, VDN performed better in terms of both score and exit rate, on Level 6, which has the highest level of interdependence among all the levels.
 
-Howerver, in the experiments with IQL, VDN, and QMIX, the agents learned some local coordination—for example, blocking lasers for teammates—but did not learn to reliably complete the overall task. None reached the maximum score, and at most half the agents reached the exits, the policies did not wait for all agents to finish.  #todo[to be checked]
+Howerver, in the experiments with IQL, VDN, and QMIX, the agents learned some local coordination—for example, blocking lasers for teammates—but did not learn to reliably complete the overall task. None reached the maximum score, and at most half the agents reached the exits, the policies did not wait for all agents to finish.
 
-#todo[check if there is more about the results to say]
+The agents are trained for 1 million steps, and the results are averaged over 20 seeds. The episode is limited to $floor("width" times "height" / 2)$ steps, which gives 78 steps on Level 6 ($12 times 13$).
+
+The maximum score on Level 6 is $4 + 4 + 1 = 9$. The authors describe the optimal policy as follows: (i) agent green collects the gem in the top left corner; (ii) agent red blocks the red laser and waits for every other agent to cross; (iii) agent yellow crosses the red laser and collects the gem that only it can collect, near the yellow source; (iv) agent yellow blocks the yellow laser for every agent to cross; (v) the agents collect the remaining gems in the bottom half; (vi) the agents go to the exit tiles. Such an episode takes about 30 steps, well below the limit of 78. The best learned policy only completes steps (i), (iii) and (v): agents red and yellow escape the top half of the map, collect the gems on that side and reach the exit, while agents green and blue are not waited for. This gives a score of 6 and an exit rate of 0.5.
+
+The authors also show that the agents achieve perfect coordination. After training, they learn low $Q_i$-values for walking into a deadly laser and for releasing a laser beam on another agent. Agents red and yellow learn to block lasers for each other, with the right timing, in order to reach the bottom half of the map. What they do not learn is to wait for the remaining agents, which the authors relate to the zero-incentive dynamics of the game.
+
+// To try to improve VDN, the authors add three common extensions of Q-learning. Prioritised experience replay (PER) and 3-step return give worse results than VDN alone, and intrinsic curiosity with random network distillation (RND) gives results similar to VDN. The authors relate the poor results of PER and n-step return to the zero-incentive dynamics of the game and to the high probability of dying while exploring, which leads the agents to learn more conservative policies. These explanations are given as hypotheses. In any case, none of these extensions allows the agents to escape the state space bottlenecks of Level 6.µ
+
+#todo[rephrase, put experiment setup]
+
+// ==== Experimental setup
+
+// - *Observation:* The experimental setup is fully observable. All agents have a knowledge of the map' state.  
+// - *Maps: * Six standard maps increase in coordination difficulty; Level 6 is the main experiment map and has four agents and three lasers
+// - *Episode Limit:* $frac("width" times "height", 2)$ (ex. Level 6 is $12 × 13$ and which gives its limit as 12 × 13 / 2 = 78 steps.)
+// - *Metrics used: * the score and exit rate. The maximum score is $n + g + 1$, where $n$ is the number of agents and $g$ is the number of gems.
+// - *Repeated runs: * The paper’s main training plots average 20 seeds and show 95% confidence intervals 
+// - *Agents actions:* simultanuous each round 
 
 ==== Challenges 
 
-- There's is a combination of *perfect coordination, interdependence, and zero-incentive dynamics*. Indeed, an agent’s unilateral mistake can cause a penalty or end the episode; agents sometimes need one another to progress; and some necessary cooperative actions receive no immediate reward, this creates *state-space bottlenecks* that are difficult for learning agents to discover and pass through. 
+- There's is a combination of *perfect coordination, interdependence, and zero-incentive dynamics*. Indeed, an agent’s unilateral mistake can cause a penalty or end the episode; agents sometimes need one another to progress; and some necessary cooperative actions receive no immediate reward, this creates *state-space bottlenecks* that are difficult for learning agents to discover and pass through.
+- *Interdependence makes exploration hard.* To learn a good policy, the agents first have to find it by chance during exploration. On Level 6, across the 20 runs with PER, no episode ever reached an exit rate above 0.5, so a successful episode was never there to be prioritised. With RND, the agents very occasionally reached an exit rate of 0.75 @Molinghen2024LLE.
+- *Zero-incentive dynamics make the agents careful.* Since blocking a laser gives no reward, the only non-zero signal the agents often get near a laser is the punishment for dying in it. According to the authors' hypothesis, this pushes PER and n-step return towards "safer" policies, in which the agents avoid lasers instead of learning to cross them.
 
-#todo[to be completed]
-
-
-==== Experimental setup
-
-- *Observation:* The experimental setup is fully observable. All agents have a knowledge of the map' state.  
-- *Maps: * Six standard maps increase in coordination difficulty; Level 6 is the main experiment map and has four agents and three lasers
-- *Episode Limit:* $frac("width" times "height", 2)$ (ex. Level 6 is $12 × 13$ and which gives its limit as 12 × 13 / 2 = 78 steps.)
-- *Metrics used: * the score and exit rate. The maximum score is $n + g + 1$, where $n$ is the number of agents and $g$ is the number of gems.
-- *Repeated runs: * The paper’s main training plots average 20 seeds and show 95% confidence intervals 
-- *Agents actions:* simultanuous each round 
+In short, the agents learn perfect coordination over a few steps, but they fail at the long-term coordination needed to complete the task @Molinghen2024LLE. These difficulties are linked to how RL agents learn: they have to discover the cooperative actions by exploration, and they are only guided by the reward. An LLM-based agent does not learn from the reward in this way: the rules, including how laser blocking works, are given to it in the prompt. Whether this allows it to pass the bottlenecks of LLE is one of the questions of this thesis.
 
 
-=== Certified cooperation 
+
+=== Certified cooperation
+
+A shared reward gives the agents a common goal, but it does not say whether they actually need to cooperate to reach it. In LLE, some maps look cooperative but can still be solved by each agent on its own path. @molinghen2026certifying address this problem by *certifying* whether a map requires cooperation.
+
+In their work, cooperation means that one agent blocks a laser so that a teammate can pass safely. They model LLE as a multi-agent path finding problem with a fixed horizon $t_max$ and encode the rules of the game as a logical formula. A solver can then check two things for a given map:
+- the map *admits* cooperation: at least one winning trajectory contains a cooperative event;
+- the map *requires* cooperation: every winning trajectory within $t_max$ steps contains a cooperative event, so the task cannot be completed without it.
+
+They also describe six profiles of cooperation (asymmetric, sequential, divergent, convergent, interdependent and fully coupled), depending on who helps whom and in which order. Used as a filter on randomly generated maps, these checks give pools of maps with a certified cooperation requirement. This is the generator used to create the maps of this thesis (`lle.generate(...).cooperative()` and `lle.is_cooperative(...)`).
+
+They test five MARL algorithms (DQN, VDN, QMIX, IPPO and MAPPO) on $5 times 5$ maps with two agents and one laser. They compare *independent* maps, which can be won without cooperation, with *cooperative* maps, which require it ($t_max = 25$). The agents are trained for one million steps on pools of 1 to 500 maps, and are tested on 500 unseen maps.
 
 #figure(
   image("images/layouts_training_500.png"), caption: [Effect of the number of training layouts on final policy generalization, for independent (left) and cooperative (right) 5 × 5 layouts with two agents and one laser. The top row reports exit rate, the mean fraction of agents that exit; the bottom row reports joint success rate, the fraction of episodes in which both agents exit]
@@ -250,14 +234,230 @@ On exit rate as a metric: "Exit rate, and more generally any metric that credits
 
 (gives the motivation to also reporting joint success and cooperative events alongside exit rate. )
 
-#todo[to be complete]
+On independent maps, training on more maps helps: the joint success rate on unseen maps goes from 0.08 with one training map to 0.70 with 500 maps. On cooperative maps, it stays close to zero and never goes above 0.004, whatever the algorithm or the number of maps. The exit rate still increases on cooperative maps, but almost only because one agent escapes alone. For example, MAPPO has an exit rate of 0.436, but only 0.2% of its episodes end with both agents out. In 90.4% of the episodes where only one agent exits, the other agent is still alive at the end: it is not killed by the laser, it just never crosses it.
 
+Two points from this paper are important for this thesis. First, since the maps used here are certified, a successful episode on a cooperative or interdependent map necessarily contains cooperation, so the success rate is a direct measure of cooperation. Second, the exit rate alone can hide a failure to cooperate, which is why the success rate is reported as the main metric, and the exit rate only next to it.
+
+#todo[check the horizon $t_max$ used when the maps of this thesis were generated, compared with the round limit]
+#todo[rephrase]
+
+
+== Large Language Models (LLMs)
+
+A Large Language Model (LLM) is a neural network trained on a very large amount of text to predict the next token of a sequence @zhao2023survey. A token is a piece of text, often a word or a part of a word. Given the tokens already written, the model gives a probability for each possible next token. It then generates a text one token at a time, each new token being added to the input for the next one. Most current LLMs are based on the Transformer architecture @vaswani2017attention and have billions of parameters.
+
+The text given to the model is called the *prompt*. The model can only read a limited number of tokens at once, called its *context window*, so the length of the prompt matters. The next token is sampled from the probabilities given by the model, and a *temperature* parameter controls how random this choice is. Because of this, the same prompt can give different answers, which is why each experiment of this thesis is repeated several times.
+
+When they are large enough, LLMs can solve a new task only from a description and a few examples given in the prompt, without changing their weights. This is called *in-context learning* @brown2020language. Models are also fine-tuned to follow instructions written in natural language @ouyang2022training. These two properties make it possible to use an LLM as an agent: the rules of a game, the current state and the expected answer format are written in the prompt, and the model answers with an action.
+
+// Explain : what is a LLM - What is a prompt, a context window and the temperature 
+// Why an LLM can be an agent 
+
+#todo[to be checked, rephrased and check references]
+
+
+=== Reasoning and learning from experience 
+
+==== Chain-of-Thought (CoT)
+
+#figure(
+  image("images/CoT.png", width: 80%), caption: [Example of Chain-of-Thought (CoT) prompting @wei2023chainofthought]
+) <fig:layouts-training-500>
+
+
+Chain-of-Thought (CoT) @wei2023chainofthought prompting is a method that encourages language models
+to generate intermediate reasoning steps before arriving at a final answer. Rather
+than immediately producing a solution, the model is prompted to reason through
+the task step-by-step in natural language. This technique has been shown to signif-
+icantly improve performance on complex tasks such as mathematical reasoning or
+logic puzzles. 
+
+It was shown to be effective for models with at least 100 billion parameters, as smaller models often lack the capacity to maintain coherent reasoning across multiple steps.
+
+==== React : Synergizing reasoning and acting
+
+#figure(
+  image("images/ReAct.png", width: 80%), caption: [Example of Chain-of-Thought (CoT) prompting @wei2023chainofthought]
+) <fig:layouts-training-500>
+
+
+ReAct @yao2022react combines reasoning and acting in the same prompt. With CoT alone, the model reasons only with its own knowledge, without any contact with the environment, which can lead to hallucinated facts and to errors that propagate through the reasoning. On the other side, an agent that only generates actions does not reason about its goal or about what it has already done.
+
+In ReAct, the LLM interacts with the environment step by step. At each step, it receives an observation and can write a *thought* before choosing an action. A thought does not change the environment, it is only added to the context of the agent. It is used to decompose the goal into a plan, to keep track of the progress, to extract the important information from an observation, or to adjust the plan when something unexpected happens.
+
+The authors use a frozen PaLM-540B model prompted with one to six examples written by humans. They test it on question answering with a Wikipedia API (HotpotQA, Fever) and on two text-based interactive tasks (ALFWorld, a household game, and WebShop, an online shopping website). On ALFWorld, the best ReAct run reaches a success rate of 71%, against 45% for the same agent without thoughts (Act) and 37% for an imitation learning baseline. On ALFWorld and WebShop, ReAct outperforms imitation and reinforcement learning methods trained on $10^3$ to $10^5$ task instances.
+
+The authors also report a frequent failure of ReAct: the model repeats its previous thoughts and actions and is not able to get out of this loop.
+
+// The agent loop of this thesis follows the same idea. At each round, the agent receives an observation of the grid, and when chain-of-thought is enabled it writes a `Reasoning` section before its action. When it is disabled, the agent answers with an action only, which corresponds to the Act baseline of ReAct. Unlike ReAct, no example trajectories are given in the prompt.
+
+#todo[rephrase]
+
+==== Reflexion: Learning from verbal feedback
+
+Reflexion @shinn2023reflexion lets an LLM-based agent improve over several trials of the same task, without updating the weights of the model. The authors call it *verbal reinforcement*: instead of a scalar reward used to update a policy, the agent receives a feedback written in natural language.
+
+The framework uses three models. The *Actor* is the agent, based on ReAct, which produces a trajectory in the environment. The *Evaluator* gives a score to this trajectory, for example a success or failure signal from the environment. The *Self-Reflection* model, also an LLM, reads the trajectory and the score and writes a short text explaining what went wrong and what to do differently. This reflection is stored in a memory, the environment is reset, and the agent tries the same task again with the reflection in its prompt. The loop stops when the task is solved or after a maximum number of trials. To keep the prompt short, the memory only keeps the last one to three reflections.
+
+// On ALFWorld, ReAct with Reflexion completes 130 of the 134 tasks after 12 trials, while ReAct alone stops improving after 6 or 7 trials. Reflexion also improves the results on HotpotQA by 20% and on the HumanEval coding benchmark, where it reaches 91% pass\@1. The authors note that it does not work on every task. On WebShop, the agent shows no improvement after four trials and does not produce useful reflections, which they relate to tasks that need a lot of exploration and very diverse behaviour.
+
+// The reflections of Reflexion are specific to one task, since they are only used to retry this same task. The lesson memory of this thesis uses the same idea of a verbal feedback written by an LLM after an episode, but the agents do not retry the same task with it. The lessons are kept across episodes and maps, as in ExpeL.
+
+==== Expel: Learning from past experience
+
+#figure(
+  image("images/expel.png", width: 50%), caption: [Example of Chain-of-Thought (CoT) prompting @wei2023chainofthought]
+) <fig:layouts-training-500>
+
+
+ExpeL @zhao2024expel is an LLM agent that learns from its own experience without updating the weights of the model. Fine-tuning a model is costly and needs access to its weights, which is not possible for models used through an API. Prompting methods do not have this problem, but the agent does not remember anything from one task to the next. ExpeL keeps what the agent learned in natural language, inside the prompt.
+
+ExpeL works in three stages:
++ *Gathering experiences.* The agent, based on ReAct, attempts a set of training tasks. When it fails, it reflects on its failure and retries the task, using Reflexion @shinn2023reflexion. Successful and failed trajectories are stored in an experience pool.
++ *Extracting insights.* An LLM receives either a failed and a successful trajectory of the same task, or a list of successes from different tasks. It updates a list of *insights* (short rules in natural language) with four operations: ADD, EDIT, UPVOTE and DOWNVOTE. Each insight has an importance count that increases with UPVOTE and EDIT and decreases with DOWNVOTE, and it is removed when the count reaches zero. This protects the list against misleading insights, since even a successful trajectory can be suboptimal.
++ *Evaluation.* On new tasks, the agent has a single attempt. Its prompt contains the full list of insights and the most similar successful trajectories from the pool, used as examples.
+
+The agent acts with gpt-3.5-turbo and the insights are extracted with gpt-4. On ALFWorld, the success rate goes from 40% with ReAct to 59% with ExpeL. Using only the insights or only the retrieved trajectories gives lower results than using both: the insights help more on HotpotQA (36% against 31%) and the trajectories more on ALFWorld (50% against 55%). The authors also observe that some insights change the behaviour of the agent, for example "reassess the situation and consider alternative actions" if "an attempt does not progress the task", after which the agent corrects its mistakes more often.
+
+// The lesson memory of this thesis is based on the insight extraction of ExpeL (see @sec:lessons-memory). A coach LLM reviews a finished episode, or a pair of a failed and a successful episode, and updates a list of lessons that is added to the prompt of the agents. Unlike ExpeL, no trajectories are retrieved and the agents do not retry a task.
+
+// Unlike ExpeL, the agents of this thesis do not retry a failed task: the failure/success pairs are taken from independent repetitions of the same map.
+
+#todo[rephrase]
+
+
+=== LLM-based agents 
+
+A LLM-based agent is an agent empowered by  a Large Language Model, meaning that its are made by the LLM. 
+To do so the LLM-based agent needs to be provide of a context to be able to make decisions
+
+Unlike RL agents, which learn a policy through training, an LLM-based agent relies on the knowledge already contained in the model and on the instructions given in its prompt.
+
+This context is given in the prompt. It usually contains a description of the environment and its rules, the goal of the agent, the actions it can take, and the format of the expected answer. At each step, the current observation is also converted into text and added to the prompt. The agent then works in a loop: it receives an observation, the LLM generates an answer, the answer is parsed into an action, and the action is executed in the environment. In a game like LLE, this conversion between the environment and the text is done by a text interface, as in @Li2023tom.
+
+A survey of LLM-based agents @wang2024survey describes them with four modules:
+- *Profile:* the role of the agent, for example its name, its colour and its teammates.
+- *Memory:* what the agent keeps from the past. Short-term memory is what is written in the current prompt, for example the last rounds. Long-term memory is kept outside the prompt and reused later, for example the insights of ExpeL @zhao2024expel or the reflections of Reflexion @shinn2023reflexion.
+- *Planning:* how the agent decides what to do, for example by reasoning step by step with CoT @wei2023chainofthought or by alternating thoughts and actions with ReAct @yao2022react.
+- *Action:* how the answer of the LLM becomes an action in the environment.
+
+In the terms of the MMDP (@sec:mmdp), the LLM together with its prompt plays the role of the policy $pi_i$ of the agent. The policy is not learned from the reward but defined by the prompt: changing what is written in the prompt changes the behaviour of the agent, while the weights of the model stay the same.
+
+This has advantages and drawbacks compared with RL agents. An LLM-based agent needs no training and can be given the rules of a new environment directly in natural language. Its decisions can also be read, since it can explain its reasoning in its answer. On the other hand, each decision is a call to the model, which is slow and costly compared with a forward pass of a small neural network. The answers are also not always correct: the model can hallucinate facts, misread the state, or produce an answer that does not follow the expected format or an action that is not allowed. The agent therefore needs a way to handle these answers. In this thesis, they end the episode, as described in the Method.
+
+#todo[to be checked, rephrased and checked references]
+
+== Cooperation between LLM-based agents related work
+
+#figure(
+  image("images/ToM_paper_framework.png", width: 80%), caption: [ framework consist of 3 LLM-based agents, a text game interface and the actual task environment. The natural language outputs of LLM are encoded into abstract actions by the text interface and then sent to task environment. The task environment then processes agent actions and returns observations via the text interface. Upon receiving environmental observations, LLM-based agents are prompted to update their beliefs and output action selections and messages. 3 agents in the team are coded as Alpha, Bravo, and Charlie and take turns to interact with the interface @Li2023tom]
+) <fig:ToM_framework>
+
+
+Modern Large Language Models (LLMs) show impressive reasoning and planning abilities in single-agent settings. However, their performance in multi-agent settings is less explored. 
+Which lead to the question : How can LLMs be effectively utilized in multi-agent collaborative scenarios?
+
+In the Li et al. @Li2023tom research, it explores whether LLM-based agents can plan, communicate, and coordinate in a team task and compares them to reinforcement learning baselines (MAPPO). 
+
+They introduce a new text-based multi-agent environment which consists in a search and rescue mission: Three agents, Alpha, Bravo and Charlie, must find and defuse colour-coded bombs spread over five rooms connected as a graph #footnote[The nodes are the rooms and the edges are the hallways]. Each bomb has a sequence of one to three colours, and the agents must use the wire cutters in the right order to defuse it. The agents act sequentially (one after the other) choosing one of the following actions : move to adjacent room, inspect bomb, apply wire cutter or send a communication message. The models tested are GPT-3.5 (ChatGPT) and GPT-4. 
+
+Each agent is reward periodically about the tream score, current room content, teammates location and possible communication messages. The team is rewarded 10 points per correctly defused bomb phase. 
+
+
+There is some key constraints to this introduced environment : 
+- Partial observability: each agent only see their current room 
+- Communication: only through text message
+- Turns : agents act one after the other 
+- Coordination : each agent have different colored wire cutters, they must synchronize to finish the game. 
+
+
+They compare the LLM-based agents with two baselines. MAPPO @yu2022mappo is an actor-critic MARL algorithm that follows the CTDE principle: each agent has its own policy, and a shared critic uses the global state during training. The CBS planner is based on Conflict-Based Search @sharon2015cbs, a multi-agent path finding algorithm, that Li et al. extend to also assign the bombs to the agents. It plans for the whole team with full information, so it gives an optimal reference rather than a fair competitor. #todo[rephrase]
+
+#figure(table(
+  columns: 4,
+  align: (left, center, center, center),
+  inset: 7pt,
+  table.header(
+    [*Agent*],
+    [*Score*],
+    [*Rounds to Completion*],
+    [*Valid Action %*],
+  ),
+  [ChatGPT], [43 ± 4.7], [30.0 ± 0.0], [62.5%],
+  [GPT-4], [90 ± 0.0], [28.3 ± 2.6], [71.8%],
+  [GPT-4 + Belief], [90 ± 0.0], [12.3 ± 2.0], [86.1%],
+  [MAPPO], [90 ± 0.0], [11.0 ± 0.0], [N/A],
+  [CBS Planner], [90 ± 0.0], [6.0 ± 0.0], [N/A],
+  [Random], [38 ± 14.7], [30.0 ± 0.0], [N/A],),
+  caption: [ask performance of LLM-based agents and baseline conditions. Score represent the average team score in all experiment trials. Length refers the average number of rounds the team took in completing the task. Percentages of valid action measures the proportion of LLM outputs that can be encoded into actions allowed by the task rules. Numbers after ± are 1 standard deviation. @Li2023tom],
+) <tab:li-results>
+
+
+The results are summarised in @tab:li-results. GPT-4 teams reach the maximum score, but almost at the round limit. With an explicit belief state (see @sec:belief-state-bg) they are more than twice as fast, close to MAPPO, which needed 45 million timesteps of training. The CBS planner stays the fastest, but it has centralised coordination and perfect information. ChatGPT teams never complete the task and score close to the random baseline. The authors also observe emergent collaborative behaviours: in one example, Alpha takes the role of team leader on its own and gives sub-tasks to the other agents. #todo[rephrase]
+
+
+=== Decision loop and limitations
+
+An LLM-based agent cannot read the state of the game directly. The environment has to be turned into text, and the answer of the LLM has to be turned back into an action. In Li et al. paper @Li2023tom, a rule-based text interface does both. For the observations, it fills templates with the current round, the team score, the feedback on the last action, the contents of the current room, the positions of the teammates and the messages received. For the actions, the LLM is asked to answer in a fixed format, and the action is found by keyword matching. If the answer cannot be encoded or the action is not allowed, the interface sends an error message, such as "There is no bomb in the current location, Room X, for you to inspect.", and the agent can correct itself.
+
+At each round, the prompt contains the rules of the game and the interaction history. Because of the input size of the model, only the rules and the history of the last two rounds are kept (4096 tokens).
+
+Two systematic failures of LLM-based agents were identified:
+
+- *Long-horizon contexts.* The agents sometimes choose actions that break the rules, like moving to a room that is not connected to their current room, or using a cutter they do not have. The information is in the prompt, but the LLM overlooks it because it is far from the question at the end. GPT-4 makes fewer of these errors than ChatGPT: 71.8% of its actions are valid, against 62.5% for ChatGPT.
+- *Hallucination.* The agents sometimes choose actions that are valid but useless, like searching for a bomb that was already defused, or claiming the sequence of a bomb they never inspected. These actions come from false beliefs about the state of the game. With messages, one agent's false belief can also be passed on to the whole team.
+
+
+=== Belief state <sec:belief-state-bg>
+
+The belief state is used as an externalized memory. One limitation of LLMs in multi-step environments is their lack of persistent memory. They can easily lose track of what has been observed or communicated previously. Due to input length constraints, the full interaction history cannot be included at every step. To overcome thisthe belief state technique is introduced. Each agent keeps a structured, compressed summary of its understanding of the world, encoded as a belief state and injected into the prompt at each round.
+
+In their work, the belief state is written by the LLM itself. After each observation, the agent is asked to update a text describing the key information of the task, for example the location and the sequence of each bomb. When Alpha inspects bomb 1, it changes its belief about the sequence of this bomb from unknown to red, and keeps it until the next update. An initial belief state is given to show the format, but the update rules are zero-shot: the LLM relies only on its common sense and on the mission context. The idea is inspired by chain-of-thought prompting @wei2023chainofthought, where a complex task is split into intermediate steps. #todo[rephrase]
+
+This design helps the agent reason coherently across steps, as it acts as an externalized memory that simulates state tracking. In their experiments, the belief state reduces invalid actions by 50.7% and makes the team 130% more efficient (@tab:li-results). It also improves the theory of mind of the agents, measured with questions asked during the mission: introspection (the agent describes its own state), first-order inferences (what a teammate knows) and second-order inferences (what a teammate believes the agent knows). The largest gains are for introspection and first-order inferences, while second-order inferences stay the hardest. #todo[rephrase]
+
+
+=== Difference with LLE
+
+Their setting is different from LLE on several points (@tab:li-vs-lle). In their game, cooperation is mostly about dividing the work between agents, an invalid action is corrected by feedback, and a mistake does not end the episode. In LLE, the agents move at the same time on a grid, one wrong step can kill an agent and end the episode, and the actions that make cooperation possible, like blocking a laser for a teammate, give no reward.
+
+#figure(
+  table(
+    columns: (auto, 1fr, 1fr),
+    align: (left, left, left),
+    inset: 5pt,
+    [], [Search and rescue mission *@Li2023tom*], [*LLE*],
+    [Environment], [5 rooms connected as a graph], [Grid world],
+    [Observation], [Partial (current room only)], [Full],
+    [Turns], [Agents act one after the other], [Agents act at the same time],
+    [Invalid action], [Feedback, the agent can try again], [The episode ends],
+    [Mistakes], [A bomb explodes, the game continues], [An agent dies, the episode ends],
+    [Cooperation], [Dividing the work (who defuses which bomb)], [Joint actions at the right time, without reward],
+    [Runs], [3 trials per condition], [#todo[n] runs per configuration],
+  ),
+  caption: [Differences between the setting of @Li2023tom and the setting of this thesis.],
+) <tab:li-vs-lle>
+
+
+
+While LLM-based agents have been tested in various multi-agent settings, their performance in the Laser Learning Environment (LLE) remains unexplored. This thesis aims to fill this gap by investigating how LLM-based agents perform in LLE, focusing on their ability to coordinate, collect gems, and reach exit tiles under different information and communication settings. #todo[rephrase]
 //=====================================================================================================
 
 #pagebreak()
-= Problem formulation 
+= Problem formulation
 
-// objectives 
+#todo[rephrase ALL ]
+
+
+== Research gap
+
+The related work leaves two observations. First, MARL methods do not solve LLE. On Level 6, IQL, VDN and QMIX learn to block lasers for each other over a few steps, but never complete the task @Molinghen2024LLE. On small $5 times 5$ maps where cooperation is certified to be required, five MARL algorithms almost never get both agents out @molinghen2026certifying. In both cases, the difficulty comes from how RL agents learn: the cooperative actions give no reward, and they have to be discovered by exploration.
+
+Second, LLM-based agents have been used for sequential decisions (@yao2022react, @zhao2024expel) and for cooperation between several agents (@Li2023tom). In these settings, however, the agents act one after the other, an invalid action is corrected by feedback, and a mistake does not end the episode. To our knowledge, LLM-based agents have not been tested in LLE, or in a setting that combines simultaneous moves, lethal mistakes and cooperative actions without reward.
+
+An LLM-based agent does not need to discover the rules by exploration: they are written in its prompt. It is therefore an open question whether such agents can pass the bottlenecks that RL agents cannot, and, if they fail, where they fail.
+
+== Objectives
 
 The Laser Learning Environment (LLE) is a cooperative multi-agent task in which agents must coordinate their actions to collect gems and reach exit tiles while avoiding lethal hazards. The LLE paper characterizes the task as requiring perfect coordination and interdependence, and discusses zero-incentive dynamics. For a map with n agents and g  gems, the maximum score is n+g+1 : one point for each collected gem, one for each agent reaching an exit, and one additional point for completing the task 
 
@@ -267,6 +467,37 @@ This thesis investigates how LLM-based agents perform in selected LLE settings, 
 How does LL-based agzents perform in the Laser Learning Environment (LLE) under different information and communication settings? Specifically, how do they coordinate to collect gems and reach exit tiles, and what are the observed difficulties in achieving maximum scores across various maps?
 
 #todo[rephrase]
+
+== Formal setting
+
+LLE is a fully observable cooperative game, so it can be described as an MMDP $(n, S, A, T, R, s_0, s_f, gamma)$ (@sec:mmdp). The state $s_t$ contains the positions of the agents, the state of the lasers, the remaining gems and the exits. The joint action $a_t = (a_t^1, dots.c, a_t^n)$ is played by all agents at the same time, and each $a_t^i$ is one of NORTH, SOUTH, EAST, WEST or STAY.
+
+In this thesis, each agent $i$ is controlled by its own instance of an LLM. The LLM is not trained: its weights stay fixed, and the policy of the agent is defined by the prompt it receives at each round:
+
+$ a_t^i tilde pi_i (dot | p^i, b_t^i, m_(t-1)) $
+
+where $p^i$ is the background prompt of agent $i$ (rules, objective, its name and colour, answer format), $b_t^i$ is its belief state, a text description of $s_t$ with the last $k$ rounds, and $m_(t-1)$ are the messages sent by the teammates at the previous round, when communication is enabled. All agents use the same model, and only the identity given in $p^i$ changes between them.
+
+This corresponds to decentralised execution: each agent chooses its action alone, from its own prompt, without seeing the actions chosen by the others in the same round. Unlike CTDE (@sec:ctde), there is no centralised training. The only way for the agents to coordinate within a round is through what they can predict from the state and from the messages of the previous round.
+
+The reward $R$ is not used to learn: the team score at the end of the episode is used only to evaluate the agents. An episode ends when all agents are on an exit, when an agent dies, or when the round limit is reached. In this implementation, it also ends when the answer of an agent cannot be parsed, or when it chooses an action that LLE does not allow.
+
+== Research questions
+
+The main question is divided into three sub-questions:
+
+- *RQ1, task completion.* Can decentralised LLM-based agents complete LLE maps, and how does their success change when the map requires cooperation? Since the cooperative and interdependent maps are certified to require cooperation (@molinghen2026certifying), a success on these maps shows that the agents did cooperate. When they fail, the question is where: by dying, by stalling until the round limit, or because of an invalid answer.
+- *RQ2, prompt information.* Which information in the prompt helps the agents: the list of available actions, chain-of-thought reasoning, communication between agents, and the number of past rounds in the belief state?
+- *RQ3, learning from experience.* Can the agents improve doing something similar to training, with a list of lessons extracted from previous episodes and added to their prompt, compared with no memory and with a list of general rules written without experience?
+
+== Scope
+
+The following points are not studied in this thesis and are left for further research:
+- *Comparison with MARL on equal terms.* The LLM-based agents are not trained, and they are not tested with the same protocol as the MARL baselines. The results of @Molinghen2024LLE on Level 6 are only used as a reference.
+- *Partial observability.* All agents see the full map. LLE can also give partial observations, which would make the problem a Dec-POMDP.
+- *Larger maps.* The generated maps are small ($5 times 5$, two agents), and Level 6 is the only map with four agents.
+- *Other architectures.* Only one LLM per agent is tested. A single LLM controlling all agents, a central planner, or fine-tuned models are not considered.
+- *Models.* Three models are tested through Ollama (gpt-oss 20b, gpt-oss 120b and deepseek-v4.1-flash). Their results are reported separately and are not pooled.
 
 
 
@@ -368,33 +599,21 @@ Message to Team: 'your message to the team' ``
 
 
 #pagebreak()
-==== Background prompt design 
+==== Background prompt design
 
 The background prompt must be precise and unambiguous, since an LLM does not interpret implicit assumptions in the same way as a human. For example, a human may reasonably infer that two agents cannot occupy the same cell, whereas this rule must be explicitly stated for an LLM. Similarly, the prompt specifies that no other gems or map features are hidden and describes the map dimensions in an explicit format, such as `{height}x{width}`, with `(1,1)` defined as the top-left position and `({height},{width})` as the bottom-right position.
 
 Using `(1,1)` rather than `(0,0)` as the origin improves the LLM's interpretation of the grid. When `(0,0)` was used, the model sometimes made coordinate errors and interpreted the map as larger than it is. Such errors can lead to invalid actions and unnecessary communication overhead.
 
-Prompt compression techniques @li2025_prompt_compression are also applied to reduce the length of the background prompt and the number of tokens required for each call. Repeated information is avoided and each instruction is expressed concisely. 
 
+#todo[to be completed, tell that it was the same for coach?]
 
 === Belief state 
 
-Belief State is used as externalized memory. One limitations of LLMs in multi-step
-environments is their lack of persistent memory. They can easily lose track of what has
-been observed or communicated previously. To overcome this we introduce a technique known
-as belief state @Li2023tom. Due to input length constraints, the full interaction 
-history cannot be included at every step. Instead, each agent maintains a structured, 
-compressed summary of its understanding of the world, encoded as a belief state and injected into the prompt at each round.
-
-The belief state includes the current round, the agent's position, the positions of the teammates, remaining gems, exit tiles, walls, laser sources and laser beams. The belief state also contains the last messages sent by the teammates and the agent's own last message. When available actions are included, they are listed in the belief state.
+Following @Li2023tom (see @sec:belief-state-bg), each agent receives a belief state at every round. The belief state includes the current round, the agent's position, the positions of the teammates, remaining gems, exit tiles, walls, laser sources and laser beams. The belief state also contains the last messages sent by the teammates and the agent's own last message. When available actions are included, they are listed in the belief state.
 
 
-This design helps the agent reason coherently across steps. It acts as an exter-
-nalized memory system that simulates state tracking.
-Adding belief state prompting helps LLM agents reason better about what oth-
-ers know or believe. 
-
-
+#todo["unlike [X], our agents are fully decentralised and receive messages only one round later" explain difference with Li2023tom]
 
 #figure(block( stroke: 0.2pt, inset: 8pt)[
 ```text
@@ -437,7 +656,42 @@ A past belief state contains the same fields as the current one: the agent's pos
 
 #todo[rephrase]
 
-=== Lessons memory
+=== Lessons memory <sec:lessons-memory>
+
+// Here we explain the learn_from run part 
+
+
+As seen above with history rounds, we found a way too make the agents see past rounds and check if by seen past rounds it could enhance its comportement by been more coordinate. 
+
+But what about learning from other runs ? That's the idea of lessons memory. 
+
+To make learning from other episode we introduce the *Coach*, the Coach is the one that gives the lessons from the other runs. He will received a feedback of a run : the state of the environment (agents positions, size, etc.), its score, the gems collected, the number of agent dead, a round-by-round story of the run (with the movement and messages excahnges by the agents) and  most the end reasons of the run that can be one of the following reason:
+
+- All agents players reached an exit 
+- An agent $X$ stepped on a laser of another color in round $n$
+- The round limit was reached 
+
+From those information it is asked to the Coach to analyse the run and update the lessons memory by using the following method, inspired by Expel @zhao2024expel : 
+
+- `ADD` : add a new lesson 
+- `EDIT` : edit an already existing lesson 
+- `AGREE/DISAGREE` : upvote or downvote an already existing lesson. It creates an hierarchy over all the lessons and make one more important than others. 
+- `REMOVE`: remove a lesson from the lesson file. 
+
+There is a maximum of 15 lessons that can be given, if this number is reached then the `Coach` can or `REMOVE` or `EDIT` a lesson 
+
+
+
+
+==== Rules-only 
+
+==== Online 
+
+==== Offline 
+
+==== Failures/successes pairs 
+
+
 
 
 == Answer handling
