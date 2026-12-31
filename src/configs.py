@@ -68,7 +68,7 @@ AGENT_NAME_MAP = {
 
 
 # ---------------------------------------------------------------------------
-# Cross-episode memory (see src/memory.py)
+# Cross-episode memory 
 # ---------------------------------------------------------------------------
 
 # Inserted into BACKGROUND_PROMPT through {lessons_block}. Empty string = no memory,
@@ -133,9 +133,11 @@ REFLECT_SCHEMA = {
     "required": ["analysis", "operations"],
 }
 
-# Offline training on failure/success pairs (src/offline_learning.py --pairs), as in ExpeL: two games on the same
-# map with the same settings, one failed and one succeeded. Same system prompt (REFLECT_SYSTEM_PROMPT), same
-# operations and schema (REFLECT_SCHEMA) as the single-game reflection; only the games shown differ.
+
+# ---------------------------------------------------------------------------
+# Cross-episode memory with offline pairs
+# ---------------------------------------------------------------------------
+
 REFLECT_PAIR_GAME = """Outcome: score {score}/{max_score}. Diamonds {gems_collected}/{n_gems}, players on an exit {exited}/{n_agents}, dead players {dead}. The game ended because {end_reason}.
 Round by round:
 {trajectory}
@@ -163,6 +165,11 @@ GAME B (succeeded)
 
 Reply with JSON only, in this form:
 {{"analysis": "2-4 sentences on what made the difference between the two games", "operations": [{{"op": "ADD", "text": "..."}}, {{"op": "AGREE", "id": 2}}]}}"""
+
+
+# ---------------------------------------------------------------------------
+# Cross-episode memory : rules-only 
+# --------------------------------------------------------------------------- 
 
 # Control condition: lessons the coach writes from the rules alone, without seeing any game.
 RULES_ONLY_SYSTEM_PROMPT = """You are the coach of a team of AI players in a cooperative grid game. Before the team has played any game, write a list of LESSONS that will be given to the players at the start of their games. The games are played on maps of different sizes and layouts, with different numbers of players, lasers and diamonds.

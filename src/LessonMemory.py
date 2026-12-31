@@ -4,8 +4,13 @@ After a training episode, the coach reads a summary of the game and the current 
 and returns operations (ADD / EDIT / AGREE / DISAGREE / REMOVE) that are applied here.
 The lessons are inserted into the agents' background prompt in later episodes.
 
-Control condition: `python -m src.memory rules-only ...` writes lessons from the rules alone,
-without any game, in the same file format.
+Command line (from the repository root):
+    # control condition: lessons written from the rules alone, without any game, in the same file format
+    .env/bin/python -m src.LessonMemory rules-only rules_only_X --model gpt-oss:120b-cloud --match learned_X
+    # print a memory
+    .env/bin/python -m src.LessonMemory show learned_X
+    # print what the coach would see for an already played run (no LLM call)
+    .env/bin/python -m src.LessonMemory summary tests/results/.../actions-1_cot-0_communication-1/run-01
 """
 
 import argparse
@@ -317,3 +322,99 @@ def summarize_episode(env, result):
             f"{AGENT_NAME_MAP[i]} {pos(p)}" for i, p in enumerate(world.agents_positions)
         ),
     }
+
+
+
+def test_summerize_episode(run_dir, full_prompt=False):
+    """Print what the coach would see for an already played run, without calling any LLM.
+
+    run_dir is a run folder, e.g.
+    tests/results/2A1L1G_cooperative/world0/gpt-oss_120b-cloud/configurations/actions-1_cot-0_communication-1/run-01
+    The episode is replayed in LLE from the batch's world.txt and history.csv (as offline training does),
+    then summarize_episode is called on it. With full_prompt=True, the whole REFLECT_USER_PROMPT is printed
+    (with an empty lesson list), otherwise only the outcome and the trajectory.
+    """
+    import pandas as pd
+
+    from src.offline_learning import as_bool, config_folder, replay_episode  # here, to avoid a circular import
+
+    run_dir = Path(run_dir)
+    batch_dir = run_dir.parents[1]
+    repetition = int(run_dir.name.split("-")[1])
+
+    # The row of run_results.csv that belongs to this run (same configuration folder and repetition)
+    rows = [row for row in pd.read_csv(batch_dir / "run_results.csv").itertuples()
+            if config_folder(row) == run_dir.parent.name and int(row.repetition) == repetition]
+    if not rows:
+        raise ValueError(f"No row for {run_dir.parent.name}/{run_dir.name} in {batch_dir / 'run_results.csv'}")
+    row = rows[0]
+    if as_bool(row.parse_failure) or as_bool(row.invalid_action_taken):
+        print("Warning: this run ended with a parse failure or an invalid action, it is never reflected on.")
+
+    experiment, result = replay_episode(batch_dir, row)
+    summary = summarize_episode(experiment, result)
+
+    if full_prompt:
+        print(REFLECT_USER_PROMPT.format(n_lessons=0, max_lessons=MAX_LESSONS, lessons="(none)", **summary))
+    else:
+        print(f"Outcome: score {summary['score']}/{summary['max_score']}, "
+              f"diamonds {summary['gems_collected']}/{summary['n_gems']}, "
+              f"exits {summary['exited']}/{summary['n_agents']}, dead {summary['dead']}. "
+              f"The game ended because {summary['end_reason']}.")
+        print(f"Active beam cells at the start: {summary['beams_start']}")
+        print(summary["trajectory"])
+        print(f"Final positions: {summary['final_positions']}")
+    return summary
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Lesson-memory utilities.")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    rules = sub.add_parser("rules-only", help="write the rules-only (no experience) control memory")
+    rules.add_argument("output", type=LessonMemory.resolve_path,
+                       help="bare name = tests/memories/<name>.json; or a path")
+    rules.add_argument("--model", required=True, help="coach model, e.g. gpt-oss:120b-cloud")
+    rules.add_argument("--n-lessons", type=int, default=None,
+                       help="number of lessons; default: as many as --match has")
+    rules.add_argument("--match", type=LessonMemory.resolve_path, default=None,
+                       help="learned memory whose number of lessons the control should match")
+    rules.add_argument("--no-communication", action="store_true",
+                       help="the players cannot send messages (changes the rules given to the coach)")
+
+    show = sub.add_parser("show", help="print a memory as the coach and the agents see it")
+    show.add_argument("memory", type=LessonMemory.resolve_path, help="bare name = tests/memories/<name>.json; or a path")
+
+    summary = sub.add_parser("summary", help="print the coach's summary of an already played run (no LLM call)")
+    summary.add_argument("run_dir", help="a run folder, .../actions-A_cot-C_communication-M/run-NN")
+    summary.add_argument("--full-prompt", action="store_true", help="print the whole coach user prompt")
+
+    args = parser.parse_args()
+    if args.command == "rules-only":
+        n_lessons = args.n_lessons
+        if n_lessons is None:
+            if args.match is None:
+                parser.error("give --n-lessons or --match")
+            if not args.match.is_file():
+                parser.error(f"memory file does not exist: {args.match}")
+            n_lessons = len(LessonMemory.load(args.match).lessons)
+        if n_lessons < 1:
+            parser.error("the control needs at least one lesson")
+        if args.output.exists():
+            parser.error(f"{args.output} already exists")
+        memory = Coach(args.model).rules_only_memory(n_lessons, not args.no_communication)
+        memory.save(args.output)
+        print(f"Wrote {len(memory.lessons)} lessons to {args.output}")
+        print(memory.as_prompt_block())
+    elif args.command == "show":
+        if not args.memory.is_file():
+            parser.error(f"memory file does not exist: {args.memory}")
+        memory = LessonMemory.load(args.memory)
+        print(f"origin={memory.origin} version={memory.version} lessons={len(memory.lessons)}")
+        print(memory.as_coach_list())
+    elif args.command == "summary":
+        test_summerize_episode(args.run_dir, args.full_prompt)
+
+
+if __name__ == "__main__":
+    main()
