@@ -1,0 +1,13 @@
+family,memory_id,calls,prompt_tokens_per_call,input_tokens,output_tokens,minutes,total_tokens
+2A1L1G_cooperative,learned,18.08,1930.4,35786.68,19300.25,1.11,55086.92
+2A1L1G_cooperative,learned-v10,18.95,1823.6,35723.0,22721.35,1.19,58444.35
+2A1L1G_cooperative,learned-v5,19.65,1796.37,35794.1,22564.3,1.03,58358.4
+2A1L1G_cooperative,none,24.05,1627.29,39879.65,25520.1,1.3,65399.75
+2A1L1G_cooperative,offline-pairs-coop,19.32,1997.9,39545.55,22237.9,1.37,61783.45
+2A1L1G_cooperative,offline-single-coop,20.4,2223.66,46558.05,21248.65,1.32,67806.7
+2A1L1G_cooperative,rules-only,24.68,1992.74,49383.25,24291.6,1.49,73674.85
+2A2L1G_interdependent,learned-coop-all,26.65,1854.07,50719.25,48398.95,2.21,99118.2
+2A2L1G_interdependent,learned-inter,26.45,1854.13,50276.85,43278.75,2.15,93555.6
+2A2L1G_interdependent,learned-v19,25.98,1723.05,45295.75,41370.98,1.96,86666.72
+2A2L1G_interdependent,none,28.85,1333.81,38905.72,40588.95,1.86,79494.68
+2A2L1G_interdependent,rules-only-coop-all,28.18,1721.38,49184.18,40648.18,1.84,89832.35

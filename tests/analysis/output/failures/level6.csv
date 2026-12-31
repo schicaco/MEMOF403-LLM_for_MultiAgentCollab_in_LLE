@@ -1,0 +1,5 @@
+model,communication,episodes,successes,score,best,gems,exited,dead agent,invalid action,invalid answer,round limit
+deepseek-v4.1-flash_1214-cloud,False,8,0.0,-0.125,5.0,0.25,0.375,6,1,0,1
+deepseek-v4.1-flash_1214-cloud,True,7,5.0,6.286,9.0,2.857,2.857,1,1,0,0
+gpt-oss_120b-cloud,False,32,0.0,0.844,1.0,0.938,0.0,3,3,1,25
+gpt-oss_120b-cloud,True,29,4.0,3.172,9.0,2.276,1.138,10,9,0,6

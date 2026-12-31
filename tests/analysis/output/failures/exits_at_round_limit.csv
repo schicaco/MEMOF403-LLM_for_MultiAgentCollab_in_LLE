@@ -1,0 +1,12 @@
+family,model,0.0,1.0,2.0,3.0
+2A1L1G_cooperative,deepseek-v4.1-flash_1214-cloud,0,34,0,0
+2A1L1G_cooperative,gpt-oss_120b-cloud,0,358,0,0
+2A1L1G_cooperative,gpt-oss_20b-cloud,0,319,0,0
+2A1L_cooperative,gpt-oss_120b-cloud,0,220,0,0
+2A1L_independent,gpt-oss_120b-cloud,0,27,0,0
+2A2L1G_independent,gpt-oss_120b-cloud,0,11,0,0
+2A2L1G_interdependent,deepseek-v4.1-flash_1214-cloud,0,16,0,0
+2A2L1G_interdependent,gpt-oss_120b-cloud,49,61,0,0
+2A2L1G_interdependent,gpt-oss_20b-cloud,67,55,0,0
+4A3L4G_interdependent,deepseek-v4.1-flash_1214-cloud,0,0,0,1
+4A3L4G_interdependent,gpt-oss_120b-cloud,25,0,2,4

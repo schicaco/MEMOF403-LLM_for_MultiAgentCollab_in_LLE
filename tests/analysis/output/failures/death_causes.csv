@@ -1,0 +1,4 @@
+model,beam already active,not replayed (invalid-action run),teammate unblocked same round
+deepseek-v4.1-flash_1214-cloud,15,1,37
+gpt-oss_120b-cloud,5,1,52
+gpt-oss_20b-cloud,26,1,10

@@ -1,0 +1,16 @@
+family,world,learned,learned-coop-all,learned-inter,learned-v10,learned-v19,learned-v5,none,offline-pairs-coop,offline-single-coop,rules-only,rules-only-coop-all
+2A1L1G_cooperative,world5,0.875,,,0.25,,1.0,0.25,0.875,0.5,0.125,
+2A1L1G_cooperative,world6,1.0,,,1.0,,0.75,0.625,0.875,0.625,0.625,
+2A1L1G_cooperative,world7,0.875,,,0.5,,1.0,0.25,0.875,0.75,0.25,
+2A1L1G_cooperative,world8,0.625,,,0.75,,0.75,0.25,0.875,0.875,0.125,
+2A1L1G_cooperative,world9,0.625,,,0.0,,0.0,0.0,0.25,0.25,0.0,
+2A2L1G_interdependent,world0,,0.0,,,0.0,,0.0,,,,0.0
+2A2L1G_interdependent,world1,,0.5,,,0.5,,0.25,,,,0.25
+2A2L1G_interdependent,world2,,0.75,,,0.25,,1.0,,,,1.0
+2A2L1G_interdependent,world3,,0.0,,,0.75,,0.0,,,,0.0
+2A2L1G_interdependent,world4,,0.25,,,0.75,,0.0,,,,0.0
+2A2L1G_interdependent,world5,,0.5,0.667,,0.25,,0.5,,,,0.5
+2A2L1G_interdependent,world6,,0.5,0.0,,0.0,,0.0,,,,0.0
+2A2L1G_interdependent,world7,,0.5,0.75,,0.75,,1.0,,,,0.5
+2A2L1G_interdependent,world8,,0.75,0.75,,1.0,,0.0,,,,0.75
+2A2L1G_interdependent,world9,,0.25,0.0,,0.5,,0.0,,,,0.0

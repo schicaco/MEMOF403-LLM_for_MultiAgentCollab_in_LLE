@@ -4,13 +4,17 @@
 Usage (from the repository root):
     .env/bin/python tests/analysis/analyse_results_history.py
     .env/bin/python tests/analysis/analyse_results_history.py --results tests/results --output tests/analysis/output
+    .env/bin/python tests/analysis/analyse_results_history.py --until 2026-12-24   # first batch only (thesis figure)
 
 Complements the history section of ``analyse_results.py`` (Spearman / Kruskal-Wallis per metric), which can
 only say "significant or not". This script estimates *how large* the effect of showing past rounds is,
 so that a null result can be bounded ("if there is an effect, it lies within ±X").
 
 Data: history-rounds verification batches only, completed runs, models never pooled (same loading and
-cleaning as ``analyse_results.py``). ``past_rounds`` is the real number of past rounds shown.
+cleaning as ``analyse_results.py``). ``past_rounds`` is the real number of past rounds shown. The score is
+recomputed (gems + agents exited + 1 if all exited - dead agents), because the recorded one misses a gem
+collected on a beam of the collector's colour. ``--until`` leaves out the batches started after that day; the
+confirmation batch of 25-26 December (0 against 2 past rounds) is reported separately in the thesis.
 
 1. Effect sizes. For every family, model, configuration (+ all configurations pooled) and metric:
    - ``diff``: mean with history (past_rounds >= 1) minus mean without (past_rounds = 0);
@@ -137,13 +141,18 @@ def process_metrics(path: Path) -> dict[str, float]:
             "longest_stay_streak": float(longest) if llm_actions else np.nan}
 
 
-def load_history_runs(results: Path) -> pd.DataFrame:
+def load_history_runs(results: Path, until: pd.Timestamp | None = None) -> pd.DataFrame:
     runs = clean_runs(load_runs(results))
     runs = runs[runs.completed & runs.history_verification & ~runs.memory_batch].copy()
     runs["run_date"] = [run_date(run_path(r)) for r in runs.itertuples()]
     paths = [run_path(r) for r in runs.itertuples()]
     proc = pd.DataFrame([process_metrics(p) for p in paths], index=runs.index)
     runs = pd.concat([runs, proc], axis=1)
+    if until is not None:
+        runs = runs[runs.run_date.dt.tz_localize(None) < until + pd.Timedelta(days=1)].copy()
+    exited = runs["n_agents_exited"]
+    runs["score"] = runs["gems_collected"] + exited + (exited == runs["n_agents"]) - runs["n_agents_dead"]
+    runs["score_ratio"] = runs["score"] / runs["max_score"]
     gems = runs["n_gems"].where(runs["n_gems"] > 0)
     runs["gem_rate"] = runs["gems_collected"] / gems
     # History 0 has two sources; label every run by its day relative to the family+model main batch day.
@@ -395,12 +404,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--results", type=Path, default=DEFAULT_RESULTS, help=f"results root (default: {DEFAULT_RESULTS})")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help=f"output directory (default: {DEFAULT_OUTPUT})")
+    parser.add_argument("--until", type=pd.Timestamp, help="leave out the runs made after this day (YYYY-MM-DD)")
     args = parser.parse_args()
     out = args.output.expanduser().resolve() / "history_effects"
     out.mkdir(parents=True, exist_ok=True)
 
     print(f"Loading results from {args.results} ...")
-    runs = load_history_runs(args.results.expanduser().resolve())
+    runs = load_history_runs(args.results.expanduser().resolve(), args.until)
     if runs.empty:
         print("No history-rounds verification runs found.")
         return

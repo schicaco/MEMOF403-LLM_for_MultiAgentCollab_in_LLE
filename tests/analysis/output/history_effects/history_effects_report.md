@@ -1,6 +1,6 @@
 # History rounds: effect sizes and process metrics
 
-Generated 2026-12-25 21:46 by `tests/analysis/analyse_results_history.py`.
+Generated 2026-12-31 15:43 by `tests/analysis/analyse_results_history.py`.
 
 History-rounds verification batches, completed runs. `diff` = mean with history (≥ 1 past round) − mean without (0 past rounds). `slope` = change per extra past round (OLS). 95% CIs from a bootstrap (5000 resamples) over worlds; with a single world, over runs within each history value. `diff_bound`: differences larger than ±bound are excluded at the 95% level. Rates are shares between 0 and 1.
 
@@ -37,7 +37,7 @@ Figures: `effects_<family>_<model>.png`.
 
 | family | model | config | metric | n | n_worlds | mean_h0 | mean_h1plus | diff | diff_ci_low | diff_ci_high | diff_bound | slope | slope_ci_low | slope_ci_high |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | score_ratio | 140 | 10 | 0.550 | 0.505 | -0.045 | -0.112 | 0.025 | 0.112 | -0.017 | -0.038 | 0.006 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | score_ratio | 140 | 10 | 0.625 | 0.580 | -0.045 | -0.112 | 0.025 | 0.112 | -0.017 | -0.038 | 0.006 |
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | success | 140 | 10 | 0.300 | 0.240 | -0.060 | -0.185 | 0.050 | 0.185 | -0.018 | -0.044 | 0.011 |
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | exit_rate | 140 | 10 | 0.637 | 0.595 | -0.042 | -0.117 | 0.032 | 0.117 | -0.015 | -0.033 | 0.007 |
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | death_rate | 140 | 10 | 0.025 | 0.025 | 0.000 | -0.048 | 0.050 | 0.050 | 0.003 | -0.008 | 0.016 |
@@ -48,7 +48,7 @@ Figures: `effects_<family>_<model>.png`.
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | oscillation_rate | 140 | 10 | 0.180 | 0.126 | -0.054 | -0.082 | -0.025 | 0.082 | -0.008 | -0.015 | -0.001 |
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | revisit_rate | 140 | 10 | 0.186 | 0.110 | -0.076 | -0.121 | -0.035 | 0.121 | -0.014 | -0.022 | -0.005 |
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | longest_stay_streak | 140 | 10 | 7.975 | 9.960 | 1.985 | -0.670 | 4.525 | 4.525 | 0.519 | 0.059 | 0.959 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | score_ratio | 70 | 10 | 0.700 | 0.490 | -0.210 | -0.300 | -0.120 | 0.300 | -0.060 | -0.092 | -0.030 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | score_ratio | 70 | 10 | 0.775 | 0.565 | -0.210 | -0.300 | -0.120 | 0.300 | -0.060 | -0.092 | -0.030 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | success | 70 | 10 | 0.550 | 0.200 | -0.350 | -0.540 | -0.160 | 0.540 | -0.083 | -0.119 | -0.048 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | exit_rate | 70 | 10 | 0.775 | 0.580 | -0.195 | -0.290 | -0.105 | 0.290 | -0.054 | -0.081 | -0.029 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | death_rate | 70 | 10 | 0.000 | 0.020 | 0.020 | 0.000 | 0.050 | 0.050 | 0.013 | 0.000 | 0.031 |
@@ -59,7 +59,7 @@ Figures: `effects_<family>_<model>.png`.
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | oscillation_rate | 70 | 10 | 0.163 | 0.107 | -0.057 | -0.080 | -0.032 | 0.080 | -0.003 | -0.012 | 0.008 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | revisit_rate | 70 | 10 | 0.164 | 0.098 | -0.066 | -0.094 | -0.037 | 0.094 | -0.008 | -0.020 | 0.004 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | longest_stay_streak | 70 | 10 | 5.950 | 10.520 | 4.570 | 2.380 | 6.650 | 6.650 | 0.887 | 0.353 | 1.414 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | score_ratio | 70 | 10 | 0.400 | 0.520 | 0.120 | 0.025 | 0.225 | 0.225 | 0.026 | 0.000 | 0.058 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | score_ratio | 70 | 10 | 0.475 | 0.595 | 0.120 | 0.025 | 0.225 | 0.225 | 0.026 | 0.000 | 0.058 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | success | 70 | 10 | 0.050 | 0.280 | 0.230 | 0.120 | 0.340 | 0.340 | 0.048 | 0.012 | 0.092 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | exit_rate | 70 | 10 | 0.500 | 0.610 | 0.110 | 0.025 | 0.210 | 0.210 | 0.025 | 0.001 | 0.057 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | death_rate | 70 | 10 | 0.050 | 0.030 | -0.020 | -0.100 | 0.060 | 0.100 | -0.006 | -0.020 | 0.006 |
@@ -111,7 +111,7 @@ Same analysis without the runs made on another day than the main batch (the new 
 
 | family | model | config | metric | n | n_worlds | mean_h0 | mean_h1plus | diff | diff_ci_low | diff_ci_high | diff_bound | slope | slope_ci_low | slope_ci_high |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | score_ratio | 100 | 10 | 0.525 | 0.519 | -0.006 | -0.091 | 0.078 | 0.091 | -0.007 | -0.025 | 0.015 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | score_ratio | 100 | 10 | 0.600 | 0.594 | -0.006 | -0.091 | 0.078 | 0.091 | -0.007 | -0.025 | 0.015 |
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | success | 100 | 10 | 0.200 | 0.250 | 0.050 | -0.112 | 0.212 | 0.212 | 0.005 | -0.035 | 0.045 |
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | exit_rate | 100 | 10 | 0.600 | 0.606 | 0.006 | -0.075 | 0.081 | 0.081 | -0.003 | -0.020 | 0.020 |
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | death_rate | 100 | 10 | 0.000 | 0.019 | 0.019 | 0.000 | 0.044 | 0.044 | 0.005 | 0.000 | 0.013 |
@@ -122,7 +122,7 @@ Same analysis without the runs made on another day than the main batch (the new 
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | oscillation_rate | 100 | 10 | 0.210 | 0.120 | -0.089 | -0.130 | -0.037 | 0.130 | -0.019 | -0.033 | -0.001 |
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | revisit_rate | 100 | 10 | 0.207 | 0.104 | -0.103 | -0.149 | -0.047 | 0.149 | -0.024 | -0.037 | -0.005 |
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | longest_stay_streak | 100 | 10 | 9.100 | 9.688 | 0.588 | -2.325 | 3.375 | 3.375 | 0.180 | -0.560 | 0.875 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | score_ratio | 50 | 10 | 0.575 | 0.525 | -0.050 | -0.188 | 0.088 | 0.188 | -0.022 | -0.055 | 0.005 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | score_ratio | 50 | 10 | 0.650 | 0.600 | -0.050 | -0.188 | 0.088 | 0.188 | -0.022 | -0.055 | 0.005 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | success | 50 | 10 | 0.300 | 0.225 | -0.075 | -0.350 | 0.175 | 0.350 | -0.030 | -0.080 | 0.020 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | exit_rate | 50 | 10 | 0.650 | 0.613 | -0.037 | -0.175 | 0.100 | 0.175 | -0.015 | -0.040 | 0.005 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | death_rate | 50 | 10 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
@@ -133,7 +133,7 @@ Same analysis without the runs made on another day than the main batch (the new 
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | oscillation_rate | 50 | 10 | 0.195 | 0.090 | -0.105 | -0.197 | -0.013 | 0.197 | -0.020 | -0.042 | 0.003 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | revisit_rate | 50 | 10 | 0.184 | 0.084 | -0.100 | -0.176 | -0.022 | 0.176 | -0.023 | -0.042 | -0.002 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | longest_stay_streak | 50 | 10 | 7.600 | 10.425 | 2.825 | 0.050 | 5.600 | 5.600 | 0.540 | 0.230 | 0.870 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | score_ratio | 50 | 10 | 0.475 | 0.512 | 0.037 | -0.013 | 0.088 | 0.088 | 0.007 | -0.025 | 0.045 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | score_ratio | 50 | 10 | 0.550 | 0.588 | 0.037 | -0.013 | 0.088 | 0.088 | 0.007 | -0.025 | 0.045 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | success | 50 | 10 | 0.100 | 0.275 | 0.175 | 0.075 | 0.275 | 0.275 | 0.040 | -0.010 | 0.100 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | exit_rate | 50 | 10 | 0.550 | 0.600 | 0.050 | 0.000 | 0.100 | 0.100 | 0.010 | -0.015 | 0.045 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | death_rate | 50 | 10 | 0.000 | 0.037 | 0.037 | 0.000 | 0.087 | 0.087 | 0.010 | 0.000 | 0.025 |
@@ -185,19 +185,19 @@ History 0 merges runs from the main batch day (old history-1, 0 past rounds) and
 
 | family | model | config | metric | main_day_dates | other_dates | n_main_day | mean_main_day | n_other | mean_other | difference_other_minus_main | test | p_value |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2A1L1G_cooperative | gpt-oss 120b | All configs | score_ratio | 2026-12-16 | 2026-12-22 | 20 | 0.525 | 20 | 0.575 | 0.050 | Mann-Whitney U | 0.466 |
+| 2A1L1G_cooperative | gpt-oss 120b | All configs | score_ratio | 2026-12-16 | 2026-12-22 | 20 | 0.600 | 20 | 0.650 | 0.050 | Mann-Whitney U | 0.447 |
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | success | 2026-12-16 | 2026-12-22 | 20 | 0.200 | 20 | 0.400 | 0.200 | Fisher exact | 0.301 |
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | exit_rate | 2026-12-16 | 2026-12-22 | 20 | 0.600 | 20 | 0.675 | 0.075 | Mann-Whitney U | 0.296 |
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | death_rate | 2026-12-16 | 2026-12-22 | 20 | 0.000 | 20 | 0.050 | 0.050 | Mann-Whitney U | 0.162 |
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | gem_rate | 2026-12-16 | 2026-12-22 | 20 | 1.000 | 20 | 0.950 | -0.050 | Mann-Whitney U | 0.342 |
 | 2A1L1G_cooperative | gpt-oss 120b | All configs | hit_round_limit | 2026-12-16 | 2026-12-22 | 20 | 0.800 | 20 | 0.500 | -0.300 | Fisher exact | 0.096 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | score_ratio | 2026-12-16 | 2026-12-22 | 10 | 0.575 | 10 | 0.825 | 0.250 | Mann-Whitney U | 0.092 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+Com | score_ratio | 2026-12-16 | 2026-12-22 | 10 | 0.650 | 10 | 0.900 | 0.250 | Mann-Whitney U | 0.032 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | success | 2026-12-16 | 2026-12-22 | 10 | 0.300 | 10 | 0.800 | 0.500 | Fisher exact | 0.070 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | exit_rate | 2026-12-16 | 2026-12-22 | 10 | 0.650 | 10 | 0.900 | 0.250 | Mann-Whitney U | 0.032 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | death_rate | 2026-12-16 | 2026-12-22 | 10 | 0.000 | 10 | 0.000 | 0.000 | Mann-Whitney U | 1.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | gem_rate | 2026-12-16 | 2026-12-22 | 10 | 1.000 | 10 | 1.000 | 0.000 | Mann-Whitney U | 1.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+Com | hit_round_limit | 2026-12-16 | 2026-12-22 | 10 | 0.700 | 10 | 0.200 | -0.500 | Fisher exact | 0.070 |
-| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | score_ratio | 2026-12-16 | 2026-12-22 | 10 | 0.475 | 10 | 0.325 | -0.150 | Mann-Whitney U | 0.366 |
+| 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | score_ratio | 2026-12-16 | 2026-12-22 | 10 | 0.550 | 10 | 0.400 | -0.150 | Mann-Whitney U | 0.100 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | success | 2026-12-16 | 2026-12-22 | 10 | 0.100 | 10 | 0.000 | -0.100 | Fisher exact | 1.000 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | exit_rate | 2026-12-16 | 2026-12-22 | 10 | 0.550 | 10 | 0.450 | -0.100 | Mann-Whitney U | 0.192 |
 | 2A1L1G_cooperative | gpt-oss 120b | Act+CoT+Com | death_rate | 2026-12-16 | 2026-12-22 | 10 | 0.000 | 10 | 0.100 | 0.100 | Mann-Whitney U | 0.167 |

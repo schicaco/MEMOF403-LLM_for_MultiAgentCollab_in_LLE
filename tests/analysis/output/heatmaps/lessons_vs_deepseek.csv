@@ -1,0 +1,7 @@
+,,world5,world6,world7,world8,world9,world0,world1,world2,world3,world4
+2A1L1G_cooperative,"gpt-oss 120b, no lessons",62.5,75.0,56.2,62.5,50.0,,,,,
+2A1L1G_cooperative,"gpt-oss 120b, online lessons",87.5,100.0,87.5,68.8,81.2,,,,,
+2A1L1G_cooperative,"deepseek, no lessons",100.0,100.0,100.0,100.0,100.0,,,,,
+2A2L1G_interdependent,"gpt-oss 120b, no lessons",50.0,25.0,100.0,50.0,50.0,50.0,25.0,100.0,50.0,50.0
+2A2L1G_interdependent,"gpt-oss 120b, online lessons",50.0,37.5,75.0,100.0,75.0,25.0,62.5,50.0,75.0,75.0
+2A2L1G_interdependent,"deepseek, no lessons",100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0

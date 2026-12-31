@@ -1,17 +1,17 @@
 family,model,config,metric,main_day_dates,other_dates,n_main_day,mean_main_day,n_other,mean_other,difference_other_minus_main,test,p_value
-2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,score_ratio,2026-12-16,2026-12-22,20,0.525,20,0.575,0.04999999999999993,Mann-Whitney U,0.46633383279807405
+2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,score_ratio,2026-12-16,2026-12-22,20,0.6,20,0.65,0.050000000000000044,Mann-Whitney U,0.44695983814913487
 2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,success,2026-12-16,2026-12-22,20,0.2,20,0.4,0.2,Fisher exact,0.3008447824910561
 2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,exit_rate,2026-12-16,2026-12-22,20,0.6,20,0.675,0.07500000000000007,Mann-Whitney U,0.2963860062553335
 2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,death_rate,2026-12-16,2026-12-22,20,0.0,20,0.05,0.05,Mann-Whitney U,0.1624486736568368
 2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,gem_rate,2026-12-16,2026-12-22,20,1.0,20,0.95,-0.050000000000000044,Mann-Whitney U,0.34211225261696365
 2A1L1G_cooperative,gpt-oss:120b-cloud,All configs,hit_round_limit,2026-12-16,2026-12-22,20,0.8,20,0.5,-0.30000000000000004,Fisher exact,0.09584556748071765
-2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,score_ratio,2026-12-16,2026-12-22,10,0.575,10,0.825,0.25,Mann-Whitney U,0.09178711228514583
+2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,score_ratio,2026-12-16,2026-12-22,10,0.65,10,0.9,0.25,Mann-Whitney U,0.031823502304941804
 2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,success,2026-12-16,2026-12-22,10,0.3,10,0.8,0.5,Fisher exact,0.06977851869492736
 2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,exit_rate,2026-12-16,2026-12-22,10,0.65,10,0.9,0.25,Mann-Whitney U,0.031823502304941804
 2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,death_rate,2026-12-16,2026-12-22,10,0.0,10,0.0,0.0,Mann-Whitney U,1.0
 2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,gem_rate,2026-12-16,2026-12-22,10,1.0,10,1.0,0.0,Mann-Whitney U,1.0
 2A1L1G_cooperative,gpt-oss:120b-cloud,Act+Com,hit_round_limit,2026-12-16,2026-12-22,10,0.7,10,0.2,-0.49999999999999994,Fisher exact,0.06977851869492736
-2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,score_ratio,2026-12-16,2026-12-22,10,0.475,10,0.325,-0.14999999999999997,Mann-Whitney U,0.3656888890624618
+2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,score_ratio,2026-12-16,2026-12-22,10,0.55,10,0.4,-0.15000000000000002,Mann-Whitney U,0.10034824646229074
 2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,success,2026-12-16,2026-12-22,10,0.1,10,0.0,-0.1,Fisher exact,1.0
 2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,exit_rate,2026-12-16,2026-12-22,10,0.55,10,0.45,-0.10000000000000003,Mann-Whitney U,0.19160110675259334
 2A1L1G_cooperative,gpt-oss:120b-cloud,Act+CoT+Com,death_rate,2026-12-16,2026-12-22,10,0.0,10,0.1,0.1,Mann-Whitney U,0.16748875557485465

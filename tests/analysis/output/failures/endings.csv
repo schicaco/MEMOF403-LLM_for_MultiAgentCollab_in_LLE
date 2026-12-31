@@ -1,0 +1,12 @@
+family,model,dead agent,invalid action,invalid answer,round limit,success,episodes
+2A1L1G_cooperative,deepseek-v4.1-flash_1214-cloud,14,22,0,34,90,160
+2A1L1G_cooperative,gpt-oss_120b-cloud,27,41,1,358,74,501
+2A1L1G_cooperative,gpt-oss_20b-cloud,26,21,34,319,13,413
+2A1L_cooperative,gpt-oss_120b-cloud,12,17,0,220,70,319
+2A1L_independent,gpt-oss_120b-cloud,0,23,0,27,270,320
+2A2L1G_independent,gpt-oss_120b-cloud,0,38,0,11,271,320
+2A2L1G_interdependent,deepseek-v4.1-flash_1214-cloud,32,10,0,16,102,160
+2A2L1G_interdependent,gpt-oss_120b-cloud,5,13,0,110,32,160
+2A2L1G_interdependent,gpt-oss_20b-cloud,11,7,13,122,7,160
+4A3L4G_interdependent,deepseek-v4.1-flash_1214-cloud,7,2,0,1,5,15
+4A3L4G_interdependent,gpt-oss_120b-cloud,13,12,1,31,4,61
