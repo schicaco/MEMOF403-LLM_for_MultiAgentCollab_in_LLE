@@ -55,11 +55,11 @@ Many tasks cannot be done by one agent alone: several agents have to work togeth
 
 The Laser Learning Environment (LLE) @Molinghen2024LLE was created to study this problem. It is a grid where the agents have to collect gems and reach the exits without being killed by the lasers. Each laser has a colour, and only the agent of the same colour can block it to let the others pass. Blocking a laser gives no reward, but without it the team often cannot finish the map. On the most difficult map of LLE, the MARL algorithms tested by Molinghen et al. @Molinghen2024LLE never complete the task.
 
-Large Language Models (LLMs) offer another way to control the agents. They do not have to learn the game from zero, since the rules can be explained to them in a text. They can also reason before acting and send messages to each other. Li et al. @Li2023tom have already shown that LLM-based agents can work together in a text game, but the agents play one after the other and cannot die. In LLE, all agents move at the same time, and one mistake can end the game.
+Large Language Models (LLMs) offer another way to control the agents. They do not have to learn the game from zero, since the rules can be explained to them in a text. They can also reason before acting and send messages to each other. Li et al. @Li2023tom have already shown that LLM agents can work together in a text game, but the agents play one after the other and cannot die. In LLE, all agents move at the same time, and one mistake can end the game.
 
-In this thesis, we test if LLM-based agents can cooperate in LLE. Each agent is controlled by its own LLM, which receives a description of the map in text and chooses the next action. We first look at whether the agents can complete maps where they need each other, and why they fail. Then we test what can help them: the information given in the prompt, like the messages of the teammates or the available actions, and a list of lessons learned from previous episodes.
+In this thesis, we test if LLM agents can cooperate in LLE. Each agent is controlled by its own LLM, which receives a description of the map in text and chooses the next action. We first look at whether the agents can complete maps where they need each other, and why they fail. Then we test what can help them: the information given in the prompt, like the messages of the teammates or the available actions, and a list of lessons learned from previous episodes.
 
-The thesis is organised as follows. We first present the background and the related work on MARL, LLE and LLM-based agents. Then we formulate the problem and the research questions, and we describe our method and the experimental setup. Finally, we present the results, and we discuss them with their limitations before the conclusion.
+The thesis is organised as follows. We first present the background and the related work on MARL, LLE and LLM agents. Then we formulate the problem and the research questions, and we describe our method and the experimental setup. Finally, we present the results, and we discuss them with their limitations before the conclusion.
 
 
 
@@ -213,7 +213,7 @@ The authors also show that the agents achieve perfect coordination. After traini
 - *Interdependence makes exploration hard*. Some parts of the map can only be reached if another agent blocks a laser. These passages are called *state-space bottlenecks*. To learn how to pass them, the agents first have to find the right sequence of actions by chance during exploration.
 - *Zero-incentive dynamics give no guidance*. Blocking a laser gives no reward, so nothing tells the agents that they are on the right track when they pass a bottleneck.
 
-In short, the agents learn perfect coordination over a few steps, but they fail at the long-term coordination needed to complete the task @Molinghen2024LLE. These difficulties are linked to how RL agents learn: they have to discover the cooperative actions by exploration, and they are only guided by the reward. An LLM-based agent does not learn from the reward in this way: the rules, including how laser blocking works, are given to it in the prompt. Whether this allows it to pass the bottlenecks of LLE is one of the questions of this thesis.
+In short, the agents learn perfect coordination over a few steps, but they fail at the long-term coordination needed to complete the task @Molinghen2024LLE. These difficulties are linked to how RL agents learn: they have to discover the cooperative actions by exploration, and they are only guided by the reward. An LLM agent does not learn from the reward in this way: the rules, including how laser blocking works, are given to it in the prompt. Whether this allows it to pass the bottlenecks of LLE is one of the questions of this thesis.
 
 
 
@@ -256,11 +256,11 @@ When they are large enough, LLMs can solve a new task only from a description an
 However, a model that is only trained to predict the next token does not always do what the user asks. For this reason, models are also fine-tuned to follow instructions, using answers written by humans and human rankings of the answers of the model @ouyang2022training. In-context learning and this ability to follow instructions make it possible to use an LLM as an agent (see @sec:llm-agents). 
 
 
-=== LLM-based agents <sec:llm-agents>
+=== LLM agents <sec:llm-agents>
 
-An agent is something that observes its environment and acts on it. An LLM alone only generates text, so it is not an agent by itself. In an *LLM-based agent*, the decisions are made by the LLM: it receives the observations as text, and its answer is converted into an action in the environment.
+An agent is something that observes its environment and acts on it. An LLM alone only generates text, so it is not an agent by itself. In an *LLM agent*, also called LLM-based agent, the decisions are made by the LLM: it receives the observations as text, and its answer is converted into an action in the environment.
 
-Unlike RL agents, which learn a policy through training, an LLM-based agent relies on the knowledge already contained in the model and on the instructions given in its prompt. To be able to make decisions, it needs a context. This context usually contains a description of the environment and its rules, the goal of the agent, the actions it can take, and the format of the expected answer.
+Unlike RL agents, which learn a policy through training, an LLM agent relies on the knowledge already contained in the model and on the instructions given in its prompt. To be able to make decisions, it needs a context. This context usually contains a description of the environment and its rules, the goal of the agent, the actions it can take, and the format of the expected answer.
 
 The agent then works in a loop. At each step:
 + it receives the current observation, converted into text and added to the prompt;
@@ -269,7 +269,7 @@ The agent then works in a loop. At each step:
 
 In a game, this conversion between the environment and the text is done by a text interface, as in Li et al. @Li2023tom.
 
-Wang et al. @wang2024survey describe LLM-based agents with four modules:
+Wang et al. @wang2024survey describe LLM agents with four modules:
 - *Profile:* the role given to the agent in its prompt.
 - *Memory:* what the agent keeps from the past. Short-term memory is what is written in the current prompt. Long-term memory is kept outside the prompt and reused later.
 - *Planning:* how the agent decides what to do, for example by reasoning step by step before it acts.
@@ -278,7 +278,7 @@ Wang et al. @wang2024survey describe LLM-based agents with four modules:
 
 In the terms of the MMDP (@sec:mmdp), the LLM together with its prompt plays the role of the policy $pi_i$ of the agent. This policy is not learned from the reward. Changing what is written in the prompt can change the behaviour of the agent, while the weights of the model stay the same.
 
-Compared with RL agents, this has some advantages. An LLM-based agent needs no training on the task, and the rules of a new environment can be given directly in natural language. It can also explain its reasoning in its answer, which helps to understand its decisions, even if this explanation does not always show how the decision was really made.
+Compared with RL agents, this has some advantages. An LLM agent needs no training on the task, and the rules of a new environment can be given directly in natural language. It can also explain its reasoning in its answer, which helps to understand its decisions, even if this explanation does not always show how the decision was really made.
 
 But there are also drawbacks. Each decision is a call to the model, which is slow and costly compared with the small neural networks used in RL. The answers are also not always correct: the model can invent facts, misread the state, choose an action that is not allowed, or not follow the expected format. 
 
@@ -321,7 +321,7 @@ The authors also report a frequent failure of ReAct: the model repeats its previ
 
 ==== Reflexion: Learning from verbal feedback
 
-Reflexion @shinn2023reflexion lets an LLM-based agent improve over several trials of the same task, without updating the weights of the model. The authors call it *verbal reinforcement*: instead of learning from a reward, the agent receives feedback written in natural language.
+Reflexion @shinn2023reflexion lets an LLM agent improve over several trials of the same task, without updating the weights of the model. The authors call it *verbal reinforcement*: instead of learning from a reward, the agent receives feedback written in natural language.
 
 The idea is to learn from its own mistakes. It uses three parts:
 - *The Actor* is the agent that plays the task, for example with ReAct.
@@ -351,7 +351,7 @@ On ALFWorld, the success rate goes from 40% with ReAct to 59% with ExpeL. The au
 
 
 
-== Cooperation between LLM-based agents related work
+== Cooperation between LLM agents related work
 
 #figure(
   image("images/ToM_paper_framework.png", width: 80%), caption: [Framework of Li et al. @Li2023tom. A text interface converts the state of the game into text for the three agents, and their answers into actions. After each observation, the agents update their belief state, then choose an action and send a message.]
@@ -361,7 +361,7 @@ On ALFWorld, the success rate goes from 40% with ReAct to 59% with ExpeL. The au
 Modern Large Language Models (LLMs) show impressive reasoning and planning abilities in single-agent settings. However, their performance in multi-agent settings is less explored. 
 Which lead to the question : How can LLMs be effectively utilized in multi-agent collaborative scenarios?
 
-In the Li et al. @Li2023tom research, it explores whether LLM-based agents can plan, communicate, and coordinate in a team task and compares them to reinforcement learning baselines (MAPPO). 
+In the Li et al. @Li2023tom research, it explores whether LLM agents can plan, communicate, and coordinate in a team task and compares them to reinforcement learning baselines (MAPPO). 
 
 They introduce a new text-based multi-agent environment which consists in a search and rescue mission: Three agents, Alpha, Bravo and Charlie, must find and defuse colour-coded bombs spread over five rooms connected as a graph #footnote[The nodes are the rooms and the edges are the hallways]. Each bomb has a sequence of one to three colours, and the agents must use the wire cutters in the right order to defuse it. The agents act sequentially (one after the other) choosing one of the following actions: move to an adjacent room, inspect a bomb or apply a wire cutter. They can also send a message to their teammates. The models tested are GPT-3.5, called ChatGPT in the paper, and GPT-4. The three agents of a team always use the same model. 
 
@@ -375,7 +375,7 @@ There is some key constraints to this introduced environment :
 - Coordination : each agent have different colored wire cutters, they must synchronize to finish the game. 
 
 
-To evaluate how well the LLM-based agents cooperate, Li et al. @Li2023tom compare them with two methods that do not use an LLM: a reinforcement learning algorithm (MAPPO) and a planner (CBS). MAPPO @yu2022mappo is an actor-critic MARL algorithm that follows the CTDE principle: each agent has its own policy, and a shared critic uses the global state during training. The CBS planner is based on Conflict-Based Search @sharon2015cbs, a multi-agent path finding algorithm, that Li et al. extend to also assign the bombs to the agents. It plans for the whole team with full information, so it gives an optimal reference rather than a fair competitor. They also add a random baseline, where the agents choose their actions at random. 
+To evaluate how well the LLM agents cooperate, Li et al. @Li2023tom compare them with two methods that do not use an LLM: a reinforcement learning algorithm (MAPPO) and a planner (CBS). MAPPO @yu2022mappo is an actor-critic MARL algorithm that follows the CTDE principle: each agent has its own policy, and a shared critic uses the global state during training. The CBS planner is based on Conflict-Based Search @sharon2015cbs, a multi-agent path finding algorithm, that Li et al. extend to also assign the bombs to the agents. It plans for the whole team with full information, so it gives an optimal reference rather than a fair competitor. They also add a random baseline, where the agents choose their actions at random. 
 
 #figure(table(
   columns: 4,
@@ -401,11 +401,11 @@ The results are summarised in @tab:li-results. GPT-4 teams reach the maximum sco
 
 === Text interface and limitations
 
-An LLM-based agent cannot read the state of the game directly. The environment has to be turned into text, and the answer of the LLM has to be turned back into an action. In Li et al. paper @Li2023tom, a rule-based text interface does both. For the observations, it fills templates with the current round, the team score, the feedback on the last action, the contents of the current room, the positions of the teammates and the messages received. For the actions, the LLM is asked to answer in a fixed format, and the action is found by keyword matching. If the answer cannot be encoded or the action is not allowed, the interface sends an error message, such as "There is no bomb in the current location, Room X, for you to inspect.", and the agent can correct itself.
+An LLM agent cannot read the state of the game directly. The environment has to be turned into text, and the answer of the LLM has to be turned back into an action. In Li et al. paper @Li2023tom, a rule-based text interface does both. For the observations, it fills templates with the current round, the team score, the feedback on the last action, the contents of the current room, the positions of the teammates and the messages received. For the actions, the LLM is asked to answer in a fixed format, and the action is found by keyword matching. If the answer cannot be encoded or the action is not allowed, the interface sends an error message, such as "There is no bomb in the current location, Room X, for you to inspect.", and the agent can correct itself.
 
 At each round, the prompt contains the rules of the game and the interaction history. Because of the input size of the model, only the rules and the history of the last two rounds are kept (4096 tokens).
 
-Two systematic failures of LLM-based agents were identified:
+Two systematic failures of LLM agents were identified:
 
 - *Long-horizon contexts.* The agents sometimes choose actions that break the rules, like moving to a room that is not connected to their current room, or using a cutter they do not have. The information is in the prompt, but the LLM overlooks it because it is far from the question at the end. GPT-4 makes fewer of these errors with 71.8% of its action being valid against ChatGPT that has 62.5% of valid actions.
 - *Hallucination.* The agents sometimes choose actions that are valid but useless, like searching for a bomb that was already defused, or claiming the sequence of a bomb they never inspected. These actions come from false beliefs about the state of the game. With messages, one agent's false belief can also be passed on to the whole team.
@@ -425,7 +425,7 @@ With the belief state, GPT-4 makes 50.7% fewer invalid actions and the team is 1
 
 === Other recent work
 
-More recent work shows that cooperation is still difficult for LLM-based agents. Agashe et al. @agashe2025llmcoordination test them on several cooperative games. On Overcooked, the best LLM is as good as RL methods. But on Hanabi, where an agent has to reason about what its partner knows and wants, it is much weaker than them.
+More recent work shows that cooperation is still difficult for LLM agents. Agashe et al. @agashe2025llmcoordination test them on several cooperative games. On Overcooked, the best LLM is as good as RL methods. But on Hanabi, where an agent has to reason about what its partner knows and wants, it is much weaker than them.
 
 Tessera et al. @tessera2026alem introduce ALEM, a survival game where some tasks need several agents, sometimes at the same moment. The 13 LLMs tested only reach about 6% of the maximum reward on average. The authors also show that a model that is good at the individual tasks is not always good at coordinating, and that communication is what helps coordination the most.
 
@@ -466,15 +466,15 @@ The setting of Li et al. @Li2023tom is different from LLE on several points (@ta
 
 Firs of all, the related work leaves two observations. First, MARL methods do not solve LLE. On Level 6, IQL, VDN and QMIX learn to block lasers for each other over a few steps, but never complete the task @Molinghen2024LLE. On small $5 times 5$ maps where cooperation is certified to be required, five MARL algorithms almost never get both agents out @molinghen2026certifying. The authors explains those results by the fact that in LLE, the cooperative actions give no reward, and RL agents have to discover them by exploration.
 
-Second, LLM-based agents have been used for sequential decisions (@yao2022react, @zhao2024expel) and for cooperation between several agents (@Li2023tom). In these settings, however, the agents act one after the other, an invalid action is corrected by feedback, and a mistake does not end the episode. A more recent benchmark, ALEM @tessera2026alem, has joint actions and agents that can die, but its coordination tasks are rewarded, unlike blocking a laser in LLE. To our knowledge, LLM-based agents have not been tested in LLE, or in a setting that combines simultaneous moves, lethal mistakes and cooperative actions without reward.
+Second, LLM agents have been used for sequential decisions (@yao2022react, @zhao2024expel) and for cooperation between several agents (@Li2023tom). In these settings, however, the agents act one after the other, an invalid action is corrected by feedback, and a mistake does not end the episode. A more recent benchmark, ALEM @tessera2026alem, has joint actions and agents that can die, but its coordination tasks are rewarded, unlike blocking a laser in LLE. To our knowledge, LLM agents have not been tested in LLE, or in a setting that combines simultaneous moves, lethal mistakes and cooperative actions without reward.
 
-An LLM-based agent does not need to discover the rules by exploration: they are written in its prompt. It is therefore an open question whether such agents can pass the bottlenecks that RL agents cannot, and, if they fail, where they fail.
+An LLM agent does not need to discover the rules by exploration: they are written in its prompt. It is therefore an open question whether such agents can pass the bottlenecks that RL agents cannot, and, if they fail, where they fail.
 
 == Objectives
 
-The goal of this thesis is to see how LLM-based agents perform in LLE, when each agent is controlled by its own LLM. The main question is:
+The goal of this thesis is to see how LLM agents perform in LLE, when each agent is controlled by its own LLM. The main question is:
 
-_How well do LLM-based agents cooperate in LLE, and what can help them to cooperate better?_
+_How well do LLM agents cooperate in LLE, and what can help them to cooperate better?_
 
 To answer it, we first test the agents on maps where they need each other and on maps where they do not, and we look at why they fail. Then we try to help them in two ways. The first one is to change the information given in the prompt. The second one is to give them lessons learned from previous episodes.
 
@@ -497,14 +497,14 @@ The reward $R$ is not used to learn: the team score at the end of the episode is
 
 The main question is divided into three sub-questions:
 
-- *RQ1, task completion.* Can decentralised LLM-based agents complete LLE maps, and how does their success change when the map requires cooperation? Since the cooperative and interdependent maps are certified to require cooperation (@molinghen2026certifying), a success on these maps shows that the agents did cooperate. When they fail, the question is where: by dying, by stalling until the round limit, or because of an invalid answer.
+- *RQ1, task completion.* Can decentralised LLM agents complete LLE maps, and how does their success change when the map requires cooperation? Since the cooperative and interdependent maps are certified to require cooperation (@molinghen2026certifying), a success on these maps shows that the agents did cooperate. When they fail, the question is where: by dying, by stalling until the round limit, or because of an invalid answer.
 - *RQ2, prompt information.* Which information in the prompt helps the agents: the list of available actions, chain-of-thought reasoning, communication between agents, and the number of past rounds in the belief state?
 - *RQ3, learning from experience.* Can the agents improve doing something similar to training, with a list of lessons extracted from previous episodes and added to their prompt, compared with no memory and with a list of general rules written without experience?
 
 == Scope
 
 The following points are not studied in this thesis and are left for further research:
-- *Comparison with MARL on equal terms.* The LLM-based agents are not trained, and they are not tested with the same protocol as the MARL baselines. The results of Molinghen et al. @Molinghen2024LLE on Level 6 are only used as a reference.
+- *Comparison with MARL on equal terms.* The LLM agents are not trained, and they are not tested with the same protocol as the MARL baselines. The results of Molinghen et al. @Molinghen2024LLE on Level 6 are only used as a reference.
 - *Partial observability.* All agents see the full map. LLE can also give partial observations, which would make the problem a Dec-POMDP.
 - *Larger maps.* The generated maps are small ($5 times 5$, two agents), and Level 6 is the only map with four agents.
 - *Other architectures.* Only one LLM per agent is tested. A single LLM controlling all agents, a central planner, or fine-tuned models are not considered.
@@ -523,18 +523,18 @@ The following points are not studied in this thesis and are left for further res
 
 #figure(
   image("images/LLM_for_multi-agent_collab_framework.png"),
-  caption: [Framework for LLM-based agents in the Laser Learning Environment (LLE). Each agent receives a system prompt and a belief state describing the current episode. The LLM generates an action and, when communication is enabled, a message to teammates. The belief state is updated after each round with the new observations, actions and messages.]
+  caption: [Framework for LLM agents in the Laser Learning Environment (LLE). Each agent receives a system prompt and a belief state describing the current episode. The LLM generates an action and, when communication is enabled, a message to teammates. The belief state is updated after each round with the new observations, actions and messages.]
 ) <fig:framework>
 
 
 
-Each player in the tested LLE environment is implement as one independent `ChatAgent`, those are our `LLM-based agents`. 
+Each player in the tested LLE environment is implement as one independent `ChatAgent`, those are our `LLM agents`. 
 
 The system prompt or what we can also call `background prompt`  defines the map size, the agent role (name and color) as well as its teammates roles, the rules of the environment, the team objective, and the response format. This part is fixed and will be receive by the agent at each round. 
 
 The belief state contains the agent's position, the current round, the team score, the current state of the map and potentially the communication messages sent. 
 
-At the beginning of an episode, the agents do not have previous observations and the belief state only describes the initial state. For the following rounds, the `LLM-based agent` keeps the belief states of the last round at least. The new belief is appended to a short history, so the agent can refer to earlier positions and interactions while deciding on its next action. The number of stored rounds can also be changed during verification experiments.
+At the beginning of an episode, the agents do not have previous observations and the belief state only describes the initial state. For the following rounds, the `LLM agent` keeps the belief states of the last round at least. The new belief is appended to a short history, so the agent can refer to earlier positions and interactions while deciding on its next action. The number of stored rounds can also be changed during verification experiments.
 
 The agents act in rounds. In every round, the LLM is called for each agent and produces an action and, when communication is enabled, a message. The calls are made independently, but all actions are submitted to the LLE together at the end of the round. Therefore, the agents move synchronously in the environment. An agent that has reached an exit remains inactive: no API call is made for it, and it automatically continues to wait for the teammates.
 
@@ -546,12 +546,13 @@ The LLMs are called through the Python client of Ollama, as cloud models. At eac
 
 The calls are made one agent after the other, but the actions are only played in LLE once all answers are collected, so the agents still act at the same time. Each answer is received as a stream, put together, then parsed (@sec:answer-handling). Its duration and number of tokens are also saved for the analysis of the API usage.
 
-No seed or temperature was set in the experiments, so each model uses its default sampling and the same prompt can give different answers. This is why each configuration is repeated several times.
+No seed or temperature was set for the agents, so each model uses its default sampling and the same prompt can give different answers. This is why each configuration is repeated several times.
 
 
 == Prompt design and its iteration
 
-One of the main experimental variables is the prompt design, several techniques are used to improve the prompt and make it more effective for the LLM-based agents. The prompt design is evaluated through a combination of three factors: available actions included or excluded, communication enabled or disabled, and chain-of-thought prompting enabled or disabled.
+Since the prompt is the only thing an LLM agent knows about the game, the way it is written is an important part of the work. The prompt design is evaluated through a combination of three factors: available actions included or excluded, communication enabled or disabled, and chain-of-thought prompting enabled or disabled. It is divided into two parts the background prompt, which stays the same during the whole episode, and the belief state, which changes at each round. The past rounds and the lessons can also be added to the prompt. They are explained later, in @sec:history-rounds and @sec:lessons-memory.
+
 
 === Prompt factors
 
@@ -562,12 +563,12 @@ To determine whether the prompt structure affects agent coordination and decisio
 - Chain-of-thought prompting enabled or disabled : When chain-of-thought prompting is enabled, the agents are instructed to provide reasoning for their selected action. This reasoning is included in the response and can help the agent justify its decision-making process.
 === Background prompt
 
-Background prompt, also refered as the system prompt,   is the fixed instruction provided to an LLM-based agent at the beginning of each episode and repeated for every round. It informs the agents of: 
+Background prompt, also refered as the system prompt,   is the fixed instruction provided to an LLM agent at the beginning of each episode and repeated for every round. It informs the agents of: 
 - its role, including its name and color;
 - the map dimensions;
 - the roles of its teammates, including their names and colors;
 - the rules of the environment;
-- the expected response format for both the action and the message to teammates.
+- the expected response format.
 
 The system prompt is used to define the agent’s persistent context: what the agent is, what it must achieve, how the environment works, and how it should communicate or output decisions. It also specifies the experimental prompting configuration, such as whether communication, chain-of-thought reasoning, or available actions are enabled.
 
@@ -606,22 +607,15 @@ Reply exactly in this format:
 Reasoning: 'your reasoning'
 Action selection: 'your action'
 Message to Team: 'your message to the team' ``
-```],placement: top, caption: [Example of background prompt when all configurations are enable: communication, chain of thoughts and available actions included but not the lessons-memory],) <fig:background_prompt> 
+```],placement: top, caption: [Example of background prompt when all configurations are enable: communication, chain of thoughts and available actions included but no lessons-memory included.],) <fig:background_prompt> 
 
 
 When the lessons memory is enabled, the background prompt also contains a block of lessons, added just after the rules of the game. Without memory, this block is empty and the background prompt stays the same as in @fig:background_prompt. How these lessons are written and added to the prompt is explained later, in @sec:lessons-memory.
 
 
-
-==== Background prompt design
-
-The background prompt must be precise and unambiguous, since an LLM does not interpret implicit assumptions in the same way as a human. For example, a human may reasonably infer that two agents cannot occupy the same cell, whereas this rule must be explicitly stated for an LLM. Similarly, the prompt specifies that no other gems or map features are hidden and describes the map dimensions in an explicit format, such as `{height}x{width}`, with `(1,1)` defined as the top-left position and `({height},{width})` as the bottom-right position.
-
-Using `(1,1)` rather than `(0,0)` as the origin improves the LLM's interpretation of the grid. When `(0,0)` was used, the model sometimes made coordinate errors and interpreted the map as larger than it is. Such errors can lead to invalid actions and unnecessary communication overhead. 
-
 === Belief state 
 
-Following @Li2023tom (see @sec:belief-state-bg), each agent receives a belief state at every round (@fig:belief-state). It is a short text that describes the game from the point of view of the agent. It contains:
+Following Li et al. @Li2023tom structure (see @sec:belief-state-bg), each agent receives a belief state at every round (@fig:belief-state). It is a short text that describes the game from the point of view of the agent. It contains:
 
 - the role of the agent: its name, its colour and its position;
 - the current round and the team score;
@@ -649,6 +643,18 @@ There are two main differences with the belief state of Li et al. @Li2023tom. Fi
 In an earlier version of the prompt (see @sec:prompt-evolution), the agents were also asked to update their belief state themselves, as in Li et al. @Li2023tom. This was not kept in the final version, where the belief state is built by the environment. In the tests, the models used in this thesis were not able to do it and to keep their belief state coherent with what happened on the map: the positions, the lasers and the gems written by the agent did not always match the real state of the game. The game of Li et al. @Li2023tom is much less complex in this respect, since the agents only need to remember the content of five rooms and the sequences of the bombs, while in LLE the belief state has to follow the exact positions of all agents and of the laser beams at every round.
 
 
+=== History rounds <sec:history-rounds>
+
+Each call to the LLM is independent: at each round, the agent only receives the background prompt and its current belief state, so it cannot remember what happened in the previous rounds. To give the agents more information to analyse before acting, we added the history rounds. They allow the agents to keep track of the previous rounds, for example the intentions announced in their messages.
+
+Each agent keeps its own history of belief states. At the beginning of the episode, the history only contains the initial belief state. Then, after each round, once the actions of all agents have been played in LLE, a new belief state is built for each agent and added to its history. So the history is a list of the previous belief states of the agent, and not the full conversation with the LLM.
+
+To build the prompt of the next round, the past belief states are put in chronological order, each one with its round number. They are followed by a short introduction and by the current belief state. The number of past rounds $k$ is the number of past belief states shown in addition to the current one: with $k = 0$, the agent only sees the current state. This way, the agent can look back at earlier positions, observations and messages. 
+
+Nevertheless, the prompt does not grow without limit. Each past round makes the prompt longer, by about 200 tokens on the two-agent cooperative maps. As in Li et al. @Li2023tom, where the agents keep the history of the two previous rounds, only a limited number of past rounds is kept in the prompt. Here, this number $k$ is not fixed but varied in the experiments.
+
+A past belief state has the same content as the current one: the position of the agent, the round, the team score, the observation and, when these options are enabled, the available actions and the messages of that round. It does not contain the reasoning of the agent (when chain-of-thought is enabled) nor the action it chose. The action can still be found from the change of position between two rounds, or from the message of the agent, since the agents usually say where they are going to move (see @sec:history-results).
+
 === Prompt Construction 
 
 The prompts are not written by hand for each map. They are built from fixed templates, with empty fields that are filled in depending on the state of the map and on the configuration.
@@ -674,6 +680,8 @@ user:    Run 3: <belief state of round 3>
 
 === Prompt development through time <sec:prompt-evolution>
 
+An LLM does not always guess the rules that seem obvious to a human, for example that two agents cannot be on the same cell, so they have to be written in the prompt.
+
 The final prompt (@fig:background_prompt) is the result of several iterations. Each time the agents made the same kind of mistake, the episodes were read to understand which part of the prompt was misunderstood, and the prompt was changed.
 
 The first version was based on the prompt of Li et al. @Li2023tom: a long introduction ("Welcome to our interactive game…") in which the agent is a specialist of a search and rescue team, followed by the rules, the role, the map, the communication, the observations and the answer format. At that time, the goal was only to reach an exit tile, the map was always $5 times 5$ and the observation in the belief state was written by hand for one map.
@@ -684,7 +692,7 @@ The first version was based on the prompt of Li et al. @Li2023tom: a long introd
   table(
     columns: (1fr, 1fr),
     align: (left, left),
-    inset: 5pt,
+    inset: 5pt, stroke: 0.4pt,
     [*Problem observed*], [*Change in the prompt*],
     [The agent tries to go on the laser source to block the laser, which is not allowed.], [Blocking only happens on beam cells, not at the source, and the source cannot be stepped on.],
     [Two agents plan to go on the same cell.], [Two agents cannot occupy the same cell.],
@@ -692,32 +700,20 @@ The first version was based on the prompt of Li et al. @Li2023tom: a long introd
     [An agent on an exit tile is asked by its teammate to move, and moves.], [An agent who has reached an exit tile cannot move anymore.],
     [The agents try to coordinate a joint action within the same round.], [Messages have a one-round delay: a message sent at round $n$ is received at the start of round $n+1$, after the teammates have already chosen their action.],
     [The agents make coordinate errors and think the map is larger than it is.], [Positions start at `(1,1)` instead of `(0,0)`, and the size is given as `{height}x{width}` (rows $times$ columns).],
-    [The agents invent diamonds, exits or lasers that do not exist.], [Only state what was observed or told, and say when unsure. No other diamonds or map features are hidden.],
+    [The agents think that a part of the map is hidden], [Only state what was observed or told, and say when unsure. No other diamonds or map features are hidden.],
   ),
   caption: [Main problems observed during the iterations of the prompt, and the changes made to fix them.],
 ) <tab:prompt-iteration>
 
 The objective of the agents also changed. In the first versions, the goal was to reach an exit tile. It was then changed to maximise the team score, so that the agents also collect the gems. In the final version, all the elements of the score are given explicitly: +1 for each gem, +1 for each agent on an exit, +1 if all agents reach an exit and -1 for each dead agent.
 
-Then, the structure of the prompt was changed. A new version was proposed with the help of an LLM (Perplexity) and then adapted: the long text was replaced by short sections with lists (game rules, role, actions, observations, communication), the size of the map and the observation became dynamic so that the same prompt can be used on any map, and instructions about what to write in the messages were added.
+Then, the structure of the prompt was changed. A new version was proposed and then adapted: the long text was replaced by short sections with lists (game rules, role, actions, observations, communication), the size of the map and the observation became dynamic so that the same prompt can be used on any map, and instructions about what to write in the messages were added.
 
 Finally, the prompt was made much shorter by removing the parts that were repeated or that did not change the behaviour of the agents. The background prompt went from about 586 tokens before the change of structure to about 378 tokens in the final version with communication enabled, so about 35% shorter. In the last version, the prompt also says that all the agents move at the same time, and its parts depend on the configuration: the messages, the available actions and the reasoning are only described when the corresponding option is enabled.
 
 
-== Learning methods 
 
-=== History rounds <sec:history-rounds>
-
-Each call to the LLM is independent: at each round, the agent only receives the background prompt and its current belief state, so it cannot remember what happened in the previous rounds. To give the agents more information to analyse before acting, we added the history rounds. They allow the agents to keep track of the previous rounds, for example of the positions of their teammates and of the intentions announced in their messages.
-
-Each agent keeps its own history of belief states. At the beginning of the episode, the history only contains the initial belief state. Then, after each round, once the actions of all agents have been played in LLE, a new belief state is built for each agent and added to its history. So the history is a list of the previous belief states of the agent, and not the full conversation with the LLM.
-
-To build the prompt of the next round, the past belief states are put in chronological order, each one with its round number. They are followed by a short introduction and by the current belief state. The number of past rounds $k$ is the number of past belief states shown in addition to the current one: with $k = 0$, the agent only sees the current state. This way, the agent can look back at earlier positions, observations and messages, but the prompt does not grow without limit. Each past round makes the prompt longer, by about 200 tokens on the two-agent cooperative maps. As in Li et al. @Li2023tom, where the agents keep the history of the two previous rounds, only a limited number of past rounds is kept in the prompt. Here, this number $k$ is not fixed but varied in the experiments.
-
-A past belief state has the same content as the current one: the position of the agent, the round, the team score, the observation and, when these options are enabled, the available actions and the messages of that round. It does not contain the reasoning of the agent (when chain-of-thought is enabled) nor the action it chose. The action can still be found from the change of position between two rounds, or from the message of the agent, since the agents usually say where they are going to move (see @sec:history-results).
-
-
-=== Lessons memory <sec:lessons-memory>
+== Lessons memory <sec:lessons-memory>
 
 // Here we explain the learn_from run part 
 
@@ -728,10 +724,11 @@ This is close to Reflexion @shinn2023reflexion, where an LLM also writes feedbac
 
 To write these lessons, we introduce the *Coach*, an LLM that reviews the runs. After a run, the Coach receives a summary of it:
 
-- the map: its size, the players and their colours, the lasers, the gems and the exits;
-- the outcome: the score, the gems collected, the number of agents on an exit and the number of dead agents;
-- a round-by-round story of the run: for each agent, its position, its action and the message it sent, and the laser beams that are active after the moves;
-- and most importantly, the reason why the run ended, which can be one of the following:
+- *the map state: its size*, the players role including their name and their colours, the lasers, laser beam, gems and exits positions;
+- *the outcome*: the score value, the number of gems collected, the number of agents on an exit tile and the number of dead agents;
+
+
+- and most importantly, *the reason why the run ended*, which can be one of the following:
   - all players reached an exit;
   - an agent $X$ stepped on a laser of another color in round $n$;
   - the round limit was reached.
@@ -743,41 +740,59 @@ The Coach also sees the current list of lessons. From this information, he is as
 - `AGREE/DISAGREE`: each lesson has a support number, which goes up by one with `AGREE` and down by one with `DISAGREE`. A new lesson starts with a support of 1, and a lesson is removed when its support reaches 0;
 - `REMOVE`: remove a lesson from the list.
 
+
+#pagebreak()
 The Coach can combine several operations after one run, with a maximum of 4 operations, applied in the order he gives them. To avoid too many similar lessons, he is encouraged to improve an existing lesson rather than adding a new one, and to only use `AGREE/DISAGREE` if the run teaches nothing new. The list is limited to 15 lessons: when it is full, the Coach has to `REMOVE` or `EDIT` a lesson before he can add a new one.
 
 The lessons are then added to the `BACKGROUND_PROMPT` of the agents, so every agent sees all the lessons at each round. They are sorted by support, so the lessons the Coach agreed with the most come first, but the agents do not see the support number. The support therefore creates a hierarchy between the lessons, without telling the agents how much to trust each one.
 
 Different types of learning from other runs are possible, and several modes were tested to see which is the most efficient. 
 
-==== Online 
+=== Online 
 
-#todo[add schema]
+In the online training, the agents play with the lessons the Coach has already written (@fig:online-training). After each run, the Coach reviews it and updates the lessons, and the next run is played with the updated lessons. At the start, the list is empty, so the first run is played without any lesson.
 
-In the online training, the agents play with the lessons the Coach has already written. After each run, the Coach reviews it and updates the lessons, and the next run is played with the updated lessons. At the start, the list is empty, so the first run is played without any lesson.
+#figure(
+  // The box cuts the white margins of the image
+  box(width: 11cm, height: 9.53cm, clip: true,
+    place(top + left, dx: -0.81cm, dy: -1.25cm, image("images/online_schema.png", width: 12.05cm, height: 12.05cm))), placement: top ,
+  caption: [Online training. The agents play a run with the current lessons, then the Coach reviews it and updates the list for the next run. Runs that end with a parsing error or an invalid action are not reviewed.],
+) <fig:online-training>
 
 That's why it is called online: the lessons change during the training, and the Coach learns from runs that were themselves influenced by his previous lessons. Runs that end with a parsing error or an invalid action are not reviewed, since they do not say anything about the game.
 
 
-==== Offline 
+=== Offline 
 
 In the offline training, the Coach learns from runs that already exist, and the lessons are then given to the agents in new runs. The existing runs come from the main experiments, so they were played without any lesson. Each run is replayed in LLE from its saved actions, which gives the Coach the same summary as in the online training, and he reviews it in the same way.
 
 Unlike the online training, it is not dynamic: the Coach never sees runs where his lessons were already given. On the other hand, no new run has to be played, so it only costs one call to the Coach per run.
 
-==== Failures/successes pairs 
+=== Failures/successes pairs 
 
 This method is inspired by the comparison of a failed and a successful trajectory in ExpeL @zhao2024expel. Instead of one run, the Coach receives two runs played on the same map and with the same configuration: one run succeeded (all agents reached an exit) and the other one failed. He is asked to find what the successful team did differently, and to turn this difference into lessons. The operations and the update of the lessons are the same as before.
 
 For each map and configuration, the failed and the successful runs are matched one to one, so each run is used in only one pair. A map with no successful run gives no pair. This is done in offline training, since we need runs that already exist.
 
-To check whether comparing two runs really helps, the same runs are also given to the Coach one by one, as in the offline training. The two memories are then learned from exactly the same runs, and only the way they are shown to the Coach changes.
-
-==== Rules-only 
+=== Rules-only 
 
 The `rules-only` mode is a control, used to see if learning from the runs works. The Coach writes the lessons in a single call, without seeing any run: he only knows the rules of the game and gives lessons from the rules. He is asked for the same number of lessons as the learned memory it is compared with, so that only the content of the lessons changes, not their number.
 
-If the agents do better with the learned lessons than with these ones, the gain comes from the experience of the Coach, and not only from having lessons in the prompt. The rules-only memory is written once and never changes: no run is ever reviewed with it. Like the learned memories during evaluation, it is only read by the agents.
+If the agents do better with the learned lessons than with these ones, the gain comes from the experience of the Coach, and not only from having lessons in the prompt. The rules-only memory is written once and never changes: no run is ever reviewed with it.
 
+#figure(
+  table(
+    columns: (0.8fr, 1.9fr, 1.3fr, 0.8fr),
+    align: (left, left, left, center),
+    inset: 4pt,stroke: 0.4pt, 
+    [*Mode*], [*What the Coach sees*], [*How the list is written*], [*New runs*],
+    [Online], [One new run at a time, played with the current lessons], [Step by step, after each run], [Yes],
+    [Offline], [One existing run at a time, played without lessons], [Step by step, after each run], [No],
+    [Pairs (offline)], [Two existing runs at a time, one failed and one successful, on the same map and with the same configuration], [Step by step, after each pair], [No],
+    [Rules-only], [No run, only the rules of the game], [All at once, in one call], [No],
+  ),placement: top,
+  caption: [The four ways to write the lessons. "New runs" says if the agents have to play new runs to write them.],
+) <tab:lesson-modes>
 
 
 == Answer handling <sec:answer-handling>
@@ -803,7 +818,7 @@ The parser uses regular expressions to separate the fields of the answer. It als
 
 ==== For the Coach
 
-A schema is given to Ollama with the request, so the coach is forced to answer with a JSON object that follows the structure in @fig:reflect-schema
+A schema is given to Ollama with the API request, so the coach is forced to answer with a JSON object that follows the structure in @fig:reflect-schema
 
 #figure(
 ```python
@@ -823,33 +838,33 @@ REFLECT_SCHEMA = {
 
 This schema (@fig:reflect-schema) is given to Ollama with the request, so the coach is forced to answer with a JSON object that follows this structure. Unlike the answers of the agents, there is no need for a parser with regular expressions. The structure is guaranteed, but not the content: an operation can still refer to a lesson that does not exist, or add a lesson when the list is full. These operations are rejected and recorded in the log, while the other operations of the same answer are applied.
 
-This option of Ollama was only used when the coach was implemented, after the experiments with the agents had already started. The agents keep the text format and the parser, so that all the episodes are played with the same answer format and can be compared. Forcing a JSON structure could also change the answers of the agents, and with them the behaviour that is measured.
+We only discovered this option of Ollama later, when the Coach was implemented. At that time, the experiments with the agents had already started. We kept the text format and the parser for the agents, so that all the episodes are played with the same answer format and can be compared. Forcing a JSON structure could also change the answers of the agents, and with them the behaviour that is measured.
 
 
 
 === Invalid action handling
 
-A parsed action can nevertheless be invalid in the LLE environment, for example because it would move an agent into a wall or another occupied cell. Invalid actions raised by LLE are also recorded and stop the episode. At the end of a run, the implementation records the number of rounds, collected gems, agents at exits, dead agents, total score and success status. It also records whether the run reached the round limit or ended because of a parsing or action failure.
+A parsed action can nevertheless be invalid in the LLE environment, for example because it would move an agent into a wall or another occupied cell. Invalid actions raised by LLE are also recorded and stop the episode.
 
 
 
 ==  End of an episode 
-
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
 One episode is a complete run of the agents on a map, from the initial state until the episode ends. At each round, every agent chooses an action, and the actions are played together in LLE. The episode ends in one of the following cases:
 
 - When all agents reached an exit tile: the episode is a success if no agent is dead.
 - When an agent dies: LLE ends the episode as soon as an agent steps on a laser beam of another colour.
-- When the round limit is reached: the agents did not finish the task in time.
+- When the round limit is reached: each map has a maximum number of rounds (see @sec:maps), and at least one agent has not reached an exit before the end.
 - When there is a parsing error: the answer of an agent does not follow the expected format.
 - When an invalid action has been chosen: LLE refuses the action, for example a move into a wall.
-- When there is an error independent of us and happens in the API calls, for example when the server does not answer.
+- When there is an error in the API calls, which does not depend on us, for example when the server does not answer.
 
 The first three cases are part of the game, they are decided by LLE or by the round limit. The parsing error and the invalid action come from the answer of the LLM. In these two cases, the episode is stopped directly and no other LLM call is made: the agent is not asked to answer again. The reason why the episode ended is recorded with its results.
 
-An error in the API calls is different, since it does not depend on the agents. The episode is marked as failed and is not used in the analysis.
+In these five cases, the score is computed from the final state of the map: the gems already collected and the agents already on an exit still count, even if the team did not finish.
 
+An error in the API calls is different, since it does not depend on the agents. The episode is not counted as a failure of the agents: it is marked as `failed` in the results and is not used in the analysis.
 
-#todo[check if round limit is well explained]
 
 // =====================================================================
 
@@ -918,7 +933,7 @@ In the other experiments, it is fixed: 4 past rounds when the prompt configurati
 
 #todo[explain why it changes so much, explain that through time some realization were done but depending on the type of test on when it is done and because ones I just didn't see that the history was 5 (but already knew that 2 were enough)]
 
-=== LLM-based agents 
+=== LLM agents 
 
 The agents are set up in the same way in all the experiments:
 
@@ -939,12 +954,13 @@ The Coach is set up in the same way for all the trainings (@sec:lessons-memory):
 - *Prompts given:* the background prompt is always the same: the rules of the game, what a good lesson is (general, useful for the next games and not linked to one map) and the operations it can use on the list. The second prompt changes at each call: it contains the current lessons and the summary of the run to review, or of the two runs for the pairs. For the rules-only lessons, the Coach only gets the rules, what a good lesson is and the number of lessons to write.
 - *Prompt configuration:* the lessons memory was only tested with A1 | C0 | M1.
 - *Training and test maps:* during the online training, the lessons are updated after each run, and the next run is played with the new lessons. During the offline training, they are updated from runs that already exist. Once the training is finished, the lessons do not change anymore, and they are tested on maps that were not used to train them.
+- *Comparison of the pairs:* to check whether comparing two runs really helps, the runs of the pairs are also given to the Coach one by one, as in the offline training. The two memories are learned from exactly the same runs, and only the way they are shown to the Coach changes.
 - *Repetition:* each memory was only trained once.
 
 
 == Data collection
 
-All the results are collected at the end of an episode and saved in the output directory of the experiment. Three types of results are recorded: the outcome of the episode, given by the environment, the usage of the API calls made by the LLM-based agents, and the traces of the episode, which keep what happened at each round.
+All the results are collected at the end of an episode and saved in the output directory of the experiment. Three types of results are recorded: the outcome of the episode, given by the environment, the usage of the API calls made by the LLM agents, and the traces of the episode, which keep what happened at each round.
 
 For each map, model and type of experiment, a batch directory is created. It contains a copy of the map (`world.txt`), one file with a row per episode (`run_results.csv`) and one folder per configuration and repetition with the traces of the episode.
 
@@ -1155,7 +1171,7 @@ The three models were all tested on the 2A1L1G cooperative and the 2A2L1G interd
 ) <fig:success-config>
 
 
-*Results by map.* The interdependent maps are not equally difficult (@fig:maps-models). `gpt-oss:120b-cloud` has its best exit rates on worlds 8 and 9, but this is because one agent exits and the other one almost never does. On the other maps, its exit rate is 25% or less. `gpt-oss:20b-cloud` only gets agents to an exit on these two maps. On the five maps that the three models played, `deepseek-v4.1-flash` always has the highest exit rate, and it succeeds at least once on each of them. These maps, which `gpt-oss:120b-cloud` never solves, are therefore possible for LLM-based agents.
+*Results by map.* The interdependent maps are not equally difficult (@fig:maps-models). `gpt-oss:120b-cloud` has its best exit rates on worlds 8 and 9, but this is because one agent exits and the other one almost never does. On the other maps, its exit rate is 25% or less. `gpt-oss:20b-cloud` only gets agents to an exit on these two maps. On the five maps that the three models played, `deepseek-v4.1-flash` always has the highest exit rate, and it succeeds at least once on each of them. These maps, which `gpt-oss:120b-cloud` never solves, are therefore possible for LLM agents.
 
 #figure(
   image("images/heatmaps/models_2A2L1G_interdependent.png", width: 95%),
@@ -1234,9 +1250,9 @@ No team succeeds without communication. With `gpt-oss:120b-cloud`, no agent even
 
 Without any training, the LLM team gets a higher score and a higher exit rate than IQL and QMIX. It is also higher than VDN on average, but the confidence intervals of the score overlap, so this difference is not certain. The biggest difference is what the teams can reach. The best policy learned in Molinghen et al. @Molinghen2024LLE stops at a score of 6 with half of the agents on an exit, and no algorithm reaches the maximum score. The LLM team gets more than 6 in 9 of the 20 episodes, all the agents exit in 7 of them, and 5 reach the maximum score of 9.
 
-But the LLM team is less reliable: the results go from −1 to 9, and an agent dies in 7 of the 20 episodes. In 6 of these 7 episodes, an agent dies because its teammate stops blocking the laser in the same round. The two approaches therefore seem to have opposite difficulties. The MARL agents learn to block the lasers with the right timing, but they do not wait for the whole team. The LLM-based agents are able to bring the whole team to the exits, but they make mistakes in the timing.
+But the LLM team is less reliable: the results go from −1 to 9, and an agent dies in 7 of the 20 episodes. In 6 of these 7 episodes, an agent dies because its teammate stops blocking the laser in the same round. The two approaches therefore seem to have opposite difficulties. The MARL agents learn to block the lasers with the right timing, but they do not wait for the whole team. The LLM agents are able to bring the whole team to the exits, but they make mistakes in the timing.
 
-This comparison has limits. The LLM-based agents receive the rules of the game and can send messages, while the MARL agents have to discover everything from the reward. The 20 seeds are also 20 different trained teams, while the 20 episodes are all played by the same model. And it is only one map.
+This comparison has limits. The LLM agents receive the rules of the game and can send messages, while the MARL agents have to discover everything from the reward. The 20 seeds are also 20 different trained teams, while the 20 episodes are all played by the same model. And it is only one map.
 
 === Why the agents fail <sec:failures>
 
@@ -1277,7 +1293,7 @@ This comparison has limits. The LLM-based agents receive the rules of the game a
 
 *Invalid actions and answers.* On the independent maps, the few failures come from the round limit and from invalid actions. The answers that cannot be read are almost only a problem of `gpt-oss:20b-cloud`, where they end 8% of the episodes on the cooperative and interdependent maps.
 
-To answer the first research question, LLM-based agents can complete LLE maps without any training, and even Level 6 in some episodes. But their success strongly depends on the need to cooperate: for `gpt-oss:120b-cloud`, it goes from about 85% on the independent maps to between 15% and 22% on the cooperative maps, and to 1% on the interdependent maps. The successes on the cooperative maps show that the agents are able to help each other, but it is much harder for them when both agents need help. When they fail, it is mostly by stalling until the round limit, and not by dying or because of an invalid answer. The result also depends on the model, since `deepseek-v4.1-flash` succeeds much more often on the same maps. The size of the map does not seem to be the main difficulty.
+To answer the first research question, LLM agents can complete LLE maps without any training, and even Level 6 in some episodes. But their success strongly depends on the need to cooperate: for `gpt-oss:120b-cloud`, it goes from about 85% on the independent maps to between 15% and 22% on the cooperative maps, and to 1% on the interdependent maps. The successes on the cooperative maps show that the agents are able to help each other, but it is much harder for them when both agents need help. When they fail, it is mostly by stalling until the round limit, and not by dying or because of an invalid answer. The result also depends on the model, since `deepseek-v4.1-flash` succeeds much more often on the same maps. The size of the map does not seem to be the main difficulty.
 
 == Memory (tests on how to make them more have better comprtement)
 
