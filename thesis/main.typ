@@ -51,8 +51,20 @@
 
 = Introduction
 
+Many tasks cannot be done by one agent alone: several agents have to work together, and sometimes one of them has to help another one without getting anything for it. Learning this kind of cooperation is difficult. In Multi-Agent Reinforcement Learning (MARL), the agents learn by trial and error from the rewards they receive. So when helping a teammate is not rewarded, they have to discover by chance that it is useful.
 
-This thesis investigates whether independently LLM-controlled agents can coordinate in the Laser Learning Environment (LLE), and how well they perform on the environment’s coordination-critical tasks. In particular, it examines whether the agents can reach the exit and collect all available gems, thereby achieving the maximum map score n+g+1 , where n  is the number of agents and g  is the number of gems. The study analyzes not only task completion and score, but also the agents’ coordination behavior and the conditions under which they succeed or fail.
+The Laser Learning Environment (LLE) @Molinghen2024LLE was created to study this problem. It is a grid where the agents have to collect gems and reach the exits without being killed by the lasers. Each laser has a colour, and only the agent of the same colour can block it to let the others pass. Blocking a laser gives no reward, but without it the team often cannot finish the map. On the most difficult map of LLE, the MARL algorithms tested by Molinghen et al. @Molinghen2024LLE never complete the task.
+
+Large Language Models (LLMs) offer another way to control the agents. They do not have to learn the game from zero, since the rules can be explained to them in a text. They can also reason before acting and send messages to each other. Li et al. @Li2023tom have already shown that LLM-based agents can work together in a text game, but the agents play one after the other and cannot die. In LLE, all agents move at the same time, and one mistake can end the game.
+
+In this thesis, we test if LLM-based agents can cooperate in LLE. Each agent is controlled by its own LLM, which receives a description of the map in text and chooses the next action. We first look at whether the agents can complete maps where they need each other, and why they fail. Then we test what can help them: the information given in the prompt, like the messages of the teammates or the available actions, and a list of lessons learned from previous episodes.
+
+The thesis is organised as follows. We first present the background and the related work on MARL, LLE and LLM-based agents. Then we formulate the problem and the research questions, and we describe our method and the experimental setup. Finally, we present the results, and we discuss them with their limitations before the conclusion.
+
+
+
+
+// This thesis investigates whether independently LLM-controlled agents can coordinate in the Laser Learning Environment (LLE), and how well they perform on the environment’s coordination-critical tasks. In particular, it examines whether the agents can reach the exit and collect all available gems, thereby achieving the maximum map score n+g+1 , where n  is the number of agents and g  is the number of gems. The study analyzes not only task completion and score, but also the agents’ coordination behavior and the conditions under which they succeed or fail.
 
 #todo[it's to give an idea]
 
@@ -64,9 +76,9 @@ This thesis investigates whether independently LLM-controlled agents can coordin
 
 == Laser Learning Problem
 
-The Laser Learning Environment is a multi-agent grid world populated by agents of different colours. It includes various types of elements: floor, wall, laser, laser source, gems, start and exit tiles. The main objective in this environment is for all agents to reach the exit tile.
+The Laser Learning Environment is a multi-agent grid world populated by agents of different colours. It includes various types of elements: floor, wall, laser, laser source, gems, start and exit tiles. The main objective in this environment is for all agents to reach the exit tile while getting the maximum score value.
 
-However, to do so, the agents must overcome several constraints. Since laser beams are deadly to agents of a different colour, an agent cannot cross a laser unless it matches their colour. To get around this, agents must cooperate: one can block a laser beam, allowing another to pass safely. This makes the game fully cooperative, as success depends on helping teammates advance through the level.
+However, to do so, depending on the map, the agents must overcome several constraints. Since laser beams are deadly to agents of a different colour, an agent cannot cross a laser unless it matches their colour. To get around this, agents must cooperate: one can block a laser beam, allowing another to pass safely. This makes the game fully cooperative, as success depends on helping teammates advance through the level.
 
 The points distribution is as follows:
 
@@ -96,14 +108,20 @@ This environment is particularly relevant because it introduces key coordination
 
 This section introduces the formal framework and the learning methods used as references in related work of LLE.
 
-=== Multi-agent Markov Decision Process <sec:mmdp>
+=== Multi-agent Markov Decision Process (MMDP) <sec:mmdp>
 
-In an MMDP @boutilier1996, a team of $n$ agents acts in a shared environment, and every agent sees the full state. It is a tuple $ (n, S, A, T, R, s_0, s_f, gamma) $. Here, $S$ is the set of states and $A = A_1 times dots.c times A_n$ is the set of joint actions, where $A_i$ is the set of actions available to agent $i$. The transition function $T(s, a)$ gives the probability distribution over next states $s'$ when the team plays joint action $a$ in state $s$. The reward
+// Defines the problem 
+
+In an MMDP @boutilier1996, a team of $n$ agents acts in a shared environment, and every agent sees the full state. It is a tuple 
+
+$ (n, S, A, T, R, s_0, s_f, gamma) $
+
+ Here, $S$ is the set of states and $A = A_1 times dots.c times A_n$ is the set of joint actions, where $A_i$ is the set of actions available to agent $i$. The transition function $T(s, a)$ gives the probability distribution over next states $s'$ when the team plays joint action $a$ in state $s$. The reward
 function $R(s, a, s')$ gives the team reward for that transition. The episode starts in $s_0$ and ends in $s_f$, and $gamma in [0, 1)$ discounts future rewards.
 
-Each agent $i$ follows a policy $pi_i: S -> Delta(A_i)$. Together, they form the joint policy $pi = (pi_1, dots.c, pi_n)$, and the team seeks the policy that maximises
+Each agent $i$ follows a policy $pi_i: S -> Delta(A_i)$.Together, they form the joint policy $pi=(pi_1, dots.c, pi_n)$, and the team seeks the policy that maximises
 
-$ E[ sum_(t=0)^infinity gamma^t R_t | s = s_0, pi ]. $
+$ E[ sum_(t=0)^infinity gamma^t R_(t) | s = s_0, pi ]. $
 
 The joint action-value function $Q^pi(s, a)$ is the expected return when the team plays $a$ in state $s$ and then follows $pi$.
 
@@ -111,11 +129,14 @@ When the agents do not see the full state but only receive their own observation
 
 === Value-based methods
 
+// Explain how joint action-value function are solve (To choose what to do in state $s$, the team compares the Q-values of all the joint actions in $A$ and takes the one with the highest value.)
+
+Value-based methods learn a Q-function, which estimates the expected return of each action in a given state, and the agents then choose the actions with the highest value.
 
 ==== Independent Q-Learning (IQL)
 The simplest approach is independent Q-learning (IQL): each agent learns its own Q-function and treats the others as part of the environment.
 
-When multiple agents collaborate, we face the problem of non-stationarity. As the other agents also learn and change the environment, they must not only learn from their own strategies but also adapt to those of the other agents, which makes learning more challenging. 
+When multiple agents collaborate, we face the problem of *non-stationarity*. As the other agents also learn and change the environment, they must not only learn from their own strategies but also adapt to those of the other agents, which makes learning more challenging. 
 
 
 ==== Value Decomposition Networks (VDN)
@@ -125,7 +146,7 @@ The Value Decomposition Network (VDN) @sunehag2017VDN introduces a simple yet ef
 Formally:
 
 $
-Q_"total"(s, a_1, dots, a_n) approx sum_(i=1)^n Q_i(s_i, a_i)
+Q_"tot"(s, a_1, dots, a_n) approx sum_(i=1)^n Q_i(s_i, a_i)
 $
 
 This is one way to deal with the non-stationarity problem in cooperative multi-agent environments
@@ -136,11 +157,11 @@ QMIX @rashid2020QMIX extends VDN. Each agent learns an action-value function, $Q
 
 $ Q_"tot" = f_"mix"(Q_1, Q_2, dots, Q_n | s) $
 
-Instead of a simple sum, $f_"mix"$ can be non-linear, but it is constrained to be monotonic:
+During execution, each agent only uses its own $Q_i$, so the best action for each agent must also be the best one for the team. To ensure this, $f_"mix"$ can be non-linear, but it has to be monotonic: when the value of one agent increases, the joint value cannot decrease.
 
 $ (partial Q_"tot") / (partial Q_i) >= 0 quad "for every agent" i. $
 
-This is enforced by keeping the weights of the mixing network non-negative. This constraint lets each agent choose its locally best action, $arg max_(a_i) Q_i$, while ensuring those choices maximize the joint value $Q_"tot"$. Its limitation is that the monotonic constraint cannot represent every possible interaction among agents' actions.
+This is enforced by keeping the weights of the mixing network non-negative. The limitation is that QMIX cannot perfectly represent situations where the best action of an agent depends on what the other agents do at the same time step.
 
 
 
@@ -157,52 +178,40 @@ This setup helps solve the problem of *non-stationarity*, where the environment 
 CTDE is used in many MARL algorithms like *VDN* and *QMIX*.
 
 
+ #pagebreak()
 == Related work over the LLE problem
 
 
 === Using RL techniques
 
+
+Cooperative multi-agent problems have been studied with reinforcement learning (RL) in environments such as Hanabi @bard2019Hanabi and Overcooked @wu2020too. For LLE, Molinghen et al. @Molinghen2024LLE tested three of the value-based methods presented above: IQL, VDN and QMIX.
+
+
 #figure(
-  image("images/LLE_VDN_baseline.svg", width: 40%),
-  caption: [Training score and exit rate over time for IQL, VDN and QMIX on Level 6 (@fig:level-6). @Molinghen2024LLE],
+  image("images/LLE_VDN_baseline.svg", width: 50%), placement : top, 
+  caption: [Training score and exit rate over time for IQL, VDN and QMIX on Level 6 (@fig:level-6). with 95% confidence interval, capped by the minimum and
+maximum @Molinghen2024LLE],
 ) <fig:lle-vdn-baseline>
-
-
-To address cooperative multi-agent environment challenges like the Laser Learning Environment (LLE), researchers have explored various reinforcement learning (RL) algorithms. Similar cooperative problems have been studied in environments such as Hanabi @bard2019Hanabi and Overcooked @wu2020too.
-
-In these contexts, Q-learning-based methods have been used extensively to train agents. In this setup, agents learn action policies by maximizing expected rewards over time.
-
-However, when multiple agents are involved, things get more complicated. Each agent influences the environment, so what one agent learns changes the experience of the others. This problem is known as *non-stationarity*, and it makes learning stable strategies much harder.
 
 
 According to the results in @fig:lle-vdn-baseline from the original LLE paper @Molinghen2024LLE, VDN was the most successful among the tested baseline algorithms. While more advanced methods like QMIX @rashid2020QMIX were also evaluated, VDN performed better in terms of both score and exit rate, on Level 6, which has the highest level of interdependence among all the levels.
 
-Howerver, in the experiments with IQL, VDN, and QMIX, the agents learned some local coordination—for example, blocking lasers for teammates—but did not learn to reliably complete the overall task. None reached the maximum score, and at most half the agents reached the exits, the policies did not wait for all agents to finish.
+However, in the experiments with IQL, VDN, and QMIX, none of the three algorithms learned to complete the task. The agents learned some local coordination, but at most half of them reached the exits: two agents left the map without helping the two others to pass. The authors explain this by the interdependence between the agents and by the zero-incentive dynamics of the game: blocking a laser gives no reward, so nothing encourages the agents to do it for their teammates.
 
 The agents are trained for 1 million steps, and the results are averaged over 20 seeds. The episode is limited to $floor("width" times "height" / 2)$ steps, which gives 78 steps on Level 6 ($12 times 13$).
 
 The maximum score on Level 6 is $4 + 4 + 1 = 9$. The authors describe the optimal policy as follows: (i) agent green collects the gem in the top left corner; (ii) agent red blocks the red laser and waits for every other agent to cross; (iii) agent yellow crosses the red laser and collects the gem that only it can collect, near the yellow source; (iv) agent yellow blocks the yellow laser for every agent to cross; (v) the agents collect the remaining gems in the bottom half; (vi) the agents go to the exit tiles. Such an episode takes about 30 steps, well below the limit of 78. The best learned policy only completes steps (i), (iii) and (v): agents red and yellow escape the top half of the map, collect the gems on that side and reach the exit, while agents green and blue are not waited for. This gives a score of 6 and an exit rate of 0.5.
 
-The authors also show that the agents achieve perfect coordination. After training, they learn low $Q_i$-values for walking into a deadly laser and for releasing a laser beam on another agent. Agents red and yellow learn to block lasers for each other, with the right timing, in order to reach the bottom half of the map. What they do not learn is to wait for the remaining agents, which the authors relate to the zero-incentive dynamics of the game.
+The authors also show that the agents achieve perfect coordination. After training, they learn low $Q_i$-values for walking into a deadly laser and for releasing a laser beam on another agent. Agents red and yellow learn to block lasers for each other, with the right timing, in order to reach the bottom half of the map. What they do not learn is to wait for the remaining agents. 
 
 // To try to improve VDN, the authors add three common extensions of Q-learning. Prioritised experience replay (PER) and 3-step return give worse results than VDN alone, and intrinsic curiosity with random network distillation (RND) gives results similar to VDN. The authors relate the poor results of PER and n-step return to the zero-incentive dynamics of the game and to the high probability of dying while exploring, which leads the agents to learn more conservative policies. These explanations are given as hypotheses. In any case, none of these extensions allows the agents to escape the state space bottlenecks of Level 6.µ
 
-#todo[rephrase, put experiment setup]
-
-// ==== Experimental setup
-
-// - *Observation:* The experimental setup is fully observable. All agents have a knowledge of the map' state.  
-// - *Maps: * Six standard maps increase in coordination difficulty; Level 6 is the main experiment map and has four agents and three lasers
-// - *Episode Limit:* $frac("width" times "height", 2)$ (ex. Level 6 is $12 × 13$ and which gives its limit as 12 × 13 / 2 = 78 steps.)
-// - *Metrics used: * the score and exit rate. The maximum score is $n + g + 1$, where $n$ is the number of agents and $g$ is the number of gems.
-// - *Repeated runs: * The paper’s main training plots average 20 seeds and show 95% confidence intervals 
-// - *Agents actions:* simultanuous each round 
 
 ==== Challenges 
 
-- There's is a combination of *perfect coordination, interdependence, and zero-incentive dynamics*. Indeed, an agent’s unilateral mistake can cause a penalty or end the episode; agents sometimes need one another to progress; and some necessary cooperative actions receive no immediate reward, this creates *state-space bottlenecks* that are difficult for learning agents to discover and pass through.
-- *Interdependence makes exploration hard.* To learn a good policy, the agents first have to find it by chance during exploration. On Level 6, across the 20 runs with PER, no episode ever reached an exit rate above 0.5, so a successful episode was never there to be prioritised. With RND, the agents very occasionally reached an exit rate of 0.75 @Molinghen2024LLE.
-- *Zero-incentive dynamics make the agents careful.* Since blocking a laser gives no reward, the only non-zero signal the agents often get near a laser is the punishment for dying in it. According to the authors' hypothesis, this pushes PER and n-step return towards "safer" policies, in which the agents avoid lasers instead of learning to cross them.
+- *Interdependence makes exploration hard*. Some parts of the map can only be reached if another agent blocks a laser. These passages are called *state-space bottlenecks*. To learn how to pass them, the agents first have to find the right sequence of actions by chance during exploration.
+- *Zero-incentive dynamics give no guidance*. Blocking a laser gives no reward, so nothing tells the agents that they are on the right track when they pass a bottleneck.
 
 In short, the agents learn perfect coordination over a few steps, but they fail at the long-term coordination needed to complete the task @Molinghen2024LLE. These difficulties are linked to how RL agents learn: they have to discover the cooperative actions by exploration, and they are only guided by the reward. An LLM-based agent does not learn from the reward in this way: the rules, including how laser blocking works, are given to it in the prompt. Whether this allows it to pass the bottlenecks of LLE is one of the questions of this thesis.
 
@@ -212,145 +221,140 @@ In short, the agents learn perfect coordination over a few steps, but they fail 
 
 A shared reward gives the agents a common goal, but it does not say whether they actually need to cooperate to reach it. In LLE, some maps look cooperative but can still be solved by each agent on its own path. Molinghen et al. @molinghen2026certifying address this problem by *certifying* whether a map requires cooperation.
 
-In their work, cooperation means that one agent blocks a laser so that a teammate can pass safely. They model LLE as a multi-agent path finding problem with a fixed horizon $t_max$ and encode the rules of the game as a logical formula. A solver can then check two things for a given map:
-- the map *admits* cooperation: at least one winning trajectory contains a cooperative event;
+In their work, cooperation means that one agent blocks a laser so that a teammate can pass safely. They model LLE as a multi-agent path finding problem with a fixed horizon $t_max$, which is the maximum number of steps to finish the map, and encode the rules of the game as a logical formula. A solver can then check two things for a given map:
+
+- the map *admits* cooperation: at least one winning trajectory (a sequence of moves that finishes the map) contains a cooperative event;
 - the map *requires* cooperation: every winning trajectory within $t_max$ steps contains a cooperative event, so the task cannot be completed without it.
 
-They also describe six profiles of cooperation (asymmetric, sequential, divergent, convergent, interdependent and fully coupled), depending on who helps whom and in which order. Used as a filter on randomly generated maps, these checks give pools of maps with a certified cooperation requirement. This is the generator used to create the maps of this thesis (`lle.generate(...).cooperative()` and `lle.is_cooperative(...)`).
+They also describe six profiles of cooperation, depending on who helps whom and in which order. The most important one for this thesis is the *interdependent* profile, where an agent helps a teammate and the help later comes back to it. 
 
-They test five MARL algorithms (DQN, VDN, QMIX, IPPO and MAPPO) on $5 times 5$ maps with two agents and one laser. They compare *independent* maps, which can be won without cooperation, with *cooperative* maps, which require it ($t_max = 25$). The agents are trained for one million steps on pools of 1 to 500 maps, and are tested on 500 unseen maps.
+// These checks can be used as a filter on randomly generated maps, to keep only the maps that require a given type of cooperation. The maps of this thesis were generated and checked in this way (see @sec:maps).
+
+In a first experiment, they train five MARL algorithms (DQN, VDN, QMIX, IPPO and MAPPO) on $5 times 5$ maps with two agents and one laser. They compare *independent* maps, which can be won without cooperation, with *cooperative* maps, which require it. The agents are trained for one million steps on 1 to 500 maps, and tested on 500 unseen maps.
 
 #figure(
-  image("images/layouts_training_500.png"), caption: [Effect of the number of training layouts on final policy generalization, for independent (left) and cooperative (right) 5 × 5 layouts with two agents and one laser. The top row reports exit rate, the mean fraction of agents that exit; the bottom row reports joint success rate, the fraction of episodes in which both agents exit]
+  image("images/layouts_training_500.png"),  placement : top,  caption: [Effect of the number of training layouts on final policy generalization, for independent (left) and cooperative (right) 5 × 5 layouts with two agents and one laser. The top row reports exit rate, the mean fraction of agents that exit; the bottom row reports joint success rate, the fraction of episodes in which both agents exit]
 ) <fig:layouts-training-500>
 
-- On cooperative layouts, the policies almost never complete the task (joint success stays low).
-- Cooperative events are rare among episodes where both agents exit an independent layout (0.09%).
-- On cooperative layouts, 3.15% of test episodes contain a cooperative event, against 3.44% of episodes where no agent exits.
+As shown in @fig:layouts-training-500, training on more maps helps on independent maps: the joint success rate on unseen maps goes from 0.08 with one training map to 0.70 with 500 maps. On cooperative maps, it never goes above 0.004. The exit rate still increases, but almost only because one agent escapes alone. For example, MAPPO has an exit rate of 0.436, but only 0.2% of its episodes end with both agents out.
 
-"The policies occasionally cooperate within a trajectory, but almost never complete the task." 
+// In a second experiment, they use $9 times 9$ maps with three agents and two lasers, with a different profile of cooperation for each group of maps. The results are also very low: after training, none of the test episodes on the interdependent maps was solved.
 
-On exit rate as a metric: "Exit rate, and more generally any metric that credits partial completion, is therefore unsafe as the primary measure of cooperation."
-
-(gives the motivation to also reporting joint success and cooperative events alongside exit rate. )
-
-On independent maps, training on more maps helps: the joint success rate on unseen maps goes from 0.08 with one training map to 0.70 with 500 maps. On cooperative maps, it stays close to zero and never goes above 0.004, whatever the algorithm or the number of maps. The exit rate still increases on cooperative maps, but almost only because one agent escapes alone. For example, MAPPO has an exit rate of 0.436, but only 0.2% of its episodes end with both agents out. In 90.4% of the episodes where only one agent exits, the other agent is still alive at the end: it is not killed by the laser, it just never crosses it.
-
-Two points from this paper are important for this thesis. First, since the maps used here are certified, a successful episode on a cooperative or interdependent map necessarily contains cooperation, so the success rate is a direct measure of cooperation. Second, the exit rate alone can hide a failure to cooperate, which is why the success rate is reported as the main metric, and the exit rate only next to it.
-
-#todo[check the horizon $t_max$ used when the maps of this thesis were generated, compared with the round limit]
-#todo[rephrase]
+Two points from this paper are important for this thesis. First, when a map is certified for the round limit used, a successful episode necessarily contains cooperation, so the success rate is a direct measure of cooperation. Second, the exit rate alone can hide a failure to cooperate. This is why the success rate is the main metric here, and the exit rate is only reported next to it.
 
 
 == Large Language Models (LLMs)
 
-A Large Language Model (LLM) is a neural network trained on a very large amount of text to predict the next token of a sequence @zhao2023survey. A token is a piece of text, often a word or a part of a word. Given the tokens already written, the model gives a probability for each possible next token. It then generates a text one token at a time, each new token being added to the input for the next one. Most current LLMs are based on the Transformer architecture @vaswani2017attention and have billions of parameters.
+A Large Language Model (LLM) is a neural network trained on a very large amount of text to predict the next token of a sequence @zhao2023survey. A token is a piece of text, often a word or a part of a word. Given the tokens already written, the model gives a probability for each possible next token. It then generates a text one token at a time, each new token being added to the input for the next one. 
+
+// Most current LLMs are based on the Transformer architecture @vaswani2017attention and have billions of parameters.
 
 The text given to the model is called the *prompt*. The model can only read a limited number of tokens at once, called its *context window*, so the length of the prompt matters. The next token is sampled from the probabilities given by the model, and a *temperature* parameter controls how random this choice is. Because of this, the same prompt can give different answers, which is why each experiment of this thesis is repeated several times.
 
-When they are large enough, LLMs can solve a new task only from a description and a few examples given in the prompt, without changing their weights. This is called *in-context learning* @brown2020language. Models are also fine-tuned to follow instructions written in natural language @ouyang2022training. These two properties make it possible to use an LLM as an agent: the rules of a game, the current state and the expected answer format are written in the prompt, and the model answers with an action.
+When they are large enough, LLMs can solve a new task only from a description and a few examples given in the prompt, without changing their weights. This is called *in-context learning* @brown2020language. When the prompt contains a few solved examples, this is called *few-shot prompting*. When it only contains the description of the task, it is called *zero-shot prompting*.
 
-// Explain : what is a LLM - What is a prompt, a context window and the temperature 
-// Why an LLM can be an agent 
-
-#todo[to be checked, rephrased and check references]
+However, a model that is only trained to predict the next token does not always do what the user asks. For this reason, models are also fine-tuned to follow instructions, using answers written by humans and human rankings of the answers of the model @ouyang2022training. In-context learning and this ability to follow instructions make it possible to use an LLM as an agent (see @sec:llm-agents). 
 
 
+=== LLM-based agents <sec:llm-agents>
+
+An agent is something that observes its environment and acts on it. An LLM alone only generates text, so it is not an agent by itself. In an *LLM-based agent*, the decisions are made by the LLM: it receives the observations as text, and its answer is converted into an action in the environment.
+
+Unlike RL agents, which learn a policy through training, an LLM-based agent relies on the knowledge already contained in the model and on the instructions given in its prompt. To be able to make decisions, it needs a context. This context usually contains a description of the environment and its rules, the goal of the agent, the actions it can take, and the format of the expected answer.
+
+The agent then works in a loop. At each step:
++ it receives the current observation, converted into text and added to the prompt;
++ the LLM generates an answer;
++ the action is extracted from this answer and executed in the environment.
+
+In a game, this conversion between the environment and the text is done by a text interface, as in Li et al. @Li2023tom.
+
+Wang et al. @wang2024survey describe LLM-based agents with four modules:
+- *Profile:* the role given to the agent in its prompt.
+- *Memory:* what the agent keeps from the past. Short-term memory is what is written in the current prompt. Long-term memory is kept outside the prompt and reused later.
+- *Planning:* how the agent decides what to do, for example by reasoning step by step before it acts.
+- *Action:* how the answer of the LLM becomes an action in the environment.
+
+
+In the terms of the MMDP (@sec:mmdp), the LLM together with its prompt plays the role of the policy $pi_i$ of the agent. This policy is not learned from the reward. Changing what is written in the prompt can change the behaviour of the agent, while the weights of the model stay the same.
+
+Compared with RL agents, this has some advantages. An LLM-based agent needs no training on the task, and the rules of a new environment can be given directly in natural language. It can also explain its reasoning in its answer, which helps to understand its decisions, even if this explanation does not always show how the decision was really made.
+
+But there are also drawbacks. Each decision is a call to the model, which is slow and costly compared with the small neural networks used in RL. The answers are also not always correct: the model can invent facts, misread the state, choose an action that is not allowed, or not follow the expected format. 
+
+#pagebreak()
 === Reasoning and learning from experience 
 
 ==== Chain-of-Thought (CoT)
 
 #figure(
-  image("images/CoT.png", width: 80%), caption: [Example of Chain-of-Thought (CoT) prompting @wei2023chainofthought]
-) <fig:layouts-training-500>
+  image("images/CoT.png", width: 80%), placement: top, caption: [Example of Chain-of-Thought (CoT) prompting @wei2023chainofthought]
+) <fig:cot>
 
 
 Chain-of-Thought (CoT) @wei2023chainofthought prompting is a method that encourages language models
 to generate intermediate reasoning steps before arriving at a final answer. Rather
 than immediately producing a solution, the model is prompted to reason through
-the task step-by-step in natural language. This technique has been shown to signif-
-icantly improve performance on complex tasks such as mathematical reasoning or
-logic puzzles. 
+the task step-by-step in natural language. This technique has been shown to significantly improve performance on complex tasks such as mathematical reasoning or
+logic puzzles. In @fig:cot, for example, the model gives a wrong answer with standard prompting, but finds the right one when it writes the steps of its reasoning.
 
 It was shown to be effective for models with at least 100 billion parameters, as smaller models often lack the capacity to maintain coherent reasoning across multiple steps.
 
+
 ==== React : Synergizing reasoning and acting
 
-#figure(
-  image("images/ReAct.png", width: 80%), caption: [Example of Chain-of-Thought (CoT) prompting @wei2023chainofthought]
-) <fig:layouts-training-500>
+ReAct @yao2022react combines reasoning and acting in the same prompt. With CoT alone, the model reasons only with its own knowledge, without any contact with the environment, so it can invent facts, and one error at the beginning can make the rest of the reasoning wrong. On the other side, an agent that only generates actions does not reason about its goal or about what it has already done.
 
+In ReAct, the LLM interacts with the environment step by step. At each step, it receives an observation and can write a *thought* before choosing an action. A thought does not change the environment, it is only added to the context of the agent. It helps the agent to make a plan, to follow its progress, and to change the plan when something unexpected happens. In the two examples of @fig:react, only ReAct solves the task.
 
-ReAct @yao2022react combines reasoning and acting in the same prompt. With CoT alone, the model reasons only with its own knowledge, without any contact with the environment, which can lead to hallucinated facts and to errors that propagate through the reasoning. On the other side, an agent that only generates actions does not reason about its goal or about what it has already done.
-
-In ReAct, the LLM interacts with the environment step by step. At each step, it receives an observation and can write a *thought* before choosing an action. A thought does not change the environment, it is only added to the context of the agent. It is used to decompose the goal into a plan, to keep track of the progress, to extract the important information from an observation, or to adjust the plan when something unexpected happens.
-
-The authors use a frozen PaLM-540B model prompted with one to six examples written by humans. They test it on question answering with a Wikipedia API (HotpotQA, Fever) and on two text-based interactive tasks (ALFWorld, a household game, and WebShop, an online shopping website). On ALFWorld, the best ReAct run reaches a success rate of 71%, against 45% for the same agent without thoughts (Act) and 37% for an imitation learning baseline. On ALFWorld and WebShop, ReAct outperforms imitation and reinforcement learning methods trained on $10^3$ to $10^5$ task instances.
+The authors test it on question answering and on two text-based interactive tasks. On ALFWorld, a household game, the best ReAct run reaches a success rate of 71%, against 45% for the same agent without thoughts.
 
 The authors also report a frequent failure of ReAct: the model repeats its previous thoughts and actions and is not able to get out of this loop.
 
 // The agent loop of this thesis follows the same idea. At each round, the agent receives an observation of the grid, and when chain-of-thought is enabled it writes a `Reasoning` section before its action. When it is disabled, the agent answers with an action only, which corresponds to the Act baseline of ReAct. Unlike ReAct, no example trajectories are given in the prompt.
 
-#todo[rephrase]
+#pagebreak()
+
+#figure(
+  image("images/ReAct.png", width: 80%), caption: [Comparison of ReAct with standard prompting, CoT and acting only, on two tasks @yao2022react]
+) <fig:react>
 
 ==== Reflexion: Learning from verbal feedback
 
-Reflexion @shinn2023reflexion lets an LLM-based agent improve over several trials of the same task, without updating the weights of the model. The authors call it *verbal reinforcement*: instead of a scalar reward used to update a policy, the agent receives a feedback written in natural language.
+Reflexion @shinn2023reflexion lets an LLM-based agent improve over several trials of the same task, without updating the weights of the model. The authors call it *verbal reinforcement*: instead of learning from a reward, the agent receives feedback written in natural language.
 
-The framework uses three models. The *Actor* is the agent, based on ReAct, which produces a trajectory in the environment. The *Evaluator* gives a score to this trajectory, for example a success or failure signal from the environment. The *Self-Reflection* model, also an LLM, reads the trajectory and the score and writes a short text explaining what went wrong and what to do differently. This reflection is stored in a memory, the environment is reset, and the agent tries the same task again with the reflection in its prompt. The loop stops when the task is solved or after a maximum number of trials. To keep the prompt short, the memory only keeps the last one to three reflections.
+The idea is to learn from its own mistakes. It uses three parts:
+- *The Actor* is the agent that plays the task, for example with ReAct.
+- *The Evaluator* gives a score to what the agent did, for example success or failure.
+- *The Self-Reflection model* is an LLM that reads the episode and its score, and writes what went wrong and what to do differently.
 
-// On ALFWorld, ReAct with Reflexion completes 130 of the 134 tasks after 12 trials, while ReAct alone stops improving after 6 or 7 trials. Reflexion also improves the results on HotpotQA by 20% and on the HumanEval coding benchmark, where it reaches 91% pass\@1. The authors note that it does not work on every task. On WebShop, the agent shows no improvement after four trials and does not produce useful reflections, which they relate to tasks that need a lot of exploration and very diverse behaviour.
+The agent then tries the same task again, with this reflection in its prompt. This is repeated until the task is solved or the maximum number of trials is reached. Only the last one to three reflections are kept, so that the prompt does not become too long.
 
-// The reflections of Reflexion are specific to one task, since they are only used to retry this same task. The lesson memory of this thesis uses the same idea of a verbal feedback written by an LLM after an episode, but the agents do not retry the same task with it. The lessons are kept across episodes and maps, as in ExpeL.
+On ALFWorld, ReAct with Reflexion solves 130 of the 134 tasks after 12 trials, while ReAct alone stops improving after 6 or 7 trials. But it does not work on every task. On WebShop, an online shopping website, the agent does not improve after four trials and does not write useful reflections. According to the authors, Reflexion cannot solve tasks that need a lot of exploration.
 
+#pagebreak()
 ==== Expel: Learning from past experience
 
 #figure(
-  image("images/expel.png", width: 50%), caption: [Example of Chain-of-Thought (CoT) prompting @wei2023chainofthought]
-) <fig:layouts-training-500>
+  image("images/expel.png", width: 50%),placement:top,  caption: [Overview of ExpeL: the agent gathers experiences during training, extracts insights from them, and uses both during evaluation @zhao2024expel]
+) <fig:expel>
 
 
 ExpeL @zhao2024expel is an LLM agent that learns from its own experience without updating the weights of the model. Fine-tuning a model is costly and needs access to its weights, which is not possible for models used through an API. Prompting methods do not have this problem, but the agent does not remember anything from one task to the next. ExpeL keeps what the agent learned in natural language, inside the prompt.
 
-ExpeL works in three stages:
-+ *Gathering experiences.* The agent, based on ReAct, attempts a set of training tasks. When it fails, it reflects on its failure and retries the task, using Reflexion @shinn2023reflexion. Successful and failed trajectories are stored in an experience pool.
-+ *Extracting insights.* An LLM receives either a failed and a successful trajectory of the same task, or a list of successes from different tasks. It updates a list of *insights* (short rules in natural language) with four operations: ADD, EDIT, UPVOTE and DOWNVOTE. Each insight has an importance count that increases with UPVOTE and EDIT and decreases with DOWNVOTE, and it is removed when the count reaches zero. This protects the list against misleading insights, since even a successful trajectory can be suboptimal.
-+ *Evaluation.* On new tasks, the agent has a single attempt. Its prompt contains the full list of insights and the most similar successful trajectories from the pool, used as examples.
+ExpeL works in three stages, shown in @fig:expel:
++ *Gathering experiences.* The agent, based on ReAct, attempts a set of training tasks. When it fails, it reflects on its failure and retries the task, using Reflexion. Successful and failed attempts are stored in an experience pool.All the attempts, successful or not, are kept.
++ *Extracting insights.* A second LLM, which does not play, receives either a failed and a successful attempt at the same task, or a list of successes from different tasks. It updates a list of *insights* (short rules in natural language) with four operations: ADD, EDIT, UPVOTE and DOWNVOTE. Each insight has an importance count that increases with UPVOTE and EDIT and decreases with DOWNVOTE, and it is removed when the count reaches zero. This protects the list against misleading insights, since even a successful attempt can be suboptimal.
++ *Evaluation.* On new tasks, the agent has a single attempt. Its prompt contains the full list of insights and the most similar successful attempts from the pool, used as examples.
 
-The agent acts with gpt-3.5-turbo and the insights are extracted with gpt-4. On ALFWorld, the success rate goes from 40% with ReAct to 59% with ExpeL. Using only the insights or only the retrieved trajectories gives lower results than using both: the insights help more on HotpotQA (36% against 31%) and the trajectories more on ALFWorld (50% against 55%). The authors also observe that some insights change the behaviour of the agent, for example "reassess the situation and consider alternative actions" if "an attempt does not progress the task", after which the agent corrects its mistakes more often.
-
-// The lesson memory of this thesis is based on the insight extraction of ExpeL (see @sec:lessons-memory). A coach LLM reviews a finished episode, or a pair of a failed and a successful episode, and updates a list of lessons that is added to the prompt of the agents. Unlike ExpeL, no trajectories are retrieved and the agents do not retry a task.
-
-// Unlike ExpeL, the agents of this thesis do not retry a failed task: the failure/success pairs are taken from independent repetitions of the same map.
-
-#todo[rephrase]
+On ALFWorld, the success rate goes from 40% with ReAct to 59% with ExpeL. The authors also show that using both the insights and the examples works better than using only one of them.
 
 
-=== LLM-based agents 
-
-A LLM-based agent is an agent empowered by  a Large Language Model, meaning that its are made by the LLM. 
-To do so the LLM-based agent needs to be provide of a context to be able to make decisions
-
-Unlike RL agents, which learn a policy through training, an LLM-based agent relies on the knowledge already contained in the model and on the instructions given in its prompt.
-
-This context is given in the prompt. It usually contains a description of the environment and its rules, the goal of the agent, the actions it can take, and the format of the expected answer. At each step, the current observation is also converted into text and added to the prompt. The agent then works in a loop: it receives an observation, the LLM generates an answer, the answer is parsed into an action, and the action is executed in the environment. In a game like LLE, this conversion between the environment and the text is done by a text interface, as in Li et al. @Li2023tom.
-
-A survey of LLM-based agents @wang2024survey describes them with four modules:
-- *Profile:* the role of the agent, for example its name, its colour and its teammates.
-- *Memory:* what the agent keeps from the past. Short-term memory is what is written in the current prompt, for example the last rounds. Long-term memory is kept outside the prompt and reused later, for example the insights of ExpeL @zhao2024expel or the reflections of Reflexion @shinn2023reflexion.
-- *Planning:* how the agent decides what to do, for example by reasoning step by step with CoT @wei2023chainofthought or by alternating thoughts and actions with ReAct @yao2022react.
-- *Action:* how the answer of the LLM becomes an action in the environment.
-
-In the terms of the MMDP (@sec:mmdp), the LLM together with its prompt plays the role of the policy $pi_i$ of the agent. The policy is not learned from the reward but defined by the prompt: changing what is written in the prompt changes the behaviour of the agent, while the weights of the model stay the same.
-
-This has advantages and drawbacks compared with RL agents. An LLM-based agent needs no training and can be given the rules of a new environment directly in natural language. Its decisions can also be read, since it can explain its reasoning in its answer. On the other hand, each decision is a call to the model, which is slow and costly compared with a forward pass of a small neural network. The answers are also not always correct: the model can hallucinate facts, misread the state, or produce an answer that does not follow the expected format or an action that is not allowed. The agent therefore needs a way to handle these answers. In this thesis, they end the episode, as described in the Method.
-
-#todo[to be checked, rephrased and checked references]
 
 == Cooperation between LLM-based agents related work
 
 #figure(
-  image("images/ToM_paper_framework.png", width: 80%), caption: [ framework consist of 3 LLM-based agents, a text game interface and the actual task environment. The natural language outputs of LLM are encoded into abstract actions by the text interface and then sent to task environment. The task environment then processes agent actions and returns observations via the text interface. Upon receiving environmental observations, LLM-based agents are prompted to update their beliefs and output action selections and messages. 3 agents in the team are coded as Alpha, Bravo, and Charlie and take turns to interact with the interface @Li2023tom]
+  image("images/ToM_paper_framework.png", width: 80%), caption: [Framework of Li et al. @Li2023tom. A text interface converts the state of the game into text for the three agents, and their answers into actions. After each observation, the agents update their belief state, then choose an action and send a message.]
 ) <fig:ToM_framework>
 
 
@@ -359,9 +363,9 @@ Which lead to the question : How can LLMs be effectively utilized in multi-agent
 
 In the Li et al. @Li2023tom research, it explores whether LLM-based agents can plan, communicate, and coordinate in a team task and compares them to reinforcement learning baselines (MAPPO). 
 
-They introduce a new text-based multi-agent environment which consists in a search and rescue mission: Three agents, Alpha, Bravo and Charlie, must find and defuse colour-coded bombs spread over five rooms connected as a graph #footnote[The nodes are the rooms and the edges are the hallways]. Each bomb has a sequence of one to three colours, and the agents must use the wire cutters in the right order to defuse it. The agents act sequentially (one after the other) choosing one of the following actions : move to adjacent room, inspect bomb, apply wire cutter or send a communication message. The models tested are GPT-3.5 (ChatGPT) and GPT-4. 
+They introduce a new text-based multi-agent environment which consists in a search and rescue mission: Three agents, Alpha, Bravo and Charlie, must find and defuse colour-coded bombs spread over five rooms connected as a graph #footnote[The nodes are the rooms and the edges are the hallways]. Each bomb has a sequence of one to three colours, and the agents must use the wire cutters in the right order to defuse it. The agents act sequentially (one after the other) choosing one of the following actions: move to an adjacent room, inspect a bomb or apply a wire cutter. They can also send a message to their teammates. The models tested are GPT-3.5, called ChatGPT in the paper, and GPT-4. The three agents of a team always use the same model. 
 
-Each agent is reward periodically about the tream score, current room content, teammates location and possible communication messages. The team is rewarded 10 points per correctly defused bomb phase. 
+Each agent is regularly informed of the team score, the content of its current room, the location of its teammates and the messages received. The team gets 10 points for each phase of a bomb that is correctly defused. 
 
 
 There is some key constraints to this introduced environment : 
@@ -371,7 +375,7 @@ There is some key constraints to this introduced environment :
 - Coordination : each agent have different colored wire cutters, they must synchronize to finish the game. 
 
 
-They compare the LLM-based agents with two baselines. MAPPO @yu2022mappo is an actor-critic MARL algorithm that follows the CTDE principle: each agent has its own policy, and a shared critic uses the global state during training. The CBS planner is based on Conflict-Based Search @sharon2015cbs, a multi-agent path finding algorithm, that Li et al. extend to also assign the bombs to the agents. It plans for the whole team with full information, so it gives an optimal reference rather than a fair competitor. #todo[rephrase]
+To evaluate how well the LLM-based agents cooperate, Li et al. @Li2023tom compare them with two methods that do not use an LLM: a reinforcement learning algorithm (MAPPO) and a planner (CBS). MAPPO @yu2022mappo is an actor-critic MARL algorithm that follows the CTDE principle: each agent has its own policy, and a shared critic uses the global state during training. The CBS planner is based on Conflict-Based Search @sharon2015cbs, a multi-agent path finding algorithm, that Li et al. extend to also assign the bombs to the agents. It plans for the whole team with full information, so it gives an optimal reference rather than a fair competitor. They also add a random baseline, where the agents choose their actions at random. 
 
 #figure(table(
   columns: 4,
@@ -389,14 +393,13 @@ They compare the LLM-based agents with two baselines. MAPPO @yu2022mappo is an a
   [MAPPO], [90 ± 0.0], [11.0 ± 0.0], [N/A],
   [CBS Planner], [90 ± 0.0], [6.0 ± 0.0], [N/A],
   [Random], [38 ± 14.7], [30.0 ± 0.0], [N/A],),
-  caption: [ask performance of LLM-based agents and baseline conditions. Score represent the average team score in all experiment trials. Length refers the average number of rounds the team took in completing the task. Percentages of valid action measures the proportion of LLM outputs that can be encoded into actions allowed by the task rules. Numbers after ± are 1 standard deviation. @Li2023tom],
+  caption: [Results of Li et al. @Li2023tom (mean ± standard deviation): team score, number of rounds to finish the mission, and percentage of actions that are allowed by the rules.],
 ) <tab:li-results>
 
+The results are summarised in @tab:li-results. GPT-4 teams reach the maximum score, but almost at the round limit. With an explicit belief state (see @sec:belief-state-bg) they are more than twice as fast, close to MAPPO, which needed 45 million timesteps of training. The CBS planner stays the fastest, but it has centralised coordination and perfect information. ChatGPT teams never complete the task and score close to the random baseline. The authors also observe emergent collaborative behaviours: in one example, Alpha takes the role of team leader on its own and gives sub-tasks to the other agents.
+  
 
-The results are summarised in @tab:li-results. GPT-4 teams reach the maximum score, but almost at the round limit. With an explicit belief state (see @sec:belief-state-bg) they are more than twice as fast, close to MAPPO, which needed 45 million timesteps of training. The CBS planner stays the fastest, but it has centralised coordination and perfect information. ChatGPT teams never complete the task and score close to the random baseline. The authors also observe emergent collaborative behaviours: in one example, Alpha takes the role of team leader on its own and gives sub-tasks to the other agents. #todo[rephrase]
-
-
-=== Decision loop and limitations
+=== Text interface and limitations
 
 An LLM-based agent cannot read the state of the game directly. The environment has to be turned into text, and the answer of the LLM has to be turned back into an action. In Li et al. paper @Li2023tom, a rule-based text interface does both. For the observations, it fills templates with the current round, the team score, the feedback on the last action, the contents of the current room, the positions of the teammates and the messages received. For the actions, the LLM is asked to answer in a fixed format, and the action is found by keyword matching. If the answer cannot be encoded or the action is not allowed, the interface sends an error message, such as "There is no bomb in the current location, Room X, for you to inspect.", and the agent can correct itself.
 
@@ -404,22 +407,34 @@ At each round, the prompt contains the rules of the game and the interaction his
 
 Two systematic failures of LLM-based agents were identified:
 
-- *Long-horizon contexts.* The agents sometimes choose actions that break the rules, like moving to a room that is not connected to their current room, or using a cutter they do not have. The information is in the prompt, but the LLM overlooks it because it is far from the question at the end. GPT-4 makes fewer of these errors than ChatGPT: 71.8% of its actions are valid, against 62.5% for ChatGPT.
+- *Long-horizon contexts.* The agents sometimes choose actions that break the rules, like moving to a room that is not connected to their current room, or using a cutter they do not have. The information is in the prompt, but the LLM overlooks it because it is far from the question at the end. GPT-4 makes fewer of these errors with 71.8% of its action being valid against ChatGPT that has 62.5% of valid actions.
 - *Hallucination.* The agents sometimes choose actions that are valid but useless, like searching for a bomb that was already defused, or claiming the sequence of a bomb they never inspected. These actions come from false beliefs about the state of the game. With messages, one agent's false belief can also be passed on to the whole team.
 
 
 === Belief state <sec:belief-state-bg>
 
-The belief state is used as an externalized memory. One limitation of LLMs in multi-step environments is their lack of persistent memory. They can easily lose track of what has been observed or communicated previously. Due to input length constraints, the full interaction history cannot be included at every step. To overcome thisthe belief state technique is introduced. Each agent keeps a structured, compressed summary of its understanding of the world, encoded as a belief state and injected into the prompt at each round.
+LLMs have no memory between two calls: they only know what is in the prompt. As the full history doesn't fit in it, an agent can forget what it saw or what a teammate told it. To solve this, Li et al. @Li2023tom give each agent a *belief state*: a short text that summarises what the agent knows about the game, and that is added to the prompt at each round.
 
-In their work, the belief state is written by the LLM itself. After each observation, the agent is asked to update a text describing the key information of the task, for example the location and the sequence of each bomb. When Alpha inspects bomb 1, it changes its belief about the sequence of this bomb from unknown to red, and keeps it until the next update. An initial belief state is given to show the format, but the update rules are zero-shot: the LLM relies only on its common sense and on the mission context. The idea is inspired by chain-of-thought prompting @wei2023chainofthought, where a complex task is split into intermediate steps. #todo[rephrase]
+The belief state is written by the LLM itself. After each observation, the agent is asked to update it with the important information, like the location and the sequence of each bomb. For example, when Alpha inspects bomb 1, it changes the sequence of this bomb from unknown to red, and keeps it until the next update. The agents receive an initial belief state that shows the format, but no example of how to update it (zero-shot). The idea comes from chain-of-thought prompting @wei2023chainofthought, where a complex task is split into intermediate steps.
 
-This design helps the agent reason coherently across steps, as it acts as an externalized memory that simulates state tracking. In their experiments, the belief state reduces invalid actions by 50.7% and makes the team 130% more efficient (@tab:li-results). It also improves the theory of mind of the agents, measured with questions asked during the mission: introspection (the agent describes its own state), first-order inferences (what a teammate knows) and second-order inferences (what a teammate believes the agent knows). The largest gains are for introspection and first-order inferences, while second-order inferences stay the hardest. #todo[rephrase]
+With the belief state, GPT-4 makes 50.7% fewer invalid actions and the team is 130% more efficient (@tab:li-results). It also improves the theory of mind of the agents, which is measured with questions during the mission:
+- *Introspection:* what the agent itself knows (from 80.0% to 97.2% of correct answers).
+- *First-order:* what a teammate knows (from 60.0% to 80.1%).
+- *Second-order:* what a teammate thinks that the agent knows (from 64.3% to 69.4%). It stays the hardest one.
+
+
+=== Other recent work
+
+More recent work shows that cooperation is still difficult for LLM-based agents. Agashe et al. @agashe2025llmcoordination test them on several cooperative games. On Overcooked, the best LLM is as good as RL methods. But on Hanabi, where an agent has to reason about what its partner knows and wants, it is much weaker than them.
+
+Tessera et al. @tessera2026alem introduce ALEM, a survival game where some tasks need several agents, sometimes at the same moment. The 13 LLMs tested only reach about 6% of the maximum reward on average. The authors also show that a model that is good at the individual tasks is not always good at coordinating, and that communication is what helps coordination the most.
+
+Finally, Yadav et al. @yadav2026capable study a game where helping a teammate costs nothing, but gives no direct benefit to the agent that helps. Even then, and even when they are asked to work for the group, some LLMs do not help, and the more capable models do not always cooperate more.
 
 
 === Difference with LLE
 
-Their setting is different from LLE on several points (@tab:li-vs-lle). In their game, cooperation is mostly about dividing the work between agents, an invalid action is corrected by feedback, and a mistake does not end the episode. In LLE, the agents move at the same time on a grid, one wrong step can kill an agent and end the episode, and the actions that make cooperation possible, like blocking a laser for a teammate, give no reward.
+The setting of Li et al. @Li2023tom is different from LLE on several points (@tab:li-vs-lle). In their game, cooperation is mostly about dividing the work between agents, an invalid action is corrected by feedback, and a mistake does not end the episode. In LLE, the agents move at the same time on a grid, one wrong step can kill an agent and end the episode, and the actions that make cooperation possible, like blocking a laser for a teammate, give no reward.
 
 #figure(
   table(
@@ -433,40 +448,36 @@ Their setting is different from LLE on several points (@tab:li-vs-lle). In their
     [Invalid action], [Feedback, the agent can try again], [The episode ends],
     [Mistakes], [A bomb explodes, the game continues], [An agent dies, the episode ends],
     [Cooperation], [Dividing the work (who defuses which bomb)], [Joint actions at the right time, without reward],
-    [Runs], [3 trials per condition], [#todo[n] runs per configuration],
+    [Runs], [3 trials per condition], [Usually 2 to 8 runs per configuration and map],
   ),
   caption: [Differences between the setting of Li et al. @Li2023tom and the setting of this thesis.],
 ) <tab:li-vs-lle>
 
 
 
-While LLM-based agents have been tested in various multi-agent settings, their performance in the Laser Learning Environment (LLE) remains unexplored. This thesis aims to fill this gap by investigating how LLM-based agents perform in LLE, focusing on their ability to coordinate, collect gems, and reach exit tiles under different information and communication settings. #todo[rephrase]
 //=====================================================================================================
 
 #pagebreak()
 = Problem formulation
 
-#todo[rephrase ALL ]
-
+#todo[To be checled AND rephrase]
 
 == Research gap
 
-The related work leaves two observations. First, MARL methods do not solve LLE. On Level 6, IQL, VDN and QMIX learn to block lasers for each other over a few steps, but never complete the task @Molinghen2024LLE. On small $5 times 5$ maps where cooperation is certified to be required, five MARL algorithms almost never get both agents out @molinghen2026certifying. In both cases, the difficulty comes from how RL agents learn: the cooperative actions give no reward, and they have to be discovered by exploration.
+Firs of all, the related work leaves two observations. First, MARL methods do not solve LLE. On Level 6, IQL, VDN and QMIX learn to block lasers for each other over a few steps, but never complete the task @Molinghen2024LLE. On small $5 times 5$ maps where cooperation is certified to be required, five MARL algorithms almost never get both agents out @molinghen2026certifying. The authors explains those results by the fact that in LLE, the cooperative actions give no reward, and RL agents have to discover them by exploration.
 
-Second, LLM-based agents have been used for sequential decisions (@yao2022react, @zhao2024expel) and for cooperation between several agents (@Li2023tom). In these settings, however, the agents act one after the other, an invalid action is corrected by feedback, and a mistake does not end the episode. To our knowledge, LLM-based agents have not been tested in LLE, or in a setting that combines simultaneous moves, lethal mistakes and cooperative actions without reward.
+Second, LLM-based agents have been used for sequential decisions (@yao2022react, @zhao2024expel) and for cooperation between several agents (@Li2023tom). In these settings, however, the agents act one after the other, an invalid action is corrected by feedback, and a mistake does not end the episode. A more recent benchmark, ALEM @tessera2026alem, has joint actions and agents that can die, but its coordination tasks are rewarded, unlike blocking a laser in LLE. To our knowledge, LLM-based agents have not been tested in LLE, or in a setting that combines simultaneous moves, lethal mistakes and cooperative actions without reward.
 
 An LLM-based agent does not need to discover the rules by exploration: they are written in its prompt. It is therefore an open question whether such agents can pass the bottlenecks that RL agents cannot, and, if they fail, where they fail.
 
 == Objectives
 
-The Laser Learning Environment (LLE) is a cooperative multi-agent task in which agents must coordinate their actions to collect gems and reach exit tiles while avoiding lethal hazards. The LLE paper characterizes the task as requiring perfect coordination and interdependence, and discusses zero-incentive dynamics. For a map with n agents and g  gems, the maximum score is n+g+1 : one point for each collected gem, one for each agent reaching an exit, and one additional point for completing the task 
+The goal of this thesis is to see how LLM-based agents perform in LLE, when each agent is controlled by its own LLM. The main question is:
 
-This thesis investigates how LLM-based agents perform in selected LLE settings, focusing on their ability to coordinate, collect gems, and complete the task. Rather than assuming that LLM agents outperform reinforcement-learning methods or solve every map, the study examines their performance and the coordination difficulties observed under the chosen agent, information, and communication settings. The work also considers how results vary across the selected maps and experimental conditions.
+_How well do LLM-based agents cooperate in LLE, and what can help them to cooperate better?_
 
+To answer it, we first test the agents on maps where they need each other and on maps where they do not, and we look at why they fail. Then we try to help them in two ways. The first one is to change the information given in the prompt. The second one is to give them lessons learned from previous episodes.
 
-How does LL-based agzents perform in the Laser Learning Environment (LLE) under different information and communication settings? Specifically, how do they coordinate to collect gems and reach exit tiles, and what are the observed difficulties in achieving maximum scores across various maps?
-
-#todo[rephrase]
 
 == Formal setting
 
@@ -521,9 +532,9 @@ Each player in the tested LLE environment is implement as one independent `ChatA
 
 The system prompt or what we can also call `background prompt`  defines the map size, the agent role (name and color) as well as its teammates roles, the rules of the environment, the team objective, and the response format. This part is fixed and will be receive by the agent at each round. 
 
-The belief state contains the agent's position, the current round, the team score and the current state of the map. 
+The belief state contains the agent's position, the current round, the team score, the current state of the map and potentially the communication messages sent. 
 
-At the beginning of an episode, the agents do not have previous observations and the belief state only describes the initial state. For the following rounds, `ChatAgent` keeps the belief states of the last round at least. The new belief is appended to a short history, so the agent can refer to earlier positions and interactions while deciding on its next action. The number of stored rounds can also be changed during verification experiments.
+At the beginning of an episode, the agents do not have previous observations and the belief state only describes the initial state. For the following rounds, the `LLM-based agent` keeps the belief states of the last round at least. The new belief is appended to a short history, so the agent can refer to earlier positions and interactions while deciding on its next action. The number of stored rounds can also be changed during verification experiments.
 
 The agents act in rounds. In every round, the LLM is called for each agent and produces an action and, when communication is enabled, a message. The calls are made independently, but all actions are submitted to the LLE together at the end of the round. Therefore, the agents move synchronously in the environment. An agent that has reached an exit remains inactive: no API call is made for it, and it automatically continues to wait for the teammates.
 
@@ -548,9 +559,7 @@ To determine whether the prompt structure affects agent coordination and decisio
 
 - Available actions included or excluded :  This setting is useful for preventing obvious invalid moves, while the version without available actions requires the agent to derive legal moves from the position and map information it receives. It was also added to see if chain-of-thought has a real effect: without the list, a part of the reasoning can be used to find the legal moves, while with the list this work is already done.
 - Communication enabled or disabled :  When communication is enabled, the agents can send and receive messages to coordinate their actions. When disabled, they must rely solely on their observations and the belief state.
-- Chain-of-thought prompting enabled or disabled : When chain-of-thought prompting is enabled, the agents are instructed to provide reasoning for their selected action. This reasoning is included in the response and can help the agent justify its decision-making process. When disabled, the agents only return the action and, if communication is enabled, the team message.
-
-
+- Chain-of-thought prompting enabled or disabled : When chain-of-thought prompting is enabled, the agents are instructed to provide reasoning for their selected action. This reasoning is included in the response and can help the agent justify its decision-making process.
 === Background prompt
 
 Background prompt, also refered as the system prompt,   is the fixed instruction provided to an LLM-based agent at the beginning of each episode and repeated for every round. It informs the agents of: 
@@ -563,6 +572,8 @@ Background prompt, also refered as the system prompt,   is the fixed instruction
 The system prompt is used to define the agent’s persistent context: what the agent is, what it must achieve, how the environment works, and how it should communicate or output decisions. It also specifies the experimental prompting configuration, such as whether communication, chain-of-thought reasoning, or available actions are enabled.
 
 It is necessary because an LLM has no inherent knowledge of the specific task or game. Without a system prompt, the model could not consistently interpret the environment, identify its teammates, follow the response format, or coordinate with other agents. Unlike the belief state, which changes from round to round, the system prompt provides stable background information throughout the episode.
+
+The prompt is zero-shot: it gives the rules of the game and the answer format, but no example of a solved game.
 
 
 
@@ -595,13 +606,13 @@ Reply exactly in this format:
 Reasoning: 'your reasoning'
 Action selection: 'your action'
 Message to Team: 'your message to the team' ``
-```], caption: [Example of background prompt when all configurations are enable: communication, chain of thoughts and available actions included but not the lessons-memory],) <fig:background_prompt> 
+```],placement: top, caption: [Example of background prompt when all configurations are enable: communication, chain of thoughts and available actions included but not the lessons-memory],) <fig:background_prompt> 
 
 
 When the lessons memory is enabled, the background prompt also contains a block of lessons, added just after the rules of the game. Without memory, this block is empty and the background prompt stays the same as in @fig:background_prompt. How these lessons are written and added to the prompt is explained later, in @sec:lessons-memory.
 
 
-#pagebreak()
+
 ==== Background prompt design
 
 The background prompt must be precise and unambiguous, since an LLM does not interpret implicit assumptions in the same way as a human. For example, a human may reasonably infer that two agents cannot occupy the same cell, whereas this rule must be explicitly stated for an LLM. Similarly, the prompt specifies that no other gems or map features are hidden and describes the map dimensions in an explicit format, such as `{height}x{width}`, with `(1,1)` defined as the top-left position and `({height},{width})` as the bottom-right position.
@@ -652,14 +663,14 @@ At each round, one request is sent to the LLM for each agent, with two messages 
 
 #figure(block(stroke: 0.2pt, inset: 8pt)[
 ```text
-system:  <background prompt> (+ lessons block)
+system:  <background prompt>
 
 user:    Run 3: <belief state of round 3>
          Run 4: <belief state of round 4>
          Below is your current belief about the game based on the
          observations and teammate interactions from the LAST round.
          <current belief state>
-```], caption: [Structure of the request sent to the LLM for one agent at round 5, with two past rounds kept in the history.]) <fig:prompt-structure>
+```], caption: [Structure of the request sent to the LLM for one agent at round 5, with two past rounds kept in the history]) <fig:prompt-structure>
 
 === Prompt development through time <sec:prompt-evolution>
 
@@ -713,7 +724,9 @@ A past belief state has the same content as the current one: the position of the
 
 With the history rounds, the agents can see what happened in the previous rounds of the same episode. But each episode starts from zero: what the agents did in other runs is lost. The idea of the lessons memory is to keep what can be learned from previous runs and to give it to the agents in their next runs, without any training of the model.
 
-To do so, we introduce the *Coach*, an LLM that reviews the runs and writes the lessons. After a run, the Coach receives a summary of it:
+This is close to Reflexion @shinn2023reflexion, where an LLM also writes feedback after each trial. But in Reflexion, the feedback is only used to try the same task again. Here, the lessons are general, so they can be used on other maps, as in ExpeL @zhao2024expel.
+
+To write these lessons, we introduce the *Coach*, an LLM that reviews the runs. After a run, the Coach receives a summary of it:
 
 - the map: its size, the players and their colours, the lasers, the gems and the exits;
 - the outcome: the score, the gems collected, the number of agents on an exit and the number of dead agents;
@@ -843,7 +856,7 @@ An error in the API calls is different, since it does not depend on the agents. 
 #pagebreak()
 = Experimental setup 
 
-== The maps
+== The maps <sec:maps>
 
 Working with LLMs takes a lot of time, since each agent needs one call per round, and the budget for the API calls is limited. For these reasons, most of the experiments were done on small maps with only 2 agents.
 
@@ -855,6 +868,8 @@ The maps are grouped into *map families* of 10 maps each. The maps of a family h
 - *Cooperative maps:* at least one agent has to block a laser to let its teammate cross.
 - *Interdependent maps:* both agents need each other. One agent helps its teammate, and later needs help in return.
 
+The cooperative and interdependent maps are certified with the method of Molinghen et al. @molinghen2026certifying: a solver proves that they cannot be finished without cooperation within the round limit. An episode can therefore only succeed on these maps if the agents cooperate. On the independent maps, the solver finds a solution without cooperation. Two of the ten main interdependent maps require cooperation, but not help in both directions. #todo[do we keep it ? ]
+
 The only map with more than 2 agents is Level 6 of LLE (@fig:level-6), with 4 agents, 3 lasers and 4 gems. It was not generated: it is the map used by Molinghen et al. @Molinghen2024LLE, so the results can be compared with theirs.
 
 Each episode has a round limit, so that a team that is blocked does not play forever. It depends on the maps, because some of them need more steps than others:
@@ -863,6 +878,8 @@ Each episode has a round limit, so that a team that is blocked does not play for
 - *Cooperative maps:* 30 rounds for the main experiments with `gpt-oss:120b-cloud`, 20 or 30 rounds with `gpt-oss:20b-cloud`, and 20 rounds with `deepseek-v4.1-flash` and for the history rounds and the lessons memory;
 - *Interdependent maps:* 20 rounds;
 - *Level 6:* 78 rounds, as in Molinghen et al. @Molinghen2024LLE.
+
+To test the effect of the map size, three other families of 2A2L1G interdependent maps were generated, with 10 maps of $5 times 5$, $7 times 7$ and $10 times 10$ cells. Since the agents have to walk more on the larger maps, the round limit is 20, 30 and 40 rounds.
 
 The round limit of the cooperative maps was reduced during the project. The first runs showed that, from a certain point, a team that has not finished almost always stays blocked until the round limit: with 30 rounds, only 3 of the 151 successes came after round 20. The last rounds were therefore not very useful, and removing them also saves a part of the budget.
 
@@ -897,7 +914,7 @@ In the rest of the thesis, a configuration is written with three letters: A for 
 
 The number of past rounds shown to the agents can go from 0, where they only see the current round, up to 5.
 
-In the other experiments, it is fixed: 4 past rounds when the prompt configurations and the models are compared, and for the lessons memory, 5 on the cooperative maps and 2 on the interdependent ones.
+In the other experiments, it is fixed: 4 past rounds when the prompt configurations and the models are compared, and for the lessons memory, 5 on the cooperative maps and 2 on the interdependent ones. It is also 2 for the size of the maps.
 
 #todo[explain why it changes so much, explain that through time some realization were done but depending on the type of test on when it is done and because ones I just didn't see that the history was 5 (but already knew that 2 were enough)]
 
@@ -1011,18 +1028,18 @@ The goal of this comparison is to see if the maps become harder when the agents 
     align: (left, center, center),
     inset: 4pt,
     [*Measure*], [*Independent*], [*Interdependent*],
-    [Exit rate], [88% [84, 92]], [41% [24, 58]],
-    [Success], [85% [79, 90]], [20% [1, 39]],
-    [Team score (max. 4)], [3.40 [3.23, 3.58]], [1.81 [1.25, 2.43]],
-    [Agents dead per episode], [0], [0.03 [0, 0.06]],
-    [Round limit reached], [3% [0, 7]], [69% [49, 86]],
+    [Exit rate], [88% [84, 92]], [19% [10, 31]],
+    [Success], [85% [79, 90]], [1% [0, 2]],
+    [Team score (max. 4)], [3.40 [3.23, 3.58]], [1.19 [0.94, 1.48]],
+    [Agents dead per episode], [0], [0.04 [0.01, 0.07]],
+    [Round limit reached], [3% [0, 7]], [88% [82, 93]],
   ),
   caption: [Outcomes on the 2A2L1G independent (320 episodes, round limit 15) and interdependent maps (160 episodes, round limit 20), `gpt-oss:120b-cloud`, ten maps per family. The 95% confidence intervals come from a bootstrap over the maps.],
 ) <tab:indep-inter>
 
-On the independent maps, the task is easy for the agents: both of them reach an exit in 85% of the episodes and no agent dies (@tab:indep-inter). On the interdependent maps, the success rate drops to 20%. The agents still collect the gem as often (79% on the independent maps and 83% on the interdependent ones), so the difficulty is to get both agents to the exits. They rarely die, but they get stuck: 69% of the episodes end at the round limit, and only one agent exits in 41% of all the episodes. The confidence interval is wide because the result depends a lot on the map: 31 of the 32 successes come from three of the ten maps, and six maps are never solved. The exit rate on each map is given in @fig:maps-models.
+On the independent maps, the task is easy for the agents: both of them reach an exit in 85% of the episodes and no agent dies (@tab:indep-inter). On the interdependent maps, they almost never succeed: only 1 of the 160 episodes is a success. The agents still collect the gem as often (79% on the independent maps and 84% on the interdependent ones), so the difficulty is to get both agents to the exits. They rarely die, but they get stuck: 88% of the episodes end at the round limit. Only one agent exits in 38% of all the episodes, and in most of the others no agent does. The exit rate on each map is given in @fig:maps-models.
 
-However, the two families do not only differ by the need to cooperate. Eight of the ten interdependent maps are larger ($6 times 7$ instead of $5 times 5$), and the shortest path to the exits is longer, with 8.9 steps on average against 5.1. The 2A1L maps give a closer comparison, since they are all $5 times 5$ (@tab:indep-coop). The cooperative maps have only one laser, against two for the independent ones, and their shortest path is a bit longer (7.8 steps against 5.4). Even with twice as many rounds, the success rate goes from 84% to 22%, and most of the episodes end with one agent on an exit and the other one still in the map.
+However, the two families do not only differ by the need to cooperate. Eight of the ten interdependent maps are larger ($6 times 7$ instead of $5 times 5$), and the shortest path to the exits is longer, with 8.8 steps on average against 5.1. The 2A1L maps give a closer comparison, since they are all $5 times 5$ (@tab:indep-coop). The cooperative maps have only one laser, against two for the independent ones, and their shortest path is a bit longer (7.8 steps against 5.4). Even with twice as many rounds, the success rate goes from 84% to 22%, and most of the episodes end with one agent on an exit and the other one still in the map.
 
 #figure(
   table(
@@ -1058,14 +1075,14 @@ This section looks at whether the messages help the agents, and on which maps. @
     [2A2L1G independent], [83%], [86%], [+0.03 [−0.06, 0.13]],
     [2A1L cooperative], [4%], [40%], [+0.37 [0.26, 0.50]],
     [2A1L1G cooperative], [3%], [25%], [+0.22 [0.13, 0.31]],
-    [2A2L1G interdependent], [18%], [23%], [+0.05 [0.00, 0.10]],
+    [2A2L1G interdependent], [0%], [1%], [+0.01 [0.00, 0.04]],
   ),
   caption: [Success rate without and with communication, `gpt-oss:120b-cloud`. There are ten maps per family, except for 2A1L1G cooperative, where only the seven maps played in every configuration are kept. The rates are averaged over the maps, and the 95% confidence intervals of the difference come from a bootstrap over the maps.],
 ) <tab:communication>
 
 On the independent maps, communication makes no clear difference. This is expected, since each agent can reach an exit without the help of its teammate. On the cooperative maps, the agents almost never succeed without messages, and the success rate rises to 40% on the 2A1L maps and 25% on the 2A1L1G maps. Communication therefore seems to help the agents to coordinate, and not just to play better in general.
 
-The interdependent maps are less clear. The success rate only goes from 18% to 23%, but the exit rate increases more, from 33% to 49% (+0.16, [0.06, 0.28]). The messages help more agents to reach an exit, but often not the whole team.
+On the interdependent maps, the messages are not enough to succeed, but they still have an effect: the exit rate goes from 10% to 29% (+0.19, [0.09, 0.29]). The messages help one agent to reach an exit, but almost never the whole team.
 
 The effect of communication with the two other models is presented in @sec:model-comparison.
 
@@ -1079,7 +1096,7 @@ This section only uses the results of `gpt-oss:120b-cloud`. @fig:success-config-
   caption: [Success rate of `gpt-oss:120b-cloud` by prompt configuration. A: available actions, C: chain-of-thought, M: communication (1 = enabled, 0 = disabled). The rates are averaged over the ten maps of each family, except for 2A1L1G cooperative, where only the seven maps played in every configuration are kept. The independent maps are shown in @fig:2A1L_independent and @fig:2A2L1G_independent.],
 ) <fig:success-config-120b>
 
-On the three families, the highest success rate is obtained with the available actions and communication, but without chain-of-thought (A1 | C0 | M1).
+On the two cooperative families, the highest success rate is obtained with the available actions and communication, but without chain-of-thought (A1 | C0 | M1). The only success on the interdependent maps was also obtained with this configuration.
 
 The success rate alone does not show how each option changes the episodes. @tab:prompt-options compares the runs with and without each option.
 
@@ -1089,14 +1106,14 @@ The success rate alone does not show how each option changes the episodes. @tab:
     align: (left, center, center, center),
     inset: 4pt,
     [*Option*], [*Invalid action*], [*Round limit reached*], [*Success*],
-    [Available actions], [14% → 2% \ [−0.15, −0.09]], [40% → 48% \ [+0.05, +0.12]], [43% → 47% \ [+0.02, +0.08]],
-    [Chain-of-thought], [10% → 6% \ [−0.07, −0.01]], [42% → 47% \ [+0.02, +0.08]], [46% → 44% \ [−0.04, +0.02]],
-    [Communication], [7% → 10% \ [−0.01, +0.06]], [53% → 35% \ [−0.22, −0.13]], [39% → 51% \ [+0.09, +0.17]],
+    [Available actions], [14% → 2% \ [−0.15, −0.08]], [44% → 52% \ [+0.04, +0.11]], [39% → 44% \ [+0.03, +0.08]],
+    [Chain-of-thought], [10% → 6% \ [−0.06, 0.00]], [46% → 50% \ [0.00, +0.06]], [41% → 41% \ [−0.02, +0.02]],
+    [Communication], [7% → 10% \ [0.00, +0.06]], [57% → 39% \ [−0.22, −0.13]], [35% → 47% \ [+0.08, +0.16]],
   ),
   caption: [Share of the episodes without → with each prompt option, `gpt-oss:120b-cloud`, averaged over the five two-agent map families. The two other options are pooled. The brackets give the 95% confidence interval of the difference, from a bootstrap over the maps.],
 ) <tab:prompt-options>
 
-*Available actions.* This option does what it was made for: the invalid actions, which end the episode, almost disappear. They decrease on all the map families. On the 2A2L1G independent maps, this is enough to raise the success rate from 78% to 92%. On the interdependent maps, the success rate does not improve, and the episodes reach the round limit more often instead (from 63% to 75%). The agents make fewer basic mistakes, but they still do not manage to coordinate.
+*Available actions.* This option does what it was made for: the invalid actions, which end the episode, almost disappear. They decrease on all the map families. On the 2A2L1G independent maps, this is enough to raise the success rate from 78% to 92%. On the interdependent maps, the success rate does not improve, and the episodes reach the round limit more often instead (from 83% to 93%). The agents make fewer basic mistakes, but they still do not manage to coordinate.
 
 *Communication.* The teams finish earlier when they can send messages. On the 2A1L cooperative maps, the episodes last 20 rounds on average instead of 27, and the round limit is reached in 49% of them instead of 89%. However, the messages do not make the agents safer: the share of episodes with a dead agent stays low, but goes from 1% to 4% on average.
 
@@ -1108,50 +1125,76 @@ The success rate alone does not show how each option changes the episodes. @tab:
     align: (left, center, center),
     inset: 4pt,
     [*Measure*], [*Actions not given*], [*Actions given*],
-    [Invalid action], [16% → 12% \ [−0.10, +0.01]], [4% → 1% \ [−0.06, 0.00]],
-    [Success], [41% → 45% \ [−0.01, +0.09]], [50% → 44% \ [−0.11, −0.01]],
+    [Invalid action], [16% → 12% \ [−0.09, +0.01]], [4% → 1% \ [−0.06, 0.00]],
+    [Success], [37% → 40% \ [−0.02, +0.06]], [45% → 43% \ [−0.06, +0.02]],
   ),
   caption: [Share of the episodes without → with chain-of-thought, depending on whether the available actions are given, `gpt-oss:120b-cloud`, averaged over the five two-agent map families, with communication pooled. The brackets give the 95% confidence interval of the difference, from a bootstrap over the maps.],
 ) <tab:cot-actions>
 
-Without the list, chain-of-thought seems to help a little: there are fewer invalid actions and the success rate is slightly higher, although both confidence intervals include zero. When the list is given, the success rate goes down instead, and the effect of chain-of-thought is clearly lower than without the list (a difference of −0.10, 95% CI [−0.18, −0.02]). However, this mostly comes from the interdependent maps, where the success rate goes from 30% to 8% with the list and where there are few episodes.
+Without the list, chain-of-thought seems to help a little: there are fewer invalid actions and the success rate is slightly higher, although both confidence intervals include zero. When the list is given, the success rate goes down a little instead. The effect of chain-of-thought is therefore lower with the list than without it, but this difference is not certain either (−0.04, 95% CI [−0.10, 0.02]).
 
-The effect on the invalid actions also depends on communication. When the list is not given, chain-of-thought lowers the share of episodes that end with an invalid action from 16% to 5% without communication, but not with communication (from 17% to 20%). Writing a message may already push the agents to explain their plan, but this was not tested.
+The effect on the invalid actions also depends on communication. When the list is not given, chain-of-thought lowers the share of episodes that end with an invalid action from 15% to 5% without communication, but not with communication (from 17% to 20%). Writing a message may already push the agents to explain their plan, but this was not tested.
 
 Chain-of-thought therefore seems to help mainly to find the legal moves, which the list of available actions does better. There is no sign that it helps the agents to coordinate.
 
 #todo[check CoT 1 Act 0 and CoT 1 Act 1]
 
-To answer the second research question for `gpt-oss:120b-cloud`, communication is the option that helps the most, but mainly on the maps where the agents need each other. The available actions remove most of the basic mistakes, but they are not enough to make the agents coordinate. Chain-of-thought adds little once the available actions are given. The effect of the past rounds is analysed in @sec:history-results.
+To answer the second research question for `gpt-oss:120b-cloud`, communication is the option that helps the most, but mainly on the cooperative maps. On the interdependent maps, it brings more agents to an exit, but the whole team almost never succeeds with any configuration. The available actions remove most of the basic mistakes, but they are not enough to make the agents coordinate. Chain-of-thought adds little once the available actions are given. The effect of the past rounds is analysed in @sec:history-results.
 
 
 
 === Comparison of the models <sec:model-comparison>
 
-The three models were all tested on the 2A1L1G cooperative and the 2A2L1G interdependent maps. @fig:success-config shows their success rate for the eight prompt configurations.
+The three models were all tested on the 2A1L1G cooperative and the 2A2L1G interdependent maps. @fig:success-config shows their success rate for the eight prompt configurations. Some of the interdependent maps were replaced during the project, and only `gpt-oss:120b-cloud` was run again on the new ones. The models are therefore compared on the five interdependent maps that they all played (worlds 0, 1, 3, 4 and 6).
 
-`deepseek-v4.1-flash` has the highest success rate in every configuration. On the 2A1L1G cooperative maps, it even had fewer rounds than `gpt-oss:120b-cloud` (a limit of 20 against 30, and 20 or 30 depending on the map for `gpt-oss:20b-cloud`). With the available actions and communication, but without chain-of-thought (A1 | C0 | M1), it succeeds in all its episodes on both families. The success rates of `gpt-oss:20b-cloud` are too low to say which configuration is the best.
+`deepseek-v4.1-flash` has the highest success rate in every configuration. On the 2A1L1G cooperative maps, it even had fewer rounds than `gpt-oss:120b-cloud` (a limit of 20 against 30, and 20 or 30 depending on the map for `gpt-oss:20b-cloud`). With the available actions and communication, but without chain-of-thought (A1 | C0 | M1), it succeeds in all its episodes on both families. On these five interdependent maps, the two `gpt-oss` models never succeed. The success rates of `gpt-oss:20b-cloud` are too low to say which configuration is the best.
 
 #figure(
   image("images/success/success_by_configuration.png", width: 95%),
-  caption: [Success rate by prompt configuration and model. A: available actions, C: chain-of-thought, M: communication (1 = enabled, 0 = disabled). The rates are averaged over the ten maps of each family, except for `gpt-oss:120b` on 2A1L1G cooperative, where only the seven maps played in every configuration are kept.],
+  caption: [Success rate by prompt configuration and model. A: available actions, C: chain-of-thought, M: communication (1 = enabled, 0 = disabled). The rates are averaged over the ten 2A1L1G cooperative maps (only the seven maps played in every configuration for `gpt-oss:120b`) and over the five 2A2L1G interdependent maps played by the three models.],
 ) <fig:success-config>
 
 
-*Results by map.* The interdependent maps are not equally difficult (@fig:maps-models). `gpt-oss:120b-cloud` has its best exit rates on worlds 2, 5 and 7, where almost all its successes come from. On worlds 8 and 9, its exit rate is 50%, but this is because one agent exits and the other one almost never does. `gpt-oss:20b-cloud` never gets an agent to an exit on five of the ten maps. `deepseek-v4.1-flash` has the highest exit rate on all the maps except world 2, and it succeeds at least once on each of them. The six maps that `gpt-oss:120b-cloud` never solves are therefore possible for LLM-based agents.
+*Results by map.* The interdependent maps are not equally difficult (@fig:maps-models). `gpt-oss:120b-cloud` has its best exit rates on worlds 8 and 9, but this is because one agent exits and the other one almost never does. On the other maps, its exit rate is 25% or less. `gpt-oss:20b-cloud` only gets agents to an exit on these two maps. On the five maps that the three models played, `deepseek-v4.1-flash` always has the highest exit rate, and it succeeds at least once on each of them. These maps, which `gpt-oss:120b-cloud` never solves, are therefore possible for LLM-based agents.
 
 #figure(
   image("images/heatmaps/models_2A2L1G_interdependent.png", width: 95%),
-  caption: [Exit rate on each 2A2L1G interdependent map, with the eight prompt configurations pooled (16 episodes per cell).],
+  caption: [Exit rate on each 2A2L1G interdependent map, with the eight prompt configurations pooled (16 episodes per cell). A dash means that the model did not play this version of the map.],
 ) <fig:maps-models>
 
-*Communication.* With `deepseek-v4.1-flash`, communication raises the success rate from 28% to 85% on the 2A1L1G cooperative maps and from 41% to 86% on the interdependent ones. There are also fewer episodes with a dead agent, from 18% to 0% and from 33% to 8%. With `gpt-oss:20b-cloud`, the average success rate stays at 6% or less on both families, with or without messages. Being able to communicate is thus not enough, the model also has to make use of the messages.
+*Communication.* With `deepseek-v4.1-flash`, communication raises the success rate from 28% to 85% on the 2A1L1G cooperative maps and from 18% to 80% on the interdependent ones. There are also fewer episodes with a dead agent, from 18% to 0% and from 50% to 13%. With `gpt-oss:20b-cloud`, the average success rate stays at 6% or less on the cooperative maps and at 0% on the interdependent ones, with or without messages. Being able to communicate is thus not enough, the model also has to make use of the messages.
 
 *Available actions.* The invalid actions decrease for the three models. `deepseek-v4.1-flash` benefits the most from this option, especially when it is combined with communication: on the 2A1L1G cooperative maps, its success rate then goes from 70% to 100%.
 
-*Chain-of-thought.* The results of `deepseek-v4.1-flash` are close to those of `gpt-oss:120b-cloud`. Without the list of available actions, chain-of-thought lowers its share of episodes with an invalid action from 30% to 10%, and its success rate goes from 45% to 55%, but the confidence interval includes zero ([−0.01, 0.21]). With the list, there is no gain anymore (from 73% to 68%, [−0.11, 0.03]).
+*Chain-of-thought.* The results of `deepseek-v4.1-flash` are close to those of `gpt-oss:120b-cloud`. Without the list of available actions, chain-of-thought lowers its share of episodes with an invalid action from 23% to 13% ([−0.19, −0.01]), and its success rate goes from 40% to 46%, but the confidence interval includes zero ([−0.06, 0.20]). With the list, there is no gain anymore (from 66% to 58%, [−0.16, 0.00]).
 
 #todo[So we can see as it was expected, more the model is powerful, easier it is to get really good results, so the idea is to see if how we can get even better results with middle power models]
+
+=== Size of the maps <sec:map-size>
+
+The maps used until now are small. To see if the task becomes harder when the map is larger, `gpt-oss:120b-cloud` was tested on 2A2L1G interdependent maps of three sizes, with the configuration A1 | C0 | M1. Each of the ten maps per size was played twice (@tab:map-size).
+
+#figure(
+  table(
+    columns: (1.5fr, 1.2fr, 1.2fr, 1.2fr),
+    align: (left, center, center, center),
+    inset: 4pt,
+    [*Measure*], [*$5 times 5$*], [*$7 times 7$*], [*$10 times 10$*],
+    [Shortest path (steps)], [8.5], [11.5], [15.6],
+    [Round limit], [20], [30], [40],
+    [Success], [0 of 20], [1 of 20], [0 of 20],
+    [Exit rate], [35% [25, 45]], [43% [28, 55]], [28% [15, 40]],
+    [Team score (max. 4)], [1.40 [1.00, 1.75]], [1.75 [1.30, 2.20]], [1.50 [1.25, 1.75]],
+    [Gem collected], [75% [50, 100]], [90% [70, 100]], [95% [85, 100]],
+    [STAY actions], [64% [60, 68]], [61% [52, 71]], [45% [36, 55]],
+    [Round limit reached], [95% [85, 100]], [85% [60, 100]], [90% [75, 100]],
+  ),
+  caption: [Results by map size on the 2A2L1G interdependent maps, `gpt-oss:120b-cloud`, A1 | C0 | M1 and 2 past rounds (ten maps and 20 episodes per size). The shortest path is the average number of rounds needed to finish the maps. The 95% confidence intervals come from a bootstrap over the maps.],
+) <tab:map-size>
+
+The size does not change the results much. The teams almost never succeed, even on the $5 times 5$ maps, so the success rate cannot show if the larger maps are harder. The exit rate is the lowest on the $10 times 10$ maps, but the confidence intervals overlap, and the score is about the same for the three sizes. The exit rate on each map is given in @fig:map-size-maps, in the annexes.
+
+The agents do not seem to get lost on the larger maps. They collect the gem at least as often, and they stay in place less, since they have more distance to walk. But almost all the episodes end at the round limit, with one agent on an exit in 40 of the 60 episodes and none in 19 others. The difficulty therefore seems to come from the cooperation and not from the size of the map. With only two episodes per map, a small effect of the size cannot be excluded.
 
 === Level 6 <sec:level6-results>
 
@@ -1209,13 +1252,13 @@ This comparison has limits. The LLM-based agents receive the rules of the game a
     [2A2L1G independent], [85%], [3%], [0%], [12%],
     [2A1L cooperative], [22%], [69%], [4%], [5%],
     [2A1L1G cooperative], [15%], [71%], [5%], [8%],
-    [2A2L1G interdependent], [20%], [69%], [3%], [8%],
+    [2A2L1G interdependent], [1%], [88%], [4%], [8%],
     [Level 6], [7%], [51%], [21%], [21%],
   ),
   caption: [How the episodes of `gpt-oss:120b-cloud` end, with all the maps and the eight prompt configurations pooled. Each episode is counted once.],
 ) <tab:endings>
 
-*Stalling.* When the agents need each other, most of the failures are due to the round limit. On the 2A1L and 2A1L1G cooperative maps, the 578 episodes that reach it all end in the same way: one agent is on an exit and the other one is still in the map. An agent that has reached an exit cannot move anymore, so it can no longer go and block a laser for its teammate. On the interdependent maps, there is also one agent on an exit in 61 of these 110 episodes, and none in the 49 others.
+*Stalling.* When the agents need each other, most of the failures are due to the round limit. On the 2A1L and 2A1L1G cooperative maps, the 578 episodes that reach it all end in the same way: one agent is on an exit and the other one is still in the map. An agent that has reached an exit cannot move anymore, so it can no longer go and block a laser for its teammate. On the interdependent maps, there is one agent on an exit in 56 of these 140 episodes, and none in the 84 others. Here, most of the teams are already stuck before the first exit.
 
 *Dying.* Deaths are rare on the small maps, but more frequent on Level 6. The death episodes were replayed to find the cause (@tab:death-causes). With `gpt-oss:120b-cloud`, almost all of them have the same one: the teammate was blocking the laser and left in the same round as the other agent was crossing. The agents understood that they had to cooperate, but they did not synchronise their moves. With `gpt-oss:20b-cloud`, the agents more often walk into a laser that is already active, which is a more basic mistake.
 
@@ -1225,16 +1268,16 @@ This comparison has limits. The LLM-based agents receive the rules of the game a
     align: (left, center, center),
     inset: 4pt,
     [*Model*], [*Teammate stopped blocking \ in the same round*], [*Laser already active*],
-    [`gpt-oss:20b`], [10], [26],
-    [`gpt-oss:120b`], [52], [5],
-    [`deepseek-v4.1-flash`], [37], [15],
+    [`gpt-oss:20b`], [10], [25],
+    [`gpt-oss:120b`], [53], [5],
+    [`deepseek-v4.1-flash`], [31], [14],
   ),
   caption: [Number of deaths by cause in the main experiments. One death per model is not included, because its episode also ended with an invalid action and could not be replayed. The models did not play the same number of episodes, so only the share of each cause can be compared.],
 ) <tab:death-causes>
 
 *Invalid actions and answers.* On the independent maps, the few failures come from the round limit and from invalid actions. The answers that cannot be read are almost only a problem of `gpt-oss:20b-cloud`, where they end 8% of the episodes on the cooperative and interdependent maps.
 
-To answer the first research question, LLM-based agents can complete LLE maps without any training, and even Level 6 in some episodes. But their success strongly depends on the need to cooperate: for `gpt-oss:120b-cloud`, it goes from about 85% on the independent maps to between 15% and 22% on the small maps where cooperation is required. The successes on these maps show that the agents are able to cooperate. When they fail, it is mostly by stalling until the round limit, and not by dying or because of an invalid answer. The result also depends on the model, since `deepseek-v4.1-flash` succeeds much more often on the same maps.
+To answer the first research question, LLM-based agents can complete LLE maps without any training, and even Level 6 in some episodes. But their success strongly depends on the need to cooperate: for `gpt-oss:120b-cloud`, it goes from about 85% on the independent maps to between 15% and 22% on the cooperative maps, and to 1% on the interdependent maps. The successes on the cooperative maps show that the agents are able to help each other, but it is much harder for them when both agents need help. When they fail, it is mostly by stalling until the round limit, and not by dying or because of an invalid answer. The result also depends on the model, since `deepseek-v4.1-flash` succeeds much more often on the same maps. The size of the map does not seem to be the main difficulty.
 
 == Memory (tests on how to make them more have better comprtement)
 
@@ -1372,42 +1415,42 @@ The next question is whether these lessons still help on maps of another type. T
     align: (left, center, center, center, center, center),
     inset: 4pt,
     [*Lessons*], [*Success*], [*Difference with \ no lessons [95% CI]*], [*Score \ ratio*], [*STAY \ actions*], [*Round \ limit*],
-    [None], [28%], [-], [0.54], [47%], [64%],
-    [Rules-only], [30%], [+0.02 [−0.15, 0.22]], [0.60], [40%], [68%],
-    [Online, 5 coop. maps], [48%], [+0.19 [−0.14, 0.52]], [0.61], [32%], [33%],
-    [Online, 10 coop. maps], [40%], [+0.12 [−0.10, 0.33]], [0.55], [36%], [40%],
+    [None], [5%], [-], [0.41], [60%], [87%],
+    [Rules-only], [13%], [+0.07 [−0.01, 0.23]], [0.49], [50%], [80%],
+    [Online, 5 coop. maps], [46%], [+0.41 [0.20, 0.62]], [0.59], [36%], [28%],
+    [Online, 10 coop. maps], [28%], [+0.22 [0.05, 0.40]], [0.44], [41%], [48%],
   ),
-  caption: [Results on the ten 2A2L1G interdependent maps with lessons learned on the 2A1L1G cooperative maps, with 40 episodes per row (39 without lessons). The 95% confidence intervals come from a bootstrap over the maps.],
+  caption: [Results on the ten 2A2L1G interdependent maps with lessons learned on the 2A1L1G cooperative maps, with 40 episodes per row (38 without lessons and 39 with the lessons of 5 maps). The 95% confidence intervals come from a bootstrap over the maps.],
 ) <tab:lessons-inter>
 
-The success rate is higher with the learned lessons, but the confidence intervals are wide and include zero. Training on more cooperative maps did not give better results.
+The learned lessons also help on this family. Without lessons, the agents almost never succeed (2 of 38 episodes), and the success rate goes up to 46% with the lessons of five cooperative maps. The rules-only lessons only bring it to 13%, so here too the gain comes mostly from what the Coach saw in the runs. Training on more cooperative maps did not give better results: the success rate is lower with ten maps than with five, but this difference is not certain (−0.18 [−0.40, 0.04]).
 
-*Results by map.* The effect changes a lot from one map to another (@fig:lessons-maps-inter). With the lessons of the five cooperative maps, the exit rate increases on six of the ten maps. But on worlds 2 and 7, where all the agents exit without lessons, it goes down with both memories. The lessons seem to help on the maps where the agents are stuck, and to disturb them where they already knew what to do. There are only 4 episodes per cell, so this has to be taken with caution.
+*Results by map.* With the lessons of the five cooperative maps, the exit rate increases on eight of the ten maps (@fig:lessons-maps-inter), and at least one team succeeds on eight maps, against two without lessons. Only worlds 0 and 6 are never solved. With the lessons of the ten maps, the effect is less regular: the exit rate increases on five maps and decreases on three. There are only 4 episodes per cell, so the results of a single map have to be taken with caution.
 
 #figure(
   image("images/heatmaps/lessons_2A2L1G_interdependent.png", width: 95%),
-  caption: [Exit rate on each 2A2L1G interdependent map, for each type of lessons (4 episodes per cell, 3 for world 0 without lessons).],
+  caption: [Exit rate on each 2A2L1G interdependent map, for each type of lessons (4 episodes per cell, but 3 for worlds 0 and 2 without lessons and for world 5 with the lessons of 5 maps).],
 ) <fig:lessons-maps-inter>
 
-*How the episodes ended.* As on the cooperative maps, the agents wait less and reach the round limit less often. But here, a part of these episodes ends with a dead agent instead of a success (@fig:lessons-outcomes-inter): 6 and 7 episodes with the two learned memories, against 2 without lessons and none with the rules-only lessons.
+*How the episodes ended.* As on the cooperative maps, the agents wait less and reach the round limit less often. But here, more episodes also end with a dead agent (@fig:lessons-outcomes-inter): 7 and 9 episodes with the two learned memories, against 2 without lessons and none with the rules-only lessons.
 
 #figure(
   image("images/memory/outcomes_2A2L1G_interdependent.png", width: 95%),
-  caption: [How the episodes ended on the ten 2A2L1G interdependent maps, for each type of lessons (40 episodes per row, 39 without lessons).],
+  caption: [How the episodes ended on the ten 2A2L1G interdependent maps, for each type of lessons (40 episodes per row, 38 without lessons and 39 with the lessons of 5 maps).],
 ) <fig:lessons-outcomes-inter>
 
-In 10 of these 13 episodes, the agent dies because its teammate stops blocking the laser in the same round. All the agents move at the same time, so the beam comes back when the other one is crossing. For example, on world 7, Omega wrote "I am at (4,4) and still blocking the blue laser. You can now move east to (3,4) safely", but moved away in the same round. The lessons do ask to stay until the teammate has crossed, but the agents do not always follow them. The agents therefore try to cooperate more, but they do not always synchronise well.
+In 13 of these 16 episodes, the agent dies because its teammate stops blocking the laser in the same round. All the agents move at the same time, so the beam comes back when the other one is crossing. For example, on world 7, Omega wrote "Blue laser blocked at (4,4). Row 4 is safe. I'm moving EAST to (4,5) now.", and left in the same round, while Alpha was entering the beam at (3,4). The lessons do ask to stay until the teammate has crossed, but the agents do not always follow them. The agents therefore try to cooperate more, but they do not always synchronise well.
 
-*Training on the same family.* A memory was also trained online directly on five of the interdependent maps (worlds 0 to 4). It can only be compared with the other lessons on the five maps that were not used for this training (worlds 5 to 9). @fig:lessons-outcomes-inter-test shows how the episodes ended on these five maps.
+*Training on the same family.* A memory was also trained online directly on five interdependent maps (worlds 0 to 4, with an older version of world 2 that could also be finished without cooperation). It can only be compared with the other lessons on the five maps that were not used for this training (worlds 5 to 9). @fig:lessons-outcomes-inter-test shows how the episodes ended on these five maps.
 
 #figure(
   image("images/memory/outcomes_2A2L1G_interdependent_worlds5-9.png", width: 95%),
-  caption: [How the episodes ended on worlds 5 to 9 of the 2A2L1G interdependent maps, for each type of lessons (20 episodes per row, 19 with the lessons of the interdependent maps).],
+  caption: [How the episodes ended on worlds 5 to 9 of the 2A2L1G interdependent maps, for each type of lessons (20 episodes per row, 19 with the lessons of 5 cooperative maps).],
 ) <fig:lessons-outcomes-inter-test>
 
-The success rate is 42% with the lessons from the interdependent maps, against 30% without lessons and 50% with both memories from the cooperative maps. With the interdependent lessons no agent dies, but the episodes reach the round limit more often than with the cooperative ones (58% against 40% and 35%). The agents seem to be more careful, but they also stay blocked more often. With only five maps, these differences are not clear, so there is no sign that training on the same family is better here.
+The success rate is 40% with the lessons from the interdependent maps, against 5% without lessons, and it is almost the same with the two memories from the cooperative maps (42% and 40%). With the interdependent lessons, only one agent dies, but the episodes reach the round limit more often than with the cooperative ones (55% against 42% and 40%). The agents seem to be more careful, but they also stay blocked more often. There is therefore no sign that training on the same family is better here, but with only five maps a difference cannot be excluded.
 
-*Quality of the lessons or difficulty of the maps.* The lessons help less on the interdependent maps than on the cooperative ones. This can come from the lessons, which do not fit these maps, or from the maps, which are too difficult for the agents. @tab:lessons-families compares the lessons from the same family with the ones from the other family. The two memories were trained in the same way: online, with 20 runs on five maps.
+*Quality of the lessons or difficulty of the maps.* Even with the lessons, the teams succeed less often on the interdependent maps than on the cooperative ones. This can come from the lessons, which do not fit these maps, or from the maps, which are more difficult for the agents. @tab:lessons-families compares the lessons from the same family with the ones from the other family. The two memories were trained in the same way: online, with 20 runs on five maps.
 
 #figure(
   table(
@@ -1416,15 +1459,16 @@ The success rate is 42% with the lessons from the interdependent maps, against 3
     inset: 4pt,
     [*Test maps*], [*No \ lessons*], [*Lessons from the \ same family*], [*Lessons from the \ other family*],
     [2A1L1G cooperative], [28%], [80% \ +0.53 [0.43, 0.63]], [75% \ +0.48 [0.35, 0.63]],
-    [2A2L1G interdependent], [30%], [42% \ +0.13 [−0.12, 0.45]], [50% \ +0.20 [−0.20, 0.65]],
+    [2A2L1G interdependent], [5%], [40% \ +0.35 [0.10, 0.60]], [42% \ +0.37 [0.08, 0.70]],
   ),
   caption: [Success rate on worlds 5 to 9 of each family, with lessons learned online on worlds 0 to 4 of the same family or of the other one. Below each rate, the difference with no lessons and its 95% confidence interval, from a bootstrap over the maps.],
 ) <tab:lessons-families>
 
-Without lessons, the two families have almost the same success rate. But the lessons from their own family add 53 points on the cooperative maps, and only 13 on the interdependent ones. If the only problem was that the cooperative lessons do not fit the interdependent maps, the lessons from the interdependent maps should work better, and they do not. On worlds 6 and 9, no team succeeds with them, as without lessons. The interdependent lessons are not bad lessons either. On the cooperative maps, they raise the success rate from 28% to 75%, almost as much as the lessons learned on these maps (a difference of −0.05 [−0.25, 0.18]). The teams only need a bit more time, with 13.3 rounds on average instead of 10.7, against 17.4 without lessons.
+On the two families, the lessons of both origins improve the success rate. If the problem was that the cooperative lessons do not fit the interdependent maps, the lessons from the interdependent maps should work better there, and they do not (40% against 42%). On worlds 6 and 9, no team succeeds with them, as without lessons. The interdependent lessons are not bad lessons either. On the cooperative maps, they raise the success rate from 28% to 75%, almost as much as the lessons learned on these maps (a difference of −0.05 [−0.25, 0.18]). The teams only need a bit more time, with 13.3 rounds on average instead of 10.7, against 17.4 without lessons.
 
-The lessons can therefore help on another family of maps than the one of the training. The same lessons help a lot on the cooperative maps and much less on the interdependent ones, which suggests that the limit comes more from the difficulty of the interdependent maps than from the quality of the lessons.
+The lessons can therefore help on another family of maps than the one of the training. With both memories, the success rate stays around 40% on the interdependent maps and is at least 75% on the cooperative ones. The maps are also harder without lessons (5% against 28%), which suggests that the limit comes more from the difficulty of the interdependent maps than from the quality of the lessons.
 
+// The numbers of the commented section below were computed before worlds 2, 5 and 7 were replaced.
 // ==== Comparison with a stronger model
 
 // `deepseek-v4.1-flash` is the best of the three models without any lesson (@sec:model-comparison). @fig:lessons-deepseek compares it with `gpt-oss:120b-cloud` without and with the online lessons learned on the five cooperative maps, to see if the lessons can bring a weaker model closer to it. All the runs use the configuration A1 | C0 | M1 and a round limit of 20.
@@ -1441,7 +1485,7 @@ The lessons can therefore help on another family of maps than the one of the tra
 ==== Answer to the third research question
 #todo[better in conclusion]
 
-The agents can improve with lessons learned from previous episodes, without any training of the model. On new maps of the same family, the improvement is large, and general rules written without experience do not give it. The lessons mostly teach the agents to block the lasers for each other and to stop waiting. The lessons can also help on another family of maps: the ones learned on the interdependent maps work almost as well on the cooperative maps as their own lessons. In the other direction, the improvement could not be confirmed, and the agents die a bit more often. Training directly on the interdependent maps did not give better results, which suggests that the limit is more the difficulty of these maps than the quality of the lessons. However, they do not help on a map with four agents (@sec:lessons-level6). These results only concern one model and one prompt configuration, and the cooperative results rely on five test maps.
+The agents can improve with lessons learned from previous episodes, without any training of the model. On new maps of the same family, the improvement is large, and general rules written without experience do not give it. The lessons mostly teach the agents to block the lasers for each other and to stop waiting. The lessons can also help on another family of maps: the ones learned on the interdependent maps work almost as well on the cooperative maps as their own lessons, and the ones learned on the cooperative maps raise the success rate on the interdependent maps from 5% to 46%. But on these maps the agents die more often, and more than half of the episodes still fail. Training directly on the interdependent maps did not give better results, which suggests that the limit is more the difficulty of these maps than the quality of the lessons. However, they do not help on a map with four agents (@sec:lessons-level6). These results only concern one model and one prompt configuration, and the cooperative results rely on five test maps.
 
 
 === Lessons memory on Level 6 <sec:lessons-level6>
@@ -1516,10 +1560,15 @@ The lessons can therefore be used on another family of maps with the same number
   caption: [Mean outcomes by number of past rounds shown and prompt configuration, `gpt-oss:120b-cloud` on the ten 2A1L1G cooperative maps (round limit 20). Score ratio is the score divided by the maximum score; round limit is the share of runs that reached it.],
 ) <tab:history-rounds-results>
 
+#figure(
+  image("images/heatmaps/map_size.png", width: 95%),
+  caption: [Exit rate on each 2A2L1G interdependent map of the three sizes, `gpt-oss:120b-cloud`, A1 | C0 | M1 (2 episodes per cell). The maps with the same number are not the same map in the three sizes.],
+) <fig:map-size-maps>
+
 
 == API usage
 
-@tab:api-usage gives the usage of the API for the three models on the 2A2L1G interdependent maps, where they all played the same maps with the same round limit.
+@tab:api-usage gives the usage of the API for the three models on the five 2A2L1G interdependent maps that they all played (@sec:model-comparison), with the same round limit.
 
 #figure(
   table(
@@ -1527,25 +1576,25 @@ The lessons can therefore be used on another family of maps with the same number
     align: (left, center, center, center, center, center),
     inset: 4pt,
     [*Model*], [*Calls*], [*Time per \ call*], [*Time per \ episode*], [*Input \ tokens*], [*Output \ tokens*],
-    [`gpt-oss:20b`], [32], [12.3 s], [6.6 min], [49~000], [58~000],
-    [`gpt-oss:120b`], [30], [4.5 s], [2.3 min], [46~000], [47~000],
-    [`deepseek-v4.1-flash`], [23], [7.2 s], [2.4 min], [41~000], [35~000],
+    [`gpt-oss:20b`], [35], [13.3 s], [7.7 min], [57~000], [67~000],
+    [`gpt-oss:120b`], [34], [5.1 s], [2.9 min], [55~000], [58~000],
+    [`deepseek-v4.1-flash`], [20], [8.2 s], [2.4 min], [36~000], [34~000],
   ),
-  caption: [Mean API usage on the ten 2A2L1G interdependent maps (round limit 20), with the eight prompt configurations pooled. The calls and the tokens are given per episode.],
+  caption: [Mean API usage on the five 2A2L1G interdependent maps played by the three models (round limit 20), with the eight prompt configurations pooled. The calls and the tokens are given per episode.],
 ) <tab:api-usage>
 
 === Duration
 
-The smallest model is also the slowest: a call to `gpt-oss:20b-cloud` takes almost three times longer than a call to `gpt-oss:120b-cloud`. The order is the same on the 2A1L1G cooperative maps. The models run on the servers of Ollama, so these times also depend on the load of the servers and not only on the size of the model. `deepseek-v4.1-flash` is slower than `gpt-oss:120b-cloud` for each call, but it finishes its episodes in fewer rounds, so an episode takes about the same time.
+The smallest model is also the slowest: a call to `gpt-oss:20b-cloud` takes more than twice as long as a call to `gpt-oss:120b-cloud`. The order is the same on the 2A1L1G cooperative maps. The models run on the servers of Ollama, so these times also depend on the load of the servers and not only on the size of the model. `deepseek-v4.1-flash` is slower than `gpt-oss:120b-cloud` for each call, but it finishes its episodes in fewer rounds, so an episode takes a bit less time.
 
 
 === Cost
 
-The cost is measured in tokens. Most of the output tokens are not in the answer itself. Without chain-of-thought and communication, the answer only contains the chosen action, but the models still generate between 1~650 and 2~000 tokens per call on these maps. They reason before they answer, even when the prompt does not ask for it. This may also explain why chain-of-thought adds little.
+The cost is measured in tokens. Most of the output tokens are not in the answer itself. Without chain-of-thought and communication, the answer only contains the chosen action, but the models still generate between 1~900 and 2~200 tokens per call on these maps. They reason before they answer, even when the prompt does not ask for it. This may also explain why chain-of-thought adds little.
 
-Communication makes each prompt longer, since the messages are added to the belief state and to its history. For `gpt-oss:120b-cloud` on the interdependent maps, a prompt goes from about 1~230 to 1~720 tokens. However, the episodes are shorter with communication, so the total number of tokens per episode does not clearly change (from 95~000 to 91~000), and an episode takes less time (2.0 minutes instead of 2.7). On the independent maps, where communication does not help, it only adds tokens.
+Communication makes each prompt longer, since the messages are added to the belief state and to its history. For `gpt-oss:120b-cloud` on the interdependent maps, a prompt goes from about 1~240 to 1~720 tokens. However, the episodes are shorter with communication, so the total number of tokens per episode does not clearly change (from 104~000 to 101~000), and an episode takes less time (2.3 minutes instead of 3.0). On the independent maps, where communication does not help, it only adds tokens.
 
-In total, the main experiments, without the ones on the history rounds and the lesson memory, needed about 74~000 calls, 122 hours of generation and 225 million tokens.
+In total, the main experiments, without the ones on the history rounds, the lessons memory and the size of the maps, needed about 71~000 calls, 114 hours of generation and 216 million tokens.
 
 
 
